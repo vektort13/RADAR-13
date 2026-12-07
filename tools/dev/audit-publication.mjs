@@ -110,11 +110,11 @@ for (const relative of [...new Set(files)].sort()) {
     || /\.(?:pem|pfx|p12|key|jks|keystore|etl|evtx|dmp|vhdx?|vmdk|qcow2?|bak)$/i.test(relative)) {
     findings.push({ file: relative, kind: "private-or-machine-artifact" });
   }
-  if (/^(?:target|node_modules|\.devdata|docs\/audits|design\/references|lab\/results\/[^/]+\/raw)\//.test(relative)) {
+  if (/^(?:target|node_modules|\.devdata|docs\/audits|design\/(?:references|explorations)|lab\/results\/[^/]+\/raw)\//.test(relative)) {
     findings.push({ file: relative, kind: "local-generated-or-reference-artifact" });
   }
-  if (/^design\/explorations\/r13-radar-grid\/prompt\.txt$/.test(relative)) {
-    findings.push({ file: relative, kind: "internal-generation-prompt" });
+  if (/^docs\/(?:tz\/|src\/(?:lab\/|decisions\/|reference\/roadmap\.md$))/.test(relative)) {
+    findings.push({ file: relative, kind: "internal-working-documentation" });
   }
   const bytes = await readFile(absolute);
   inventory.push({ file: relative, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
@@ -122,6 +122,12 @@ for (const relative of [...new Set(files)].sort()) {
     textFiles++;
     const source = bytes.toString("utf8");
     for (const finding of findSecrets(source)) findings.push({ file: relative, ...finding });
+    if (relative.endsWith(".md")) {
+      const reports = /^#{1,6}[ \t]+(?:Что (?:проверено|осталось)|Проверки установленной версии|Чего [^\r\n]*(?:не доказывает|ждать нельзя))[^\r\n]*/gimu;
+      for (const match of source.matchAll(reports)) {
+        findings.push({ file: relative, kind: "working-report-heading", line: source.slice(0, match.index).split("\n").length });
+      }
+    }
     // Context review only: fixtures and Windows path tests deliberately contain these.
     if (/[A-Z]:\\{1,2}Users\\{1,2}[^\\\s"']+/i.test(source)) review.push({ file: relative, kind: "user-path-context" });
     if (/\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/.test(source)) review.push({ file: relative, kind: "private-ip-context" });

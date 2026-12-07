@@ -1,4 +1,4 @@
-name: Windows · release draft
+name: Windows · release
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   package:
-    name: Build and attach a release draft
+    name: Build and publish a release
     runs-on: windows-2025
     timeout-minutes: 30
     permissions:
@@ -62,10 +62,10 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm run release:bundle
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Release draft
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $releaseVersion = $env:R13_RELEASE_TAG.Substring(1)
-          & gh release create $env:R13_RELEASE_TAG "target/releases/RADAR-13-$releaseVersion-windows-x64.zip" target/releases/SHA256SUMS.txt --draft --verify-tag --title "RADAR-13 $releaseVersion" --notes-file "docs/releases/$releaseVersion.md"
+          & gh release create $env:R13_RELEASE_TAG "target/releases/RADAR-13-$releaseVersion-windows-x64.zip" target/releases/SHA256SUMS.txt --verify-tag --latest --title "RADAR-13 $releaseVersion" --notes-file "docs/releases/$releaseVersion.md"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

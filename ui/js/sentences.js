@@ -24,7 +24,7 @@
 //     write. The owner supplying promised data (render) is part of the
 //     earlier copy, not a new write. A conversion after which the clipboard
 //     changed (suspected_rewrite) is a SUSPICION with named alternatives
-//     (docs/src/decisions/0009-clipboard-write-classes.md);
+//     (docs/src/algorithms/clipboard.md);
 //   * key-state polling arrives as aggregate counters, per process id
 //     without creation time, for background polling only, possibly after the
 //     process has exited;
@@ -36,7 +36,7 @@
 //   * the filtering platform names the PROGRAM FILE of a refused connection,
 //     not the process; a restriction cuts connections that were already open
 //     and lifting it does not restore them; only programs restricted in
-//     advance are visible at all (docs/src/decisions/0010-network-restriction-honesty.md).
+//     advance are visible at all (docs/src/algorithms/network.md).
 
 import { code, ext } from "./i18n/index.js";
 import {

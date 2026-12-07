@@ -109,9 +109,24 @@ pub(crate) fn open_for_inspection(path: &Path) -> Result<(File, bool), WinError>
 /// Returns `Ok(None)` as soon as more than `max_bytes` bytes have been read:
 /// the cap is enforced on the bytes actually consumed, not on a size that
 /// was reported beforehand.
-#[cfg(test)]
 pub(crate) fn sha256_reader(reader: &mut impl Read, max_bytes: u64) -> std::io::Result<Option<String>> {
-    Ok(hashes_reader(reader, max_bytes)?.map(|hashes| hashes.sha256))
+    let mut hasher = Sha256::new();
+    let mut buffer = vec![0u8; HASH_CHUNK_BYTES];
+    let mut total = 0u64;
+    loop {
+        let read = match reader.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(read) => read,
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        };
+        total = total.saturating_add(read as u64);
+        if total > max_bytes {
+            return Ok(None);
+        }
+        hasher.update(&buffer[..read]);
+    }
+    Ok(Some(hex_lower(&hasher.finalize())))
 }
 
 fn hashes_reader(reader: &mut impl Read, max_bytes: u64) -> std::io::Result<Option<FileHashes>> {
@@ -140,10 +155,18 @@ fn hashes_reader(reader: &mut impl Read, max_bytes: u64) -> std::io::Result<Opti
 
 /// Hashes an already opened file from its beginning and rewinds it afterwards.
 pub(crate) fn sha256_opened(file: &mut File, max_bytes: u64) -> Result<Option<String>, WinError> {
-    Ok(hashes_opened(file, max_bytes)?.map(|hashes| hashes.sha256))
+    digest_opened(file, max_bytes, sha256_reader)
 }
 
 pub(crate) fn hashes_opened(file: &mut File, max_bytes: u64) -> Result<Option<FileHashes>, WinError> {
+    digest_opened(file, max_bytes, hashes_reader)
+}
+
+fn digest_opened<T>(
+    file: &mut File,
+    max_bytes: u64,
+    read_digest: impl FnOnce(&mut File, u64) -> std::io::Result<Option<T>>,
+) -> Result<Option<T>, WinError> {
     let metadata = file.metadata().map_err(|error| WinError::io("stat", &error))?;
     if !metadata.is_file() {
         return Err(WinError::InvalidArgument { what: "not a regular file" });
@@ -152,7 +175,7 @@ pub(crate) fn hashes_opened(file: &mut File, max_bytes: u64) -> Result<Option<Fi
         return Ok(None);
     }
     file.seek(SeekFrom::Start(0)).map_err(|error| WinError::io("seek", &error))?;
-    let digest = hashes_reader(file, max_bytes).map_err(|error| WinError::io("read", &error))?;
+    let digest = read_digest(file, max_bytes).map_err(|error| WinError::io("read", &error))?;
     file.seek(SeekFrom::Start(0)).map_err(|error| WinError::io("seek", &error))?;
     Ok(digest)
 }

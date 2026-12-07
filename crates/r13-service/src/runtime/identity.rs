@@ -78,7 +78,8 @@
 //! # Identity cache
 //!
 //! Keyed by the lower-cased Win32 path and a native fingerprint: volume,
-//! 128-bit file id, size, last-write time, change time and attributes. The
+//! 128-bit file id, size, last-write time, change time and attributes, plus
+//! a SHA-256 content digest read anew for each identity lookup. The
 //! fingerprint is read through one handle held without write/delete sharing
 //! throughout the cache lookup and identity inspection. Both that handle
 //! and the current name are checked again before reuse/insertion. A changed
@@ -89,12 +90,10 @@
 //! `r13_winsec::file::DEFAULT_MAX_HASH_BYTES` (512 MiB): a larger file has
 //! no `sha256`.
 //!
-//! Restoring LastWriteTime after a same-size rewrite changes ChangeTime;
-//! replacing the file changes its object id. Neither reuses the old entry.
-//! The fingerprint is file-system metadata, not an independent content
-//! proof against a writer able to forge every field, or a kernel/storage
-//! component reporting false metadata. The file may change again after the
-//! guard is dropped. A pinned exception inherits these remaining limits.
+//! A same-size rewrite cannot reuse an old entry even if all native metadata
+//! is restored or change timestamps coincide. Cached signature and version
+//! data are reused only for matching content. A missing/capped digest bypasses
+//! the cache. The file may change again after the guard is dropped.
 //!
 //! # Limits
 //!
@@ -158,11 +157,12 @@ const MAX_SERVICE_BUFFER_BYTES: usize = 4 * 1024 * 1024;
 /// FILETIME ticks between 1601-01-01 and 1970-01-01.
 const MS_PER_DAY: u128 = 86_400_000;
 
-/// Cache key: lower-cased path, file object and its change metadata.
+/// Cache key: lower-cased path, file object, metadata and current content.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct CacheKey {
     path: String,
     fingerprint: FileFingerprint,
+    content_sha256: String,
 }
 
 /// The identity cache (module documentation).
@@ -209,9 +209,12 @@ impl IdentityCache {
     /// `identify` on a miss.
     pub fn identify_with(&self, path: &str, identify: impl FnOnce(&str) -> AppIdentity) -> AppIdentity {
         let file_path = std::path::Path::new(path);
-        let Ok(guard) = FileIdentityGuard::open(file_path) else { return identify(path) };
+        let Ok(mut guard) = FileIdentityGuard::open(file_path) else { return identify(path) };
         let Ok(fingerprint) = guard.fingerprint() else { return identify(path) };
-        let key = CacheKey { path: path.to_lowercase(), fingerprint };
+        let Ok(Some(content_sha256)) = guard.content_sha256(r13_winsec::file::DEFAULT_MAX_HASH_BYTES) else {
+            return identify(path);
+        };
+        let key = CacheKey { path: path.to_lowercase(), fingerprint, content_sha256 };
         let hit = self.inner.lock().unwrap_or_else(PoisonError::into_inner).0.get(&key).cloned();
         if let Some(hit) = hit
             && unchanged_file(&guard, file_path, fingerprint)
@@ -835,7 +838,11 @@ mod tests {
     use super::*;
     use r13_model::PathClass;
     use std::os::windows::fs::OpenOptionsExt;
-    use windows::Win32::Storage::FileSystem::FILE_WRITE_ATTRIBUTES;
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::Storage::FileSystem::{
+        FILE_BASIC_INFO, FILE_WRITE_ATTRIBUTES, FileBasicInfo, GetFileInformationByHandleEx, SetFileInformationByHandle,
+    };
 
     #[test]
     fn file_cache_does_not_inherit_an_execution_account_from_a_clone() {
@@ -893,6 +900,36 @@ mod tests {
                 .unwrap();
             assert_eq!(std::fs::metadata(&self.0).unwrap().modified().unwrap(), time);
         }
+
+        fn basic_info(&self) -> FILE_BASIC_INFO {
+            let file = std::fs::File::open(&self.0).unwrap();
+            let mut basic = FILE_BASIC_INFO::default();
+            // SAFETY: the live file handle and the exact output structure match FileBasicInfo.
+            unsafe {
+                GetFileInformationByHandleEx(
+                    HANDLE(file.as_raw_handle()),
+                    FileBasicInfo,
+                    std::ptr::from_mut(&mut basic).cast(),
+                    size_of::<FILE_BASIC_INFO>() as u32,
+                )
+            }
+            .unwrap();
+            basic
+        }
+
+        fn restore_basic_info(&self, basic: &FILE_BASIC_INFO) {
+            let file = std::fs::File::options().access_mode(FILE_WRITE_ATTRIBUTES.0).open(&self.0).unwrap();
+            // SAFETY: the handle has attribute-write access; the input is a complete FileBasicInfo.
+            unsafe {
+                SetFileInformationByHandle(
+                    HANDLE(file.as_raw_handle()),
+                    FileBasicInfo,
+                    std::ptr::from_ref(basic).cast(),
+                    size_of::<FILE_BASIC_INFO>() as u32,
+                )
+            }
+            .unwrap();
+        }
     }
 
     impl Drop for CacheTestFile {
@@ -921,6 +958,24 @@ mod tests {
         let changed = cache.identify_with(&path, cache_test_identity);
         assert_ne!(first.sha256, changed.sha256, "same size and restored LastWriteTime cannot reuse old bytes");
         assert_eq!(cache.identify_with(&path, |_| panic!("new identity must be cached")).sha256, changed.sha256);
+    }
+
+    #[test]
+    fn restored_native_fingerprint_cannot_reuse_a_previous_content_identity() {
+        let file = CacheTestFile::new("restored-all-metadata", b"original");
+        let cache = IdentityCache::new();
+        let path = file.path();
+        let first = cache.identify_with(&path, cache_test_identity);
+        let basic = file.basic_info();
+        let before = FileIdentityGuard::open(&file.0).unwrap().fingerprint().unwrap();
+        std::fs::write(&file.0, b"replaced").unwrap();
+        file.restore_basic_info(&basic);
+        let after = FileIdentityGuard::open(&file.0).unwrap().fingerprint().unwrap();
+        assert_eq!(after, before, "the native metadata must really collide; no timer assumptions");
+        let changed = cache.identify_with(&path, cache_test_identity);
+        assert_ne!(first.sha256, changed.sha256, "the cached identity must match the actual content");
+        assert_eq!(changed.sha256, cache_test_identity(&path).sha256);
+        assert_eq!(cache.identify_with(&path, |_| panic!("the changed content is now cached")).sha256, changed.sha256);
     }
 
     #[test]

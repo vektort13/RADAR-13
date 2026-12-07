@@ -40,8 +40,8 @@ npm run ui:test
 npm run docs:check
 ```
 
-Живые лабораторные сценарии описаны в [`lab/`](lab) и [`docs/src/lab/`](docs/src/lab). В pull request укажите выполненные проверки, а для визуальных изменений приложите снимки обеих тем и локализаций.
+Проверочные сценарии Windows находятся в [`lab/`](lab). В pull request укажите команды для воспроизведения проверок, а для визуальных изменений приложите снимки обеих тем и локализаций.
 
-Live laboratory scenarios are documented in those directories. Include the checks you ran in your pull request. For visual changes, include screenshots of both themes and languages.
+Windows test scenarios are in that directory. Include commands to reproduce the checks in your pull request. For visual changes, include screenshots of both themes and languages.
 
 Изменения распространяются на условиях [GPL-3.0-or-later](LICENSE). / Contributions use the project's GPL-3.0-or-later license.

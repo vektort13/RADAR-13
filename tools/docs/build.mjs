@@ -1,4 +1,4 @@
-// Build the documentation site: docs/src/**/*.md (and the source specifications in docs/tz/) → docs/site/.
+// Build the configured Markdown documentation in docs/src/ → docs/site/.
 //
 //   node tools/docs/build.mjs            build into docs/site
 //   node tools/docs/build.mjs --out DIR  build somewhere else (the folder must be empty or made by this tool)

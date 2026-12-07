@@ -18,7 +18,7 @@
 //     buttons go away and the card says why, in words;
 //   * next to a network restriction the card says that open connections are
 //     cut, and next to a network allow that the program must reconnect itself
-//     (docs/src/decisions/0010-network-restriction-honesty.md).
+//     (docs/src/algorithms/network.md).
 //
 //   * a choice the service withholds (Prompt.withheld) is shown disabled,
 //     with the reason in words; a denial the service cannot enforce for the

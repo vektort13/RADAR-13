@@ -285,7 +285,7 @@
     function prepare(raw) {
       return raw.pages.map(function (page, order) {
         return {
-          url: page.u, title: page.t, section: page.s, number: page.n, order: order, source: page.o ? 1 : 0,
+          url: page.u, title: page.t, section: page.s, number: page.n, order: order,
           titleHay: haystack(page.t + ' ' + page.s),
           blocks: page.b.map(function (block) {
             return { id: block[0], heading: block[1], text: block[2], headingHay: haystack(block[1]), textHay: haystack(block[2]) };
@@ -341,8 +341,7 @@
         found.push({ page: page, blocks: blocks.slice(0, 4), more: Math.max(0, blocks.length - 4), score: blocks[0].score + titleScore * 10 });
       });
 
-      // The documentation first, the source specifications after it: they are not a description of the program.
-      found.sort(function (a, b) { return a.page.source - b.page.source || b.score - a.score || a.page.order - b.page.order; });
+      found.sort(function (a, b) { return b.score - a.score || a.page.order - b.page.order; });
       return { tokens: tokens, ignored: parsed.ignored, pages: found.slice(0, 12), total: found.length };
     }
 

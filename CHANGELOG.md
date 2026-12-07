@@ -10,6 +10,6 @@ First public release of RADAR-13 by **Vektor T13**.
 - Program identity with file paths, execution account, MD5 fingerprints and trust indicators.
 - Light and Space themes, Russian and English interfaces, responsive layouts and interruptible animations.
 - Native threat alert sound, sound preview and a persistent mute setting.
-- Elevated application, LocalSystem service, protected service and process access, and verified local IPC.
+- Elevated application, LocalSystem service, protected service and process access, and authenticated local IPC.
 - Hash-chained journal, source health, loss counters and recovery diagnostics.
 - Windows x64 installer with package checksums, in-place upgrades and elevated logon startup.

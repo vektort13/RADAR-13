@@ -5,9 +5,8 @@
 //   - every top-level H2 becomes a numbered section with a thick rule;
 //   - tables are wrapped so that they scroll instead of breaking the layout;
 //   - build-time syntax highlighting (highlight.js) in the light code style;
-//   - fenced `flow`, `layers`, `statuses` and `answers` blocks;
+//   - fenced `flow`, `layers` and `answers` blocks;
 //   - callouts: `::: kind` … `:::`;
-//   - inline status badges: `:planned:`;
 //   - links are resolved by the caller: page, not-written-yet, external, anchor, asset or broken;
 //   - raw HTML is not passed through: a short allow-list is rebuilt from parsed attributes, comments are
 //     dropped, anything else is shown as text and reported as an error;
@@ -30,7 +29,7 @@ import langPlaintext from 'highlight.js/lib/languages/plaintext';
 
 import { IdRegistry } from './slug.mjs';
 import { icon } from './icons.mjs';
-import { STATUSES, STATUS_NAMES, CALLOUTS, BUILD_PATTERN, CODE_LANGUAGES, SPECIAL_BLOCKS } from './statuses.mjs';
+import { CALLOUTS, CODE_LANGUAGES, SPECIAL_BLOCKS } from './statuses.mjs';
 
 hljs.registerLanguage('rust', langRust);
 hljs.registerLanguage('json', langJson);
@@ -197,8 +196,7 @@ function inlineText(tokens) {
   if (!tokens) return '';
   let out = '';
   for (const t of tokens) {
-    if (t.type === 'statusBadge') out += STATUSES[t.status].word;
-    else if (t.type === 'br') out += ' ';
+    if (t.type === 'br') out += ' ';
     else if (t.type === 'html') out += '';
     else if (t.tokens && t.tokens.length) out += inlineText(t.tokens);
     else out += decodeEntities(t.text ?? '');
@@ -377,25 +375,6 @@ function stepCut(line) {
   return -1;
 }
 
-// ---------------------------------------------------------------- components shared with templates
-
-/** A status badge: mark + word, with the line style of the state as its border. */
-export function statusBadge(status, { prefix = '' } = {}) {
-  const def = STATUSES[status];
-  if (!def) return `<span class="st st--unknown s-problem">${icon('m-hatch', 'ico--14')}${esc(status)}</span>`;
-  const lead = prefix ? `<span class="st__k">${esc(prefix)}</span>` : '';
-  return `<span class="st st--${status} ${def.state}" data-status="${status}">${icon(def.icon, 'ico--14')}${lead}<b>${def.word}</b></span>`;
-}
-
-/** The legend of statuses: every badge next to what a page with it is allowed to claim. */
-export function statusLegend() {
-  const rows = STATUS_NAMES.map((name) => {
-    const def = STATUSES[name];
-    return `<div class="legend__i"><dt>${statusBadge(name)}<code class="legend__c">${name}</code></dt><dd>${typo(esc(def.claim))}</dd></div>`;
-  }).join('');
-  return `<dl class="legend">${rows}</dl>`;
-}
-
 // ---------------------------------------------------------------- the renderer
 
 /**
@@ -403,7 +382,6 @@ export function statusLegend() {
  * @property {(href: string) => { kind: 'page'|'missing'|'external'|'anchor'|'asset'|'broken', href?: string, reason?: string }} resolveLink
  * @property {(href: string) => { ok: boolean, href?: string, reason?: string }} resolveImage
  * @property {boolean} [numbered]   number the H2 sections (default true)
- * @property {string} [pageBuild]   Windows build named in the front matter, used by `::: verified`
  * @property {boolean} [dropLeadingH1]
  * @property {string[]} [reservedIds] ids the page shell uses itself; headings never take them
  */
@@ -471,7 +449,7 @@ export function renderMarkdown(source, env) {
 
   const md = new Marked({ gfm: true, breaks: false });
 
-  // ---------- extensions: callouts and inline status badges
+  // ---------- extensions: callouts
   md.use({
     extensions: [
       {
@@ -492,22 +470,6 @@ export function renderMarkdown(source, env) {
           return renderCallout(this.parser, token);
         },
       },
-      {
-        name: 'statusBadge',
-        level: 'inline',
-        start(src) {
-          const m = STATUS_INLINE_SEARCH.exec(src);
-          return m ? m.index : undefined;
-        },
-        tokenizer(src) {
-          const m = STATUS_INLINE_START.exec(src);
-          if (!m) return undefined;
-          return { type: 'statusBadge', raw: m[0], status: m[1] };
-        },
-        renderer(token) {
-          return statusBadge(token.status);
-        },
-      },
     ],
   });
 
@@ -524,25 +486,8 @@ export function renderMarkdown(source, env) {
     const text = blockText(token.tokens);
     if (text === '') problem('error', 'callout-empty', `callout «${kind}» has no text`, line);
 
-    let meta = token.arg;
-    if (kind === 'verified') {
-      const inArg = BUILD_PATTERN.exec(token.arg);
-      const inBody = BUILD_PATTERN.exec(text);
-      if (inArg) {
-        meta = /сборк|build/i.test(token.arg) ? token.arg : token.arg.replace(inArg[0], `сборка ${inArg[0]}`);
-      } else if (env.pageBuild) {
-        meta = [`сборка ${env.pageBuild}`, token.arg].filter(Boolean).join(' · ');
-      } else if (inBody) {
-        meta = [`сборка ${inBody[0]}`, token.arg].filter(Boolean).join(' · ');
-      } else {
-        meta = ['сборка не названа', token.arg].filter(Boolean).join(' · ');
-        problem('error', 'verified-without-build',
-          'a «verified» callout must name the Windows build: write `::: verified 26200.9974` or set `build:` in the front matter', line);
-      }
-    }
-
     callouts.push({ kind, id, word: def.word });
-    const metaHtml = meta ? `<span class="callout__meta">${typo(esc(meta))}</span>` : '';
+    const metaHtml = token.arg ? `<span class="callout__meta">${typo(esc(token.arg))}</span>` : '';
     const body = parser.parse(token.tokens);
     return `<aside class="callout callout--${kind} ${def.state}" id="${id}" role="note" aria-label="${def.word}">` +
       `<p class="callout__t">${icon(def.icon)}<b>${def.word}</b>${metaHtml}</p>` +
@@ -624,7 +569,6 @@ export function renderMarkdown(source, env) {
     if (lang === 'flow') return renderFlow(token.text);
     if (lang === 'layers') return renderLayers(token.text);
     if (lang === 'answers') return renderAnswers(token.text);
-    if (lang === 'statuses') return statusLegend();
 
     const attrs = fenceAttributes(token.lang);
     const known = Object.hasOwn(CODE_LANGUAGES, lang);
@@ -889,9 +833,6 @@ export function renderMarkdown(source, env) {
     plainText: searchBlocks.map((b) => b.text).join('\n'),
   };
 }
-
-const STATUS_INLINE_START = new RegExp(`^:(${STATUS_NAMES.join('|')}):`);
-const STATUS_INLINE_SEARCH = new RegExp(`:(?:${STATUS_NAMES.join('|')}):`);
 
 /**
  * Render a short inline string (a summary, a card text) with the same typography and the same rules for

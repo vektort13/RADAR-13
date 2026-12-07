@@ -5,8 +5,7 @@
 import path from 'node:path';
 
 import { icon, sprite, ICON_NAMES } from './icons.mjs';
-import { esc, typo, renderInline, statusBadge } from './markdown.mjs';
-import { STATUSES, CALLOUTS } from './statuses.mjs';
+import { esc, typo, renderInline } from './markdown.mjs';
 
 const NBSP = String.fromCharCode(0xA0);
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -135,14 +134,9 @@ function renderSidebar(site, page) {
 }
 
 function renderColophon(site, page) {
-  const status = STATUSES[page.status];
-  const rows = [];
-  if (status) rows.push(`<div><dt>Статус «${status.word}»</dt><dd>${typo(esc(status.claim))}</dd></div>`);
-  rows.push(`<div><dt>Файл</dt><dd><code>${esc(page.label)}</code></dd></div>`);
-  if (page.updated) rows.push(`<div><dt>Обновлено</dt><dd>${esc(formatDate(page.updated))}</dd></div>`);
+  const updated = page.updated ? `<span>Обновлено ${esc(formatDate(page.updated))}</span>` : '';
   return `<footer class="colophon">
-        <dl class="colophon__meta">${rows.join('')}</dl>
-        <p class="colophon__line kicker"><span>${esc(site.name)} · ${esc(site.subtitle.toLowerCase())}${site.version ? ` ${esc(site.version)}` : ''}</span><span>Сайт не обращается к сети</span></p>
+        <p class="colophon__line kicker"><span>${esc(site.name)} · ${esc(site.subtitle.toLowerCase())}${site.version ? ` ${esc(site.version)}` : ''}</span>${updated}</p>
       </footer>`;
 }
 
@@ -157,25 +151,6 @@ function renderPager(page) {
   return `<nav class="pager" aria-label="Соседние страницы">${prev}${next}</nav>`;
 }
 
-function renderBadges(page) {
-  const items = [];
-  if (page.external) {
-    items.push(`<li><span class="badge">${icon('i-source', 'ico--14')}Исходное задание, <b>не описание программы</b></span></li>`);
-  } else if (page.status) {
-    const claim = STATUSES[page.status] ? ` title="${esc(STATUSES[page.status].claim)}"` : '';
-    items.push(`<li${claim}>${statusBadge(page.status, { prefix: 'Статус:' })}</li>`);
-  }
-  if (page.build) items.push(`<li><span class="badge">${icon('i-windows', 'ico--14')}Сборка Windows <b>${esc(page.build)}</b></span></li>`);
-  for (const fact of page.facts) {
-    const cut = fact.indexOf(':');
-    const label = cut === -1 ? '' : fact.slice(0, cut + 1);
-    const value = cut === -1 ? fact : fact.slice(cut + 1).trim();
-    items.push(`<li><span class="badge">${label ? `${esc(label)} ` : ''}<b>${esc(value)}</b></span></li>`);
-  }
-  if (page.updated) items.push(`<li><span class="badge">${icon('i-calendar', 'ico--14')}Обновлено <b>${esc(formatDate(page.updated))}</b></span></li>`);
-  return items.length ? `<ul class="badges" aria-label="Сведения о странице">${items.join('')}</ul>` : '';
-}
-
 /** The sections of a page and the callouts on it, as two lists shared by the side column and the folded block. */
 function tocParts(page) {
   const { toc } = page.render;
@@ -187,14 +162,7 @@ function tocParts(page) {
     return `<li><a href="#${entry.id}">${num}${typo(esc(entry.text))}</a>${sub}</li>`;
   }).join('');
 
-  const kinds = [];
-  for (const [kind, def] of Object.entries(CALLOUTS)) {
-    const found = page.render.callouts.filter((c) => c.kind === kind);
-    if (found.length === 0) continue;
-    const count = found.length > 1 ? `<b>${found.length}</b>` : '';
-    kinds.push(`<li class="${def.state}"><a href="#${found[0].id}">${icon(def.icon, 'ico--14')}${def.word}${count}</a></li>`);
-  }
-  return { sections: toc.length, list: toc.length ? `<ol class="toc__l">${list}</ol>` : '', marks: kinds.length ? `<ul class="toc__marks">${kinds.join('')}</ul>` : '' };
+  return { sections: toc.length, list: toc.length ? `<ol class="toc__l">${list}</ol>` : '', marks: '' };
 }
 
 function renderToc(page) {
@@ -245,9 +213,6 @@ function renderArticle(site, page) {
   const lead = page.summary ? `<p class="lead">${renderInline(page.summary)}</p>` : '';
   const numberSize = page.number.length > 3 ? ' hero__num--long' : '';
   const number = page.number ? `<p class="hero__num${numberSize}" aria-hidden="true">${esc(page.number)}</p>` : '';
-  const banner = section && section.banner && page.external
-    ? `<aside class="callout callout--source" role="note" aria-label="Исходное задание"><p class="callout__t">${icon('i-source')}<b>Исходное задание</b></p><div class="callout__b"><p>${renderInline(section.banner)}</p></div></aside>`
-    : '';
   const toc = renderToc(page);
   const fold = renderTocFold(page);
 
@@ -257,14 +222,12 @@ function renderArticle(site, page) {
       <nav class="crumbs kicker" aria-label="Путь">${crumbs.join('<span class="sep" aria-hidden="true">/</span>')}</nav>
       ${h1}
       ${lead}
-      ${renderBadges(page)}
     </div>
     ${number}
   </header>
   <div class="cols${toc ? '' : ' cols--solo'}">
     <article class="body${page.numbered ? '' : ' body--plain'}">
       ${fold}
-      ${banner}
       ${page.render.html}
       ${renderPager(page)}
       ${renderColophon(site, page)}
@@ -309,7 +272,6 @@ function renderHome(site, page) {
     <p class="homehero__k kicker">${esc(site.subtitle)}${version}</p>
     <h1 class="homehero__t">${wordmark(page.title)}</h1>
     ${lead}
-    ${renderBadges(page)}
   </header>
   <article class="body body--home">
     ${page.render.html}

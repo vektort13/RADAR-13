@@ -9,13 +9,12 @@
 //
 // What is checked
 //   in the sources (reported as docs/src/page.md:line)
-//     - front matter: required fields, an allowed status, a numeric order, an ISO date, unknown fields;
+//     - front matter: required fields, a numeric order, an ISO date, unknown fields;
 //     - relative links: a link to a file that is not there, or to an anchor that is not there, is an error;
-//     - a link to a page of a known section that is not written yet is a warning, and all of them are listed;
 //     - pages that belong to no section of docs/src/_nav.json;
 //     - images that do not exist, or that are outside docs/src, or that come from another site;
 //     - heading levels that jump (H2 → H4), an H1 inside the body, ids used twice;
-//     - callouts: unknown kind, empty, never closed, indented, «verified» without a Windows build;
+//     - callouts: unknown kind, empty, never closed, indented;
 //     - raw HTML outside the short allow-list of lib/markdown.mjs (ALLOWED_HTML_NOTE): shown as text, an error;
 //     - invisible and text-direction characters (U+200B…, U+202A…): shown as their codes, a warning;
 //     - links and images in «summary»: shown as plain text, a warning;
@@ -70,7 +69,7 @@ function main() {
   const warnings = problems.filter((p) => p.level === 'warning').sort(byPlace);
 
   log(`RADAR-13 docs check: ${plural(site.pages.length, 'page', 'pages')}, ${plural(files.size, 'file', 'files')} in the rendered site`);
-  log(`  sources: front matter, statuses, links, anchors, images, headings, ids, callouts, diagrams of ${plural(site.pages.length, 'page', 'pages')}`);
+  log(`  sources: front matter, links, anchors, images, headings, ids, callouts, diagrams of ${plural(site.pages.length, 'page', 'pages')}`);
   log(`  site: ${stats.tags} tags on ${plural(stats.htmlPages, 'page', 'pages')}; ${stats.internalLinks} internal links, ${stats.externalLinks} external links, ` +
     `${stats.resources} file references; ${plural(stats.stylesheets, 'stylesheet', 'stylesheets')}, ${plural(stats.scripts, 'script', 'scripts')}; ` +
     `search index: ${plural(stats.searchPages, 'page', 'pages')}, ${stats.searchBlocks} entries`);

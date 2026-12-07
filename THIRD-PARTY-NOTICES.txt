@@ -146,25 +146,6 @@ Martian Mono
   Copyright 2022 The Martian Mono Project Authors (https://github.com/evilmartians/mono)
   Licence: SIL Open Font License, Version 1.1.
 
-The source repository also retains the original design explorations under
-design/explorations/. They use the families above and the three additional
-families below. These additional families are design-source assets and are
-not included in the installed application. Their file lists and notices are
-in each exploration's fonts/LICENSES.txt; section G supplies the OFL text.
-
-Sofia Sans Condensed (a-instrument)
-  Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
-  Licence: SIL Open Font License, Version 1.1.
-
-Onest (b-daylight)
-  Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
-  Licence: SIL Open Font License, Version 1.1.
-
-JetBrains Mono (b-daylight)
-  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-  Licence: SIL Open Font License, Version 1.1.
-
-
 F. MIT licence text and copyright notices
 -----------------------------------------
 

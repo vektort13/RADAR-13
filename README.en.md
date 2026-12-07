@@ -46,7 +46,7 @@ All processing happens on your computer. The journal stores activity metadata: a
   </tr>
 </table>
 
-Russian and English, compact density, smooth transitions and an animation setting. The interface has been checked at 125%, 150% and 200% scaling.
+Russian and English, compact density, smooth transitions and an animation setting.
 
 <p align="center"><a href=".github/assets/apps.png"><img src=".github/assets/apps.png" alt="Application groups, search and identity details in RADAR-13" width="100%"></a></p>
 
@@ -95,7 +95,7 @@ The package is written to `target\dist\RADAR-13-0.1.0\`. Packaging uses the conf
 |---|---|
 | [`crates/`](crates) | Rust service, Windows APIs, analytics, rules, journal, WebView2 host and installer. |
 | [`ui/`](ui) | JavaScript and CSS interface, themes, translations and tests. |
-| [`docs/src/`](docs/src) | Architecture, algorithms, formats and design decisions. |
+| [`docs/src/`](docs/src) | Architecture, algorithms and formats. |
 | [`lab/`](lab) | Test scenarios, manifests and catalogs. |
 | [`tools/`](tools) | Build, packaging, screenshots and interface checks. |
 

@@ -1,8 +1,7 @@
 //! RADAR-13 laboratory runner: the `r13-probe` binary.
 //!
 //! The probe answers, for one Windows build, which product assumptions about
-//! ETW events hold, using the five-step evidence ladder of the documentation
-//! page «Лаборатория» (docs/src/lab/index.md):
+//! ETW events hold, using these checks:
 //!
 //! 1. the event's schema is registered (TDH);
 //! 2. the event occurs when a known action is performed;

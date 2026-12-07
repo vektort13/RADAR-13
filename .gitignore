@@ -10,8 +10,13 @@ Thumbs.db
 
 # Local workstation evidence and third-party visual references.
 /docs/audits/
+/docs/src/lab/
+/docs/src/decisions/
+/docs/src/reference/roadmap.md
+/docs/tz/
 /lab/results/26200.9974/
 /design/references/
+/design/explorations/
 /design/explorations/r13-radar-grid/prompt.txt
 /.vscode/
 .env

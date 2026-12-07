@@ -238,7 +238,7 @@ export default {
   "enf.long.prevent_before": "остановить до действия",
   "enf.net_scope": "для программ, которые вы ограничили",
 
-  // ---- network honesty (docs/src/decisions/0010-network-restriction-honesty.md)
+  // ---- network restrictions (docs/src/algorithms/network.md)
   "net.honest.title": "Соединение",
 
   // ---- inbound drops by Windows' own filters (source wfp_inbound, model v4)

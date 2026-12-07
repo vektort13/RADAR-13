@@ -44,6 +44,12 @@ pub struct FileIdentityGuard {
 }
 
 impl FileIdentityGuard {
+    /// Reads the content through the held object, without reopening its path.
+    /// An unavailable or capped digest must bypass identity-cache reuse.
+    pub fn content_sha256(&mut self, max_bytes: u64) -> Result<Option<String>, WinError> {
+        super::hash::sha256_opened(&mut self.file, max_bytes)
+    }
+
     /// Opens an absolute drive/UNC path for cache validation. Device and pipe
     /// namespaces are rejected before opening anything. The final component
     /// is opened without following a reparse point.

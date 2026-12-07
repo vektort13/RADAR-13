@@ -6,7 +6,7 @@ Closes #
 
 ## Проверка / Validation
 
-Команды и результаты проверок; для изменений интерфейса — снимки. / Commands and results; include screenshots for UI changes.
+Команды для проверки изменения; для изменений интерфейса — снимки. / Commands to validate the change; include screenshots for UI changes.
 
 ## Сопровождение / Supporting changes
 

@@ -1,6 +1,6 @@
 // The documentation site as data: sections, pages, assets and everything rendered from them.
 //
-//   loadSite()    reads docs/src/_nav.json, docs/src/**/*.md and the source specifications in docs/tz/
+//   loadSite()    reads the sections and exclusions configured in docs/src/_nav.json
 //   renderSite()  turns the model into a map «output path → content» without touching the disk
 //   writeSite()   synchronises that map with docs/site/
 //
@@ -33,10 +33,10 @@ const SITE_MARKER = '.r13-docs-site';
 export const CONTENT_SECURITY_POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
 
-export const REQUIRED_FIELDS = ['title', 'nav', 'order', 'status', 'summary', 'updated'];
+export const REQUIRED_FIELDS = ['title', 'nav', 'order', 'summary', 'updated'];
 /** Characters of a `nav` name that fit one line of the navigation column (docs/src/dev/docs.md says the same). */
 const NAV_LIMIT = 30;
-export const OPTIONAL_FIELDS = ['build', 'facts', 'numbered'];
+export const OPTIONAL_FIELDS = ['status', 'build', 'facts', 'numbered'];
 
 const posix = (p) => p.split(path.sep).join('/');
 const key = (abs) => path.resolve(abs).toLowerCase();
@@ -82,6 +82,12 @@ export function loadSite() {
     throw new Error(`Cannot read ${repoRel(navPath)}: ${error.message}`);
   }
   if (!Array.isArray(config.sections)) throw new Error(`${repoRel(navPath)}: "sections" must be a list`);
+  const excluded = config.exclude ?? [];
+  if (!Array.isArray(excluded) || excluded.some((entry) => typeof entry !== 'string' || entry === '' ||
+    entry.startsWith('/') || entry.includes('\\') || entry.includes(':') || entry.split('/').some((part) => part === '.' || part === '..'))) {
+    throw new Error(`${repoRel(navPath)}: "exclude" must contain relative paths; use a trailing slash for a directory`);
+  }
+  const isExcluded = (relative) => excluded.some((entry) => entry.endsWith('/') ? relative.startsWith(entry) : relative === entry);
 
   const sections = config.sections.map((raw) => ({
     id: String(raw.id),
@@ -171,6 +177,7 @@ export function loadSite() {
   // docs/src: the first folder of a path is the section; index.md in the root is the home page.
   for (const abs of walk(SRC_DIR)) {
     const rel = posix(path.relative(SRC_DIR, abs));
+    if (isExcluded(rel)) continue;
     const parts = rel.split('/');
     if (!rel.toLowerCase().endsWith('.md')) {
       assets.push({ abs, out: rel });
@@ -281,10 +288,6 @@ function validateFrontMatter(site, report) {
         report('warning', 'front-matter', page.label, `unknown field «${field}» is ignored`, lineOf(field));
       }
     }
-    if (page.status === 'verified' && !page.build) {
-      report('warning', 'status', page.label,
-        'status «verified» should name the Windows build it was verified on: add `build: 26200.9974`', lineOf('status'));
-    }
     // Measured as shown in the column, without a number of its own (see navShort).
     if (page.navShort.length > NAV_LIMIT) {
       report('warning', 'front-matter', page.label, `«nav» is ${page.navShort.length} characters long; one line of the navigation column fits ${NAV_LIMIT}`, lineOf('nav'));
@@ -322,22 +325,6 @@ function relativeHref(fromOut, toOut) {
   return rel === '' ? path.posix.basename(toOut) : rel;
 }
 
-/** Folders in which a page may legitimately appear later. */
-function isFuturePagePath(site, abs) {
-  const inside = (dir) => {
-    const rel = path.relative(dir, abs);
-    return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
-  };
-  if (inside(SRC_DIR)) {
-    const rel = posix(path.relative(SRC_DIR, abs));
-    const first = rel.split('/')[0];
-    if (!rel.includes('/')) return false; // only index.md lives in the root
-    const section = site.sections.find((s) => s.id === first);
-    return Boolean(section && !section.sourceDir && !section.home);
-  }
-  return site.sections.some((s) => s.sourceDir && inside(s.sourceDir));
-}
-
 function makeResolvers(site, page) {
   const resolveLink = (href) => {
     const raw = String(href ?? '').trim();
@@ -372,8 +359,7 @@ function makeResolvers(site, page) {
     const asset = site.assetsByAbs.get(key(abs));
     if (asset) return { kind: 'asset', href: relativeHref(page.out, asset.out) };
     if (/\.md$/i.test(abs)) {
-      if (isFuturePagePath(site, abs)) return { kind: 'missing', target: repoRel(abs), anchor };
-      return { kind: 'broken', reason: `${repoRel(abs)} is outside the documentation sections` };
+      return { kind: 'broken', reason: `${repoRel(abs)} is not a published documentation page` };
     }
     if (fs.existsSync(abs)) {
       return { kind: 'broken', reason: `${repoRel(abs)} is not part of the site; name the file as code instead of linking to it` };
@@ -427,7 +413,6 @@ export function renderSite(site) {
       resolveLink,
       resolveImage,
       numbered: page.numbered,
-      pageBuild: page.build,
       dropLeadingH1: !page.external,
       reservedIds: templateIds(site, page),
     });
@@ -561,8 +546,6 @@ function renderSearchIndex(site) {
     t: page.title,
     s: page.section ? page.section.title : '',
     n: page.number,
-    // A source specification is not a description of the program: the search shows it after the documentation.
-    o: page.external ? 1 : 0,
     b: [
       ['', '', [page.summary, page.render.searchBlocks.find((b) => b.id === '' && b.heading === '')?.text ?? ''].filter(Boolean).join('\n')],
       ...page.render.searchBlocks.filter((b) => !(b.id === '' && b.heading === '')).map((b) => [b.id, b.heading, b.text]),
