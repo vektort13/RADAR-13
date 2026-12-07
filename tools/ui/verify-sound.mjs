@@ -84,7 +84,7 @@ async function pageFor(name, { supported = true, popup = false } = {}) {
     };
     globalThis.__receiveHost = (data) => { for (const listener of listeners) listener({ data }); };
   });
-  await page.setViewport(popup ? { width: 440, height: 760 } : { width: 1440, height: 960 });
+  await page.setViewport(popup ? { width: 600, height: 400 } : { width: 1440, height: 960 });
   await page.goto(`${server.url}/${popup ? "popup.html" : "#/settings"}`, { waitUntil: "networkidle0" });
   return entry;
 }

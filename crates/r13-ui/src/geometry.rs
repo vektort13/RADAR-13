@@ -15,7 +15,7 @@
 //! | window | at start | smallest the user can make it |
 //! |---|---|---|
 //! | main | [`MAIN_CLIENT`] 1280 × 800 | [`MAIN_MIN_CLIENT`] 1024 × 640, the narrowest layout the page is checked at (`tools/ui/shots.mjs`) |
-//! | prompt | [`POPUP_CLIENT`] 440 × 640, at the bottom right of the work area, [`POPUP_MARGIN`] 16 from its edges | [`POPUP_MIN_CLIENT`] 360 × 420 |
+//! | prompt | [`POPUP_CLIENT`] 600 × 400, at the bottom right of the work area, [`POPUP_MARGIN`] 16 from its edges | [`POPUP_MIN_CLIENT`] 480 × 340 |
 //!
 //! Every size is clamped to the work area of the window's monitor (the
 //! screen without the taskbar): on a screen smaller than the size (1366 ×
@@ -30,9 +30,9 @@ pub const MAIN_CLIENT: (i32, i32) = (1280, 800);
 /// Smallest client area of the main window, logical pixels.
 pub const MAIN_MIN_CLIENT: (i32, i32) = (1024, 640);
 /// Client area of the prompt window, logical pixels.
-pub const POPUP_CLIENT: (i32, i32) = (440, 640);
+pub const POPUP_CLIENT: (i32, i32) = (600, 400);
 /// Smallest client area of the prompt window, logical pixels.
-pub const POPUP_MIN_CLIENT: (i32, i32) = (360, 420);
+pub const POPUP_MIN_CLIENT: (i32, i32) = (480, 340);
 /// Distance of the prompt window from the edges of the work area, logical pixels.
 pub const POPUP_MARGIN: i32 = 16;
 
@@ -187,12 +187,11 @@ mod tests {
     fn the_prompt_window_sits_in_the_bottom_right_corner() {
         let frame = Frame { width: 22, height: 67 };
         let placed = bottom_right(POPUP_CLIENT, 144, frame, POPUP_MARGIN, FULL_HD);
-        // 660 × 960 + the frame is taller than the work area minus two margins of 24: 984 high.
-        assert_eq!((placed.width, placed.height), (660 + 22, 1032 - 2 * 24));
+        assert_eq!((placed.width, placed.height), (900 + 22, 600 + 67));
         assert_eq!(placed.x + placed.width, 1920 - 24);
-        assert_eq!(placed.y, 24, "clamped to the work area minus the margins");
+        assert_eq!(placed.y + placed.height, 1032 - 24);
         let placed = bottom_right(POPUP_CLIENT, 96, Frame { width: 16, height: 39 }, POPUP_MARGIN, FULL_HD);
-        assert_eq!((placed.x, placed.y, placed.width, placed.height), (1920 - 16 - 456, 1032 - 16 - 679, 456, 679));
+        assert_eq!((placed.x, placed.y, placed.width, placed.height), (1920 - 16 - 616, 1032 - 16 - 439, 616, 439));
     }
 
     #[test]

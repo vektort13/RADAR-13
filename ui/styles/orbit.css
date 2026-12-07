@@ -3,6 +3,7 @@
 .app .ico--22, .popup .ico--22 { width: 22px; height: 22px; }
 .app .ico--24, .popup .ico--24 { width: 24px; height: 24px; }
 html { scrollbar-gutter: stable; }
+html:has(body.popup) { scrollbar-gutter: auto; }
 body.app.has-drawer { overflow: hidden; }
 .app .settings-open {
   display: inline-flex; align-items: center; justify-content: center;
@@ -79,9 +80,6 @@ body.app.has-drawer { overflow: hidden; }
 .app .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 14px 18px; border-top: var(--rule-hair); color: var(--n-600); font-size: 12px; }
 .app .pager__range { margin-right: auto; font-variant-numeric: tabular-nums; }
 .app .pager .btn { min-width: 80px; }
-.popup .pcard__in { overflow-y: visible; max-height: none; }
-.popup .pcard { max-height: none; }
-.popup .pcard__actions { position: static; }
 .app.hide-list-hashes .apps-row__head .fingerprint, .app.hide-list-hashes .apps-rule__app .fingerprint { display: none; }
 .app.is-compact .apps-row__head { padding-top: 6px; padding-bottom: 6px; }
 .app.is-compact .tbl td, .app.is-compact .tbl th { padding-top: 7px; padding-bottom: 7px; }

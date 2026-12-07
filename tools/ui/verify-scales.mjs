@@ -113,15 +113,18 @@ try {
     const writes = (await takeSends(page)).filter((message) => !message.type.startsWith("get_"));
     assert.deepEqual(writes, [], "layout checks must not change protection");
     await page.close();
-    // Native popup dimensions are in DIPs; cap physical size to the same work area.
+    // Native popup dimensions are in DIPs; placement keeps 16 DIPs from each edge.
+    const popupWidth = Math.min(600, width - 32), popupHeight = Math.min(400, height - 32);
     const popup = await browser.newPage();
     popup.on("pageerror", (error) => errors.push(error.message));
-    await popup.setViewport({ width: Math.min(440, width), height: Math.min(760, height), deviceScaleFactor: dpr });
+    await popup.setViewport({ width: popupWidth, height: popupHeight, deviceScaleFactor: dpr });
     await popup.goto(`${server.url}/popup.html?demo=1&freeze=1&scene=${scene}&lang=${locale}`, { waitUntil: "networkidle0" });
     await popup.waitForSelector(".pcard");
     await settle(popup);
     const problems = [...errors, ...await popup.evaluate(inspectLayout)];
-    results.push({ name: `${name}-popup`, css: `${Math.min(440, width)}x${Math.min(760, height)}`, screen: profile.screen, problems });
+    const scroll = await popup.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1);
+    if (scroll) problems.push("popup must fit without document scrolling");
+    results.push({ name: `${name}-popup`, css: `${popupWidth}x${popupHeight}`, screen: profile.screen, problems });
     console.log(`${problems.some((p) => !p.startsWith("WARN")) ? "FAIL" : "ok  "} ${name}-popup${problems.length ? `\n  ${problems.slice(0, 18).join("\n  ")}` : ""}`);
     if (!noShots && [100, 150, 200].includes(scale)) await popup.screenshot({ path: `design/shots/scales/${name}-popup.png` });
     await popup.close();

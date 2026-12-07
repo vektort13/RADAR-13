@@ -13,6 +13,7 @@
     "docs:shots": "node tools/docs/shots.mjs",
     "ui:serve": "node tools/ui/serve.mjs",
     "ui:shots": "node tools/ui/shots.mjs",
+    "ui:popups": "node tools/ui/verify-popups.mjs",
     "ui:test": "node --test \"ui/tests/**/*.test.mjs\"",
     "ui:contrast": "node tools/ui/contrast.mjs"
   },

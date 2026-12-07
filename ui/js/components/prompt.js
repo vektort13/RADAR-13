@@ -1,71 +1,33 @@
-// RADAR-13 · prompt cards: the questions of the service.
+// RADAR-13 · service questions, one compact card at a time.
 //
-// The stack floats at the bottom right of the main window: the front card is
-// open, the next one shows its band and title, the rest are counted ("+N").
-// The same component fills the stand-alone prompt window (popup.html).
+// The band names the event state and time remaining. The front shows the app,
+// capability, a critical service status, exact offered decisions and their terms,
+// timeout behavior and account scope. Secondary facts replace the front with
+// short detail pages, so neither the popup nor its card needs a scrollbar.
+// Waiting questions stay behind a queue counter; selecting it rotates the queue.
 //
-// HONESTY RULES kept here:
-//   * buttons are generated ONLY from `prompt.offers`; a choice the service
-//     did not offer does not exist, and the labels come from
-//     sentences.js `offerLabel` (after the fact there is no "forbid");
-//   * the band says when the question is asked relative to the action;
-//   * the countdown is visible and the card says what stays in force when
-//     nobody answers (`on_timeout` is never "allow");
-//   * a refusal is shown in words, per IpcErrorCode; after `stale_policy`,
-//     `elevation_required`, `policy_refused`, `store_full` and the other gate
-//     refusals the card stays open and asks to look again;
-//   * when the service closes a question (ServerMessage prompt_closed) the
-//     buttons go away and the card says why, in words;
-//   * next to a network restriction the card says that open connections are
-//     cut, and next to a network allow that the program must reconnect itself
-//     (docs/src/algorithms/network.md).
+// Decisions come only from prompt.offers. Every request retains its original
+// offer index, capability, decision, term, seq, nonce and the current policy version.
+// A fresh front (including a replacement nonce) starts a click guard. New cards
+// never take focus; replacing the focused question moves focus to its heading.
+// Expiry uses the monotonic deadline. Service refusals keep their full explanation
+// in Details, and an unconfirmed answer never becomes an accepted result.
 //
-//   * a choice the service withholds (Prompt.withheld) is shown disabled,
-//     with the reason in words; a denial the service cannot enforce for the
-//     capability is worded as a warning, never as a block;
-//   * the band of a "before" prompt shows a block only when the last
-//     heartbeat says the capability is enforced before the fact;
-//   * under the buttons a line says what the decision will be recorded for
-//     (the SubjectMatch: path, file content, signer, service), and, from model
-//     v5, a line says whose processes the rule will bind (Prompt.scope: this
-//     account only, or every user of the computer); an accepted answer names
-//     the same scope (DecisionResult.scope). `elevation_required` on a prompt
-//     of scope "user" names its three possible causes, since only the code
-//     arrives.
-//
-// Time: the countdown and the expiry run on the page's MONOTONIC clock
-// (PromptEntry.deadlineMono, measured against the service's clock), so moving
-// the computer's clock neither shortens nor extends the time to answer.
-// Every action names the prompt by seq AND nonce: an answer to a prompt that
-// the service has since replaced (same seq, new nonce) touches nothing.
-//
-// Place: in the main window the stack floats at the bottom right, in the column
-// the blocks keep clear of while a card is open (shell.css). Its top never rises
-// over the top band (the sources list and the other right-hand panels) while that
-// band is on screen; the body of the front card scrolls and its buttons stay in
-// view (sticky), so a long card is never cut without a cue.
-//
-// Focus: a new card never takes the keyboard focus (a key press must not
-// answer a question the person has not read). It is announced through the
-// polite live region, several new ones in one message; F6 moves the focus to
-// the front card. When the focused card goes away the focus moves to the next
-// card or back to the content.
-//
-//   const stack = createPromptStack(container, { store, client, onOpenRecord, popup: false });
-//   stack.update(state, status, nowUtcMs, t);     on every state change and every second
+// const stack = createPromptStack(container, { store, client, onOpenRecord, popup });
+// stack.update(state, status, nowUtcMs, t);
 
 import * as clock from "../clock.js";
-import { announce, extText, h, parts, renderIfChanged, setVar } from "../dom.js";
-import { fmtCountdown } from "../format.js";
+import { announce, extText, h, renderIfChanged, setVar } from "../dom.js";
+import { fileNameOf, fmtCountdown, fmtEndpoint, fmtMoment, safeText } from "../format.js";
 import { ext, partsToText } from "../i18n/index.js";
-import { enforcementOf } from "../model.js";
+import { canRestrict, enforcementOf } from "../model.js";
 import {
   appDisplayName, describeRecord, ipcErrorText, isInfoPrompt, offerLabel, offerNotes, primaryOfferIndex, promptBand, promptClosedText,
-  promptStatement, reasonWords, riskAlternatives, riskReasons, timeoutPhrase, unknownCodeParts,
+  reasonWords, riskAlternatives, riskReasons, signatureWording, timeoutPhrase, unknownCodeParts,
 } from "../sentences.js";
 import { canDecide, currentPolicyVersion, processNameResolver, recordBySeq } from "../store.js";
 import { REQUEST_TIMEOUT_MS } from "../transport/timeout.js";
-import { appIdentity } from "./identity.js";
+import { appCategory, CATEGORY_ICON } from "../app-groups.js";
 import { icon, mark } from "./marks.js";
 import { cancelMotion, enterMotion, leaveMotion } from "../motion.js";
 
@@ -109,33 +71,54 @@ export function acceptedText(entry, t) {
     : t("prompt.accepted.rule", { n });
 }
 
-/** What a decision will be recorded for: the subject of the prompt, in words. */
-function scopeLine(prompt, t) {
-  const subject = prompt.subject;
-  if (!subject || typeof subject.app !== "string") return null;
-  const narrow = [];
-  if (typeof subject.sha256 === "string") narrow.push(t("prompt.scope.hash"));
-  if (typeof subject.signer === "string") narrow.push(["signer", subject.signer]);
-  if (typeof subject.service === "string") narrow.push(["service", subject.service]);
-  // The rule key is the path folded to lower case; the card shows the path as Windows reported it (as in the
-  // who-block above) when it is the same path, and the key only when it is not.
-  const received = typeof prompt.app?.path === "string" && prompt.app.path.toLowerCase() === subject.app.toLowerCase() ? prompt.app.path : subject.app;
-  return h("p", { class: "pcard__scope" }, icon("scope", { size: 14 }),
-    h("span", null,
-      t("prompt.scope.lead"), " ",
-      extText(received, { path: 48, t, class: "pcard__scopepath" }),
-      narrow.map((item) => [
-        "; ",
-        typeof item === "string" ? item : [t(`prompt.scope.${item[0]}`), " ", extText(item[1], { max: 40, t })],
-      ]),
-      "."));
-}
-
 const GUARD_MS = 600;          // a card that has just come to the front ignores clicks for this long
 const REMOVE_ACCEPTED_MS = 2600;
 const REMOVE_CLOSED_MS = 12_000;
-const MAX_REASONS = 3;
 const STACK_MIN_PX = 280;     // in a low window the stack keeps at least this much height, even over the band
+const CHOICES_PER_PAGE = 4;
+
+/** Short visible labels retain the decision, capability and duration of the actual service offer. */
+export function compactOfferText(offer, ctx, t) {
+  const same = ctx.primary === null || ctx.primary === undefined || offer.capability === ctx.primary;
+  const capKey = `cap.short.${offer.capability}`;
+  const cap = t.has(capKey) ? t(capKey) : safeText(offer.capability, { max: 24 });
+  const enforcement = typeof ctx.enforcement === "function" ? ctx.enforcement(offer.capability) : null;
+  let action;
+  if (offer.decision === "deny" && enforcement !== null && enforcement !== undefined && !canRestrict(enforcement)) action = "warn";
+  else if (offer.decision === "allow") action = ctx.timing === "before" ? "allow" : "trust";
+  else if (offer.decision === "deny") action = ctx.timing === "before" && same ? "deny" : offer.capability === "net" ? "cut_net" : "restrict";
+  else action = "ask";
+  const explicitCap = !same && action !== "cut_net";
+  const label = t(`prompt.choice.${action}${explicitCap ? ".cap" : ""}`, { cap });
+  let term = "";
+  if (offer.term?.type === "forever") term = t("prompt.choice.forever");
+  else if (offer.term?.type === "until_reboot") term = t("offer.term.until_reboot");
+  else if (offer.term?.type === "until") term = t("offer.term.until", {
+    time: fmtMoment(offer.term.utc_ms, ctx.nowUtcMs, { timeZone: ctx.timeZone, seconds: false }),
+  });
+  return { label, term, action };
+}
+
+/** Pages preserve every displayed character; unlike an ellipsis they never conceal the rest of a detail. */
+export function promptDetailChunks(text, limit = 150) {
+  const points = [...String(text)];
+  const size = Math.max(24, Math.floor(Number.isFinite(limit) ? limit : 150));
+  const chunks = [];
+  for (let offset = 0; offset < points.length;) {
+    let end = Math.min(points.length, offset + size);
+    if (end < points.length) {
+      const space = points.lastIndexOf(" ", end - 1);
+      if (space > offset + size / 2) end = space + 1;
+      // A visible control-code marker remains one piece (for example [U+202E]).
+      const prefix = points.slice(offset, end).join("");
+      const open = prefix.lastIndexOf("[U+");
+      if (open >= 0 && prefix.indexOf("]", open) < 0 && open > 0) end = offset + [...prefix.slice(0, open)].length;
+    }
+    chunks.push(points.slice(offset, end).join(""));
+    offset = end;
+  }
+  return chunks.length > 0 ? chunks : [""];
+}
 
 /**
  * @param {HTMLElement} container
@@ -160,6 +143,9 @@ export function createPromptStack(container, app) {
   let roomy = true;
   let opened = false;
   let motionIdentity = "";
+  let detailKey = null;
+  let detailPage = 0;
+  let choicePage = 0;
 
   /** Where the top of the stack goes, and whether the card fits there without covering the band. */
   function measure() {
@@ -189,25 +175,11 @@ export function createPromptStack(container, app) {
       refresh();
     }
   }
-  /**
-   * In a short card the buttons held at its foot would cover what the question is about: when the
-   * title does not fit above them, they flow with the text instead and the card body scrolls to them.
-   */
-  function fitActions() {
-    const inner = container.querySelector(".pcard:not(.pcard--peek) .pcard__in");
-    const actions = inner?.querySelector(":scope > .pcard__actions");
-    const title = inner?.querySelector(".pcard__title");
-    if (!inner || !actions || !title) return;
-    const contentTop = inner.getBoundingClientRect().top - inner.scrollTop;
-    const titleBottom = title.getBoundingClientRect().bottom - contentTop;
-    actions.classList.toggle("is-flow", titleBottom > inner.clientHeight - actions.offsetHeight);
-  }
-
   if (!app.popup) {
-    const later = () => { if (!placeFrame) placeFrame = window.requestAnimationFrame(() => { place(); fitActions(); }); };
+    const later = () => { if (!placeFrame) placeFrame = window.requestAnimationFrame(place); };
     window.addEventListener("scroll", later, { passive: true });
     window.addEventListener("resize", () => { refresh(); later(); });
-  }
+  } else window.addEventListener("resize", refresh);
 
   /**
    * Removes an answered or closed card after a while. The removal names the prompt by seq AND
@@ -299,114 +271,177 @@ export function createPromptStack(container, app) {
       extra ?? null);
   }
 
+  function detailPages(entry, state, t, nowUtcMs) {
+    const prompt = entry.prompt;
+    const title = titleOf(entry, state, t, nowUtcMs);
+    const enforcement = enforcementReader(state);
+    const pages = [];
+    const width = container.getBoundingClientRect().width || (app.popup ? window.innerWidth : 330);
+    const limit = width >= 500 ? 220 : 150;
+    const add = (heading, text, external = false) => {
+      for (const chunk of promptDetailChunks(text, limit)) pages.push({ heading, text: chunk, external });
+    };
+    if (entry.notice) add(t("prompt.details.result"), noticeText(entry, t));
+    if (entry.phase === "accepted") add(t("prompt.details.result"), acceptedText(entry, t));
+    if (entry.phase === "closed" || entry.phase === "expired") add(t("prompt.details.result"),
+      entry.phase === "expired" ? `${t("prompt.expired")} ${timeoutPhrase(prompt, t)}`
+        : entry.closed ? promptClosedText(entry.closed, prompt, t)
+          : entry.error ? ipcErrorText(entry.error, t) : t("prompt.closed"));
+    add(t("prompt.details.event"), partsToText(title.parts));
+    if (prompt.app?.path) add(t("prompt.details.path"), safeText(prompt.app.path), true);
+    const signature = signatureWording(prompt.app);
+    add(t("prompt.details.identity"), [t(signature.key), signature.subject ? safeText(signature.subject) : null,
+      prompt.app?.run_as ? `${t("identity.run_as")}: ${safeText(prompt.app.run_as)}` : null,
+      prompt.app?.md5 ? `MD5: ${safeText(prompt.app.md5)}` : null].filter(Boolean).join("; "), true);
+    const reasons = riskReasons(prompt.risk, t).map((reason) => reason.label ?? partsToText(unknownCodeParts("reason", reason.code, t)));
+    if (reasons.length > 0) add(t("prompt.why"), reasons.join("; "));
+    const alternatives = riskAlternatives(prompt.risk, t, title.alternatives)
+      .map((alternative) => alternative.label ?? partsToText(unknownCodeParts("alt", alternative.code, t)));
+    if (alternatives.length > 0) add(t("prompt.alt"), alternatives.join("; "));
+    const choices = prompt.offers.map((offer) => offerLabel(offer, { timing: prompt.timing, primary: prompt.capability, nowUtcMs, enforcement }, t));
+    const effects = offerNotes(prompt).map((key) => t(key));
+    if (choices.length > 0 || effects.length > 0) add(t("prompt.details.choices"), [...choices, ...effects].join(". "));
+    const withheld = (Array.isArray(prompt.withheld) ? prompt.withheld : []).map((item) =>
+      `${offerLabel({ capability: item.capability, decision: item.decision, term: null },
+        { timing: prompt.timing, primary: prompt.capability, nowUtcMs }, t)} — ${reasonWords(item.reason, t)}`);
+    if (withheld.length > 0) add(t("prompt.withheld.title"), withheld.join(". "));
+    if (!isInfoPrompt(prompt)) {
+      const scope = [];
+      if (prompt.subject?.app && prompt.subject.app.toLowerCase() !== prompt.app?.path?.toLowerCase()) scope.push(`${t("prompt.scope.lead")}: ${safeText(prompt.subject.app)}`);
+      if (prompt.subject?.sha256) scope.push(`${t("prompt.scope.hash")}. SHA-256: ${safeText(prompt.subject.sha256)}`);
+      if (prompt.subject?.signer) scope.push(`${t("prompt.scope.signer")}: ${safeText(prompt.subject.signer)}`);
+      if (prompt.subject?.service) scope.push(`${t("prompt.scope.service")}: ${safeText(prompt.subject.service)}`);
+      if (prompt.scope === "user" || prompt.scope === "machine") scope.push(t(`prompt.account.${prompt.scope}`));
+      if (scope.length > 0) add(t("prompt.details.scope"), scope.join("; "), true);
+    }
+    add(t("prompt.details.record"), `${t("prompt.record", { seq: String(prompt.seq) })}. ${timeoutPhrase(prompt, t)}`);
+    return pages;
+  }
+
+  function buildDetail(entry, state, t, nowUtcMs) {
+    const pages = detailPages(entry, state, t, nowUtcMs);
+    detailPage = Math.max(0, Math.min(detailPage, pages.length - 1));
+    const page = pages[detailPage];
+    return [
+      h("div", { class: "pcard__detail", "aria-live": "polite", "aria-atomic": "true" },
+        h("h3", { class: "pcard__title pcard__detail-title", tabindex: "-1", dataset: { focusKey: "pc:detail:title" } }, page.heading),
+        h("p", { class: "pcard__detail-text" }, page.external ? extText(page.text, { t }) : page.text),
+        app.onOpenRecord && recordBySeq(state, entry.prompt.seq) && page.heading === t("prompt.details.event")
+          ? h("button", { class: "btn--link", type: "button", dataset: { focusKey: `pc:${entry.prompt.seq}:rec` },
+            on: { click: () => app.onOpenRecord(entry.prompt.seq) } }, t("prompt.record", { seq: String(entry.prompt.seq) })) : null),
+      h("nav", { class: "pcard__detail-nav", "aria-label": t("prompt.details.pages") },
+        h("button", { class: "btn--link", type: "button", dataset: { focusKey: "pc:detail:back" }, on: { click: () => {
+          detailKey = null; refresh(); container.querySelector(".pcard__title")?.focus({ preventScroll: true });
+        } } }, icon("arrow", { size: 14 }), t("prompt.details.back")),
+        h("button", { class: "iconbtn", type: "button", disabled: detailPage === 0 ? true : null,
+          "aria-label": t("prompt.details.previous"), dataset: { focusKey: "pc:detail:prev" }, on: { click: () => { detailPage -= 1; refresh(); } } }, "←"),
+        h("span", { class: "pcard__page", role: "status", "aria-live": "polite" }, t("prompt.details.page", { n: detailPage + 1, total: pages.length })),
+        h("button", { class: "iconbtn", type: "button", disabled: detailPage === pages.length - 1 ? true : null,
+          "aria-label": t("prompt.details.next"), dataset: { focusKey: "pc:detail:next" }, on: { click: () => { detailPage += 1; refresh(); } } }, "→")),
+    ];
+  }
+
+  function briefNotice(entry, t) {
+    const key = `prompt.notice.${entry.notice}`;
+    return t.has(key) ? t(key) : t("prompt.notice.unknown", { code: safeText(entry.notice, { max: 24 }) });
+  }
+
   function buildFront(entry, state, status, t, nowUtcMs, more) {
     const prompt = entry.prompt;
     const band = bandOf(entry, state);
     const enforcement = enforcementReader(state);
-    const title = titleOf(entry, state, t, nowUtcMs);
     const connected = canDecide(state);
     const primary = primaryOfferIndex(prompt);
-    const withheld = Array.isArray(prompt.withheld) ? prompt.withheld : [];
-    const reasons = riskReasons(prompt.risk, t).filter((reason) => reason.weight > 0).slice(0, MAX_REASONS);
-    const alternatives = riskAlternatives(prompt.risk, t, title.alternatives);
-    const notes = offerNotes(prompt);
     const titleId = `pc-title-${prompt.seq}`;
     const idle = entry.phase === "idle";
-
-    let body;
-    if (entry.phase === "accepted") {
-      body = h("p", { class: "pcard__notice s-live", role: "status" }, mark("live", { size: 16 }),
-        h("span", null, acceptedText(entry, t)));
-    } else if (entry.phase === "closed" || entry.phase === "expired") {
-      const text = entry.phase === "expired"
-        ? `${t("prompt.expired")} ${timeoutPhrase(prompt, t)}`
-        : entry.closed
-          ? promptClosedText(entry.closed, prompt, t)
-          : entry.error ? ipcErrorText(entry.error, t) : t("prompt.closed");
-      body = [
-        h("p", { class: "pcard__notice s-unknown", role: "status" }, mark("unknown", { size: 16 }), h("span", null, text)),
-        h("div", { class: "pcard__actions" },
-          h("button", { class: "btn", type: "button", dataset: { focusKey: `pc:${prompt.seq}:dismiss` },
-            on: { click: () => store.dispatch({ type: "prompt/remove", seq: prompt.seq, nonce: prompt.nonce }) } }, t("prompt.dismiss"))),
-      ];
-    } else {
-      const disabled = !idle || !connected;
-      body = [
-        entry.notice
-          ? h("p", { class: "pcard__notice s-attention", role: "alert" }, mark("attention", { size: 16 }), h("span", null, noticeText(entry, t)))
-          : null,
-        !connected ? h("p", { class: "pcard__notice s-unknown", role: "status" }, mark("unknown", { size: 16 }), h("span", null, t("prompt.offline"))) : null,
-        prompt.offers.length === 0
-          ? h("p", { class: "pcard__notice s-unknown" }, mark("unknown", { size: 16 }), h("span", null, t(withheld.length > 0 ? "offer.none_withheld" : "offer.none")))
-          : h("div", { class: "pcard__actions" }, prompt.offers.map((offer, index) =>
-            h("button", {
-              class: ["btn", index === primary ? "btn--primary" : null], type: "button",
-              disabled: disabled ? true : null,
-              "aria-pressed": entry.phase === "sending" && entry.chosen === index ? "true" : null,
-              dataset: { focusKey: `pc:${prompt.seq}:${index}` },
-              on: { click: () => decide(prompt.seq, prompt.nonce, index) },
-            }, offerLabel(offer, { timing: prompt.timing, primary: title.capability, nowUtcMs, enforcement }, t)))),
-        // What the service cannot do right now: named, disabled, with the reason (Prompt.withheld).
-        withheld.length > 0
-          ? h("ul", { class: "pcard__withheld", "aria-label": t("prompt.withheld.title") }, withheld.map((item) => h("li", null,
-            h("span", { class: "pcard__wlabel" },
-              offerLabel({ capability: item.capability, decision: item.decision, term: null },
-                { timing: prompt.timing, primary: title.capability, nowUtcMs }, t)),
-            h("span", { class: "pcard__wwhy" }, parts(t.parts("prompt.withheld.why", { reason: reasonWords(item.reason, t) }), { t })))))
-          : null,
-        notes.length > 0
-          ? h("ul", { class: "pcard__notes" }, notes.map((key) => h("li", null, icon("net", { size: 14 }), h("span", null, t(key)))))
-          : null,
-        // what a decision would be recorded for, and whose processes it binds: only when there is a decision to make
-        isInfoPrompt(prompt) ? null : scopeLine(prompt, t),
-        isInfoPrompt(prompt) ? null : accountLine(prompt, t),
-        entry.phase === "sending" ? h("p", { class: "pcard__foot", role: "status" }, mark("unknown", { size: 14 }), h("span", null, t("prompt.sending"))) : null,
-        h("p", { class: "pcard__foot" }, icon("clock", { size: 14 }),
-          h("span", null, timeoutPhrase(prompt, t), " ",
-            app.onOpenRecord && recordBySeq(state, prompt.seq)
-              ? h("button", { class: "btn--link", type: "button", dataset: { focusKey: `pc:${prompt.seq}:rec` },
-                on: { click: () => app.onOpenRecord(prompt.seq) } }, t("prompt.record", { seq: String(prompt.seq) }))
-              : h("span", { class: "tok" }, t("prompt.record", { seq: String(prompt.seq) })))),
-      ];
-    }
-
+    const active = idle || entry.phase === "sending";
+    const fullTitle = titleOf(entry, state, t, nowUtcMs);
+    const capKey = `cap.short.${prompt.capability}`;
+    const capability = t.has(capKey) ? t(capKey) : safeText(prompt.capability, { max: 32 });
+    const briefTitle = prompt.timing === "before" && band.state !== "unknown"
+      ? t(isInfoPrompt(prompt) ? "prompt.compact.before.info" : prompt.capability === "net" ? "prompt.compact.before.net" : "prompt.compact.before", { cap: capability })
+      : t(`prompt.compact.${["after", "suspicion", "protection_problem"].includes(prompt.timing) ? prompt.timing : "unknown"}`, { cap: capability });
+    const event = recordBySeq(state, prompt.seq)?.body?.observation?.kind;
+    const endpoint = event?.type === "network_attempt" && event.remote_address
+      ? fmtEndpoint(event.remote_address, event.remote_port) : null;
+    const networkDeny = prompt.offers.some((offer) => offer.capability === "net" && offer.decision === "deny" && canRestrict(enforcement("net")));
     const collapse = app.popup ? null : h("button", {
       class: "iconbtn pcard__x", type: "button", "aria-label": t("prompt.collapse"), dataset: { focusKey: "pc:collapse" },
       on: { click: () => { collapsed = true; refresh(); } },
     }, icon("chevron", { size: 16 }));
-
-    return h("article", { class: ["pcard", `s-${band.state}`], "aria-labelledby": titleId, dataset: { seq: prompt.seq } },
-      buildBand(entry, state, t, nowUtcMs, [more, collapse]),
-      h("div", { class: "pcard__in" },
-        appIdentity(prompt.app, { t, pathMax: app.popup ? 44 : 34, nameMax: 34 }),
-        h("h3", { class: "pcard__title", id: titleId, tabindex: "-1", dataset: { focusKey: `pc:${prompt.seq}:title` } }, parts(title.parts, { t })),
-        h("p", { class: "pcard__say" }, parts(promptStatement(prompt, title.capability, t, enforcement(prompt.capability)), { t })),
-        reasons.length > 0 || alternatives.length > 0
-          ? h("details", { class: "compact-details pcard__details" },
-            h("summary", null, icon("info", { size: 14 }), t("prompt.why")),
-            reasons.length > 0
-              ? h("p", { class: "pcard__alt" },
-                reasons.map((reason, index) => [index > 0 ? "; " : "", reason.label ?? parts(unknownCodeParts("reason", reason.code, t), { t })]), ".")
-              : null,
-            alternatives.length > 0
-              ? h("p", { class: "pcard__alt" }, h("b", null, `${t("prompt.alt")}: `),
-                alternatives.map((item, index) => [index > 0 ? ", " : "", item.label ?? parts(unknownCodeParts("alt", item.code, t), { t })]), ".")
-              : null)
-          : null,
-        body));
+    const key = `${prompt.seq}:${prompt.nonce}`;
+    const showingDetail = detailKey === key;
+    let body;
+    if (showingDetail) body = buildDetail(entry, state, t, nowUtcMs);
+    else {
+      const signature = signatureWording(prompt.app);
+      const identity = prompt.app ? h("div", { class: ["pcard__identity", `cat--${appCategory(prompt.app)}`] },
+        h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[appCategory(prompt.app)] ?? "process", { size: 20 })),
+        h("div", { class: "pcard__identity-text" },
+          h("strong", { class: "pcard__name" }, extText(fileNameOf(prompt.app.path ?? "") || "?", { max: 32, t })),
+          h("span", { class: `pcard__signature sig--${signature.state}`, title: t(signature.titleKey) },
+            icon(signature.state === "trusted" ? "seal" : signature.state === "unknown" ? "sigunknown" : "unsigned", { size: 13 }), t(signature.key)))) : null;
+      let critical = null;
+      if (entry.phase === "accepted") critical = t("prompt.accepted");
+      else if (entry.phase === "expired") critical = `${t("prompt.expired")} ${timeoutPhrase(prompt, t)}`;
+      else if (entry.phase === "closed") critical = entry.error
+        ? briefNotice({ ...entry, notice: entry.error }, t) : t("prompt.closed");
+      else if (entry.notice) critical = briefNotice(entry, t);
+      else if (!connected) critical = t("prompt.compact.offline");
+      else if (entry.phase === "sending") critical = t("prompt.compact.sending");
+      else if (prompt.offers.length === 0) critical = t("offer.none");
+      else if (prompt.timing === "before" && band.state === "unknown") critical = t("prompt.say.before_unconfirmed");
+      const choicePages = Math.max(1, Math.ceil(prompt.offers.length / CHOICES_PER_PAGE));
+      choicePage = Math.min(choicePage, choicePages - 1);
+      const choices = prompt.offers.slice(choicePage * CHOICES_PER_PAGE, (choicePage + 1) * CHOICES_PER_PAGE);
+      const actions = active && choices.length > 0 ? h("div", { class: "pcard__actions" }, choices.map((offer, offset) => {
+        const index = choicePage * CHOICES_PER_PAGE + offset;
+        const ctx = { timing: prompt.timing, primary: prompt.capability, nowUtcMs, enforcement };
+        const text = compactOfferText(offer, ctx, t);
+        return h("button", { class: ["btn", "pcard__choice", index === primary ? "btn--primary" : null], type: "button",
+          disabled: !idle || !connected ? true : null, "aria-label": offerLabel(offer, ctx, t),
+          "aria-description": offer.capability === "net" && offer.decision === "allow" ? t("prompt.net.reconnect")
+            : offer.capability === "net" && offer.decision === "deny" && networkDeny ? t("prompt.net.cut") : null,
+          title: [offerLabel(offer, ctx, t), offer.capability === "net" && offer.decision === "allow" ? t("prompt.net.reconnect")
+            : offer.capability === "net" && offer.decision === "deny" && networkDeny ? t("prompt.net.cut") : null].filter(Boolean).join(". "),
+          "aria-pressed": entry.phase === "sending" && entry.chosen === index ? "true" : null,
+          dataset: { focusKey: `pc:${prompt.seq}:${prompt.nonce}:${index}`, offerIndex: index },
+          on: { click: () => decide(prompt.seq, prompt.nonce, index) } },
+        h("span", { class: "pcard__choice-label" }, text.label),
+        text.term ? h("span", { class: "pcard__choice-term" }, text.term) : null);
+      })) : null;
+      const dismiss = !active && entry.phase !== "accepted" ? h("div", { class: "pcard__actions" },
+        h("button", { class: "btn", type: "button", dataset: { focusKey: `pc:${prompt.seq}:dismiss` },
+          on: { click: () => store.dispatch({ type: "prompt/remove", seq: prompt.seq, nonce: prompt.nonce }) } }, t("prompt.dismiss"))) : null;
+      body = [identity,
+        h("h3", { class: "pcard__title", id: titleId, tabindex: "-1", title: partsToText(fullTitle.parts),
+          dataset: { focusKey: `pc:${prompt.seq}:title` } }, briefTitle),
+        endpoint ? h("p", { class: "pcard__endpoint" }, icon("net", { size: 13 }), extText(endpoint, { max: 50, t })) : null,
+        critical ? h("p", { class: ["pcard__critical", entry.phase === "accepted" ? "s-live" : "s-attention"],
+          role: entry.notice ? "alert" : "status" }, mark(entry.phase === "accepted" ? "live" : "unknown", { size: 14 }), h("span", null, critical)) : null,
+        actions, dismiss,
+        active && !critical ? h("p", { class: "pcard__foot" }, icon("clock", { size: 13 }), h("span", null, timeoutPhrase(prompt, t))) : null,
+        h("div", { class: "pcard__toolbar" },
+          h("button", { class: "btn--link", type: "button", dataset: { focusKey: `pc:${prompt.seq}:details` }, on: { click: () => {
+            detailKey = key; detailPage = 0; refresh(); container.querySelector(".pcard__title")?.focus({ preventScroll: true });
+          } } }, icon("info", { size: 14 }), t("prompt.details")),
+          active && !isInfoPrompt(prompt) && (prompt.scope === "machine" || prompt.scope === "user")
+            ? h("span", { class: "pcard__scope-badge", title: t(`prompt.account.${prompt.scope}`), tabindex: "0" },
+              icon("user", { size: 13 }), t(`prompt.scope.short.${prompt.scope}`)) : null,
+          choicePages > 1 && active ? h("nav", { class: "pcard__choice-nav", "aria-label": t("prompt.details.choices") },
+            h("button", { class: "iconbtn", type: "button", disabled: choicePage === 0 ? true : null,
+              "aria-label": t("prompt.choices.previous"), dataset: { focusKey: "pc:choices:prev" },
+              on: { click: () => { choicePage -= 1; refresh(); } } }, "←"),
+            h("span", { class: "pcard__page", role: "status" }, t("prompt.choices.page", { n: choicePage + 1, total: choicePages })),
+            h("button", { class: "iconbtn", type: "button", disabled: choicePage === choicePages - 1 ? true : null,
+              "aria-label": t("prompt.choices.next"), dataset: { focusKey: "pc:choices:next" },
+              on: { click: () => { choicePage += 1; refresh(); } } }, "→")) : null),
+      ];
+    }
+    return h("article", { class: ["pcard", "pcard--compact", showingDetail ? "pcard--details" : null, `s-${band.state}`],
+      "aria-labelledby": showingDetail ? null : titleId, "aria-label": showingDetail ? t("prompt.details") : null, dataset: { seq: prompt.seq } },
+    buildBand(entry, state, t, nowUtcMs, [more, collapse]), h("div", { class: "pcard__in" }, body));
   }
-
-  function buildPeek(entry, state, t, nowUtcMs) {
-    const band = bandOf(entry, state);
-    const title = partsToText(titleOf(entry, state, t, nowUtcMs).parts);
-    return h("article", { class: ["pcard", "pcard--peek", `s-${band.state}`], dataset: { seq: entry.prompt.seq } },
-      buildBand(entry, state, t, nowUtcMs, null),
-      h("button", {
-        class: "pcard__peek", type: "button", "aria-label": `${t("prompt.bring")}: ${title}`, dataset: { focusKey: `pc:${entry.prompt.seq}:peek` },
-        on: { click: () => store.dispatch({ type: "prompt/front", seq: entry.prompt.seq }) },
-      }, h("span", { title }, title), icon("arrow", { size: 16 })));
-  }
-
   let last = null;
   /** @type {{ records: object[], key: string, parts: string[] }|null} what the shown cards take from the records */
   let titleMemo = null;
@@ -451,23 +486,25 @@ export function createPromptStack(container, app) {
     const inline = !app.popup && (compact || folded);
 
     const front = entries[0] ?? null;
-    const frontChanged = (front?.prompt.seq ?? null) !== frontSeq;
+    const frontIdentity = front ? `${front.prompt.seq}:${front.prompt.nonce}` : null;
+    const frontChanged = frontIdentity !== frontSeq;
     if (frontChanged) {
-      frontSeq = front?.prompt.seq ?? null;
+      frontSeq = frontIdentity;
       guardUntil = performance.now() + GUARD_MS;
+      detailKey = null;
+      detailPage = 0;
+      choicePage = 0;
     }
 
-    // The second card shows its band only when the window is tall enough; otherwise it is counted in "+N".
-    const tall = app.popup || window.innerHeight >= 960;
-    const peek = !folded && tall && entries.length > 1 ? entries[1] : null;
-    const rest = entries.length - 1 - (peek ? 1 : 0);
+    // A queue counter replaces stacked previews, so the current question keeps its height.
+    const rest = entries.length - 1;
     const enforcement = enforcementReader(state);
     // What the shown cards take from the loaded records: whether the prompt's own record is loaded (the
     // link to it) and the title and alternatives described from it. Not the number of loaded records: a
     // busy journal would rebuild the card at every record, and a control that is replaced under an
     // assistive technology's hand (UI Automation Invoke) is gone before it is pressed.
     // Worked out again only when the records, the cards shown or the language changed, not at every tick.
-    const shown = (folded ? [] : [front, peek]).filter(Boolean);
+    const shown = (folded ? [] : [front]).filter(Boolean);
     const titleKey = [t.locale, ...shown.map((entry) => `${entry.prompt.seq}:${entry.prompt.nonce}:${entry.record ? 1 : 0}`)].join("|");
     if (!titleMemo || titleMemo.records !== state.records || titleMemo.key !== titleKey) {
       titleMemo = {
@@ -480,7 +517,7 @@ export function createPromptStack(container, app) {
     }
     const fromRecords = titleMemo.parts;
     const signature = [
-      t.locale, collapsed, folded, inline, canDecide(state), tall, ...fromRecords,
+      t.locale, collapsed, folded, inline, canDecide(state), detailKey, detailPage, choicePage, window.innerWidth, ...fromRecords,
       ...entries.map((entry) => [entry.prompt.seq, entry.prompt.nonce, entry.phase, entry.notice, entry.error, entry.closed, entry.rule, entry.ruleScope, entry.chosen, entry.record ? 1 : 0,
         ...[entry.prompt.capability, ...entry.prompt.offers.map((offer) => offer.capability)].map((capability) => enforcement(capability))].join(":")),
     ].join("|");
@@ -532,25 +569,23 @@ export function createPromptStack(container, app) {
       // above it: a floating pill would cover the sources list in a window of ordinary height.
       const more = rest > 0
         ? h("button", {
-          class: "pcard__more", type: "button", title: t("prompt.more", { n: rest }), dataset: { focusKey: "pc:more" },
+          class: "pcard__more", type: "button", title: t("prompt.next"), "aria-label": `${t("prompt.more", { n: rest })}. ${t("prompt.next")}`,
+          dataset: { focusKey: "pc:more" },
           on: { click: () => store.dispatch({ type: "prompt/back", seq: front.prompt.seq }) },
         }, h("b", { "aria-hidden": "true" }, `+${rest}`), h("span", { class: "sr" }, t("prompt.more", { n: rest })))
         : null;
       return h("section", { class: "pstack", role: "region", "aria-label": t("prompt.region") },
-        buildFront(front, state, status, t, nowUtcMs, more),
-        peek ? buildPeek(peek, state, t, nowUtcMs) : null);
+        buildFront(front, state, status, t, nowUtcMs, more));
     });
 
-    if (rebuilt && hadFocus && !container.contains(document.activeElement)) {
+    if (rebuilt && hadFocus && (frontChanged || !container.contains(document.activeElement))) {
       const next = container.querySelector(".pcard__title") ?? container.querySelector("button") ?? document.getElementById("main");
       next?.focus({ preventScroll: true });
     }
-    // A new front card is read from its top (band, program, what it did), never from where the
-    // previous one was scrolled to: the window of the stand-alone popup scrolls as a whole.
+    // A new front question always starts on its compact decision page.
     if (frontChanged && front && app.popup) window.scrollTo(0, 0);
 
     place();
-    fitActions();
     if (rebuilt && nextMotionIdentity !== motionIdentity) enterMotion(container.firstElementChild, "prompt");
     motionIdentity = nextMotionIdentity;
 

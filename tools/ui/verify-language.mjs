@@ -70,7 +70,7 @@ try {
   await attachHost(page);
   await page.goto(`${server.url}/#/settings`, { waitUntil: "networkidle0" });
   const popup = await browser.newPage();
-  await popup.setViewport({ width: 440, height: 760 });
+  await popup.setViewport({ width: 600, height: 400 });
   await attachHost(popup);
   await popup.goto(`${server.url}/popup.html`, { waitUntil: "networkidle0" });
   await page.bringToFront();

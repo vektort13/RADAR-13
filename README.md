@@ -94,6 +94,8 @@ Click an image to open it at full size.
   </tr>
 </table>
 
+<p align="center"><a href=".github/assets/popup.png"><img src=".github/assets/popup.png" alt="English compact notification with a network destination, three horizontal decisions and a Details button" width="720"></a><br><strong>Decide at a glance</strong> · one question, clear choices, details on demand.</p>
+
 <p align="center"><a href=".github/assets/detection-detail.png"><img src=".github/assets/detection-detail.png" alt="English clipboard-replacement finding with process, timestamp and evidence" width="100%"></a><br><strong>Inspect the evidence</strong> · the event, process and timing behind a clipboard-replacement finding.</p>
 
 <details>
@@ -114,7 +116,7 @@ English and Russian, Light and Space themes, smooth transitions, adjustable dens
 
 **Windows 11 x64, version 24H2 or later.** One installer includes RADAR-13 and the full Microsoft Edge WebView2 Runtime. Installation works offline; WebView2 is installed only if missing.
 
-1. Download [RADAR-13-0.1.2-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/RADAR-13-0.1.2-setup-x64.exe).
+1. Download [RADAR-13-0.1.3-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.3/RADAR-13-0.1.3-setup-x64.exe).
 2. Run it and approve the administrator prompt.
 3. Choose your language and click **Install**.
 
@@ -124,7 +126,7 @@ Open RADAR-13 from the Start menu or system tray. The interface runs with admini
 
 Run the new installer to update while retaining your journal and rules. Remove RADAR-13 through **Windows Settings → Apps → Installed apps**. See the [installation guide](docs/README.md#installation).
 
-The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/SHA256SUMS.txt).
+The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.3/SHA256SUMS.txt).
 
 ## Build from source
 

@@ -18,7 +18,7 @@ try {
   assert.equal(await page.$eval("html", (el) => el.dataset.theme), "light");
   const popup = await browser.newPage();
   popup.on("pageerror", (error) => errors.push(error.message));
-  await popup.setViewport({ width: 440, height: 760 });
+  await popup.setViewport({ width: 600, height: 400 });
   await popup.goto(`${server.url}/popup.html?demo=1&scene=busy&freeze=1`, { waitUntil: "networkidle0" });
   await page.bringToFront();
   await page.evaluate(() => { globalThis.__r13DemoSends.length = 0; });
@@ -31,7 +31,7 @@ try {
   await page.reload({ waitUntil: "networkidle0" });
   await page.waitForSelector('[data-focus-key="settings-theme:space"][aria-checked="true"]');
   await popup.bringToFront();
-  await popup.screenshot({ path: "design/shots/space/popup-440-ru.png" });
+  await popup.screenshot({ path: "design/shots/space/popup-600-ru.png" });
   await page.bringToFront();
   await page.screenshot({ path: "design/shots/space/settings-1440-ru.png" });
   await page.click('[data-focus-key="settings-tab:about"]');

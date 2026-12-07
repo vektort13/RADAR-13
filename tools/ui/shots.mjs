@@ -106,16 +106,16 @@ const SHOTS = [
   { name: "history-min-1024x640", query: "scene=busy#/history", width: 1024, height: 640 },
   { name: "busy-2560", query: "scene=busy", width: 2560, height: 1200 },
   { name: "busy-1024-scale125", query: "scene=busy", width: 1024, height: 768, scale: 1.25 },
-  { name: "popup-440", page: "popup.html", query: "scene=busy", width: 440, height: 760 },
+  { name: "popup-600", page: "popup.html", query: "scene=busy", width: 600, height: 400 },
   // the stand-alone window with the after-the-fact question in front (the one with withheld choices), both languages
-  { name: "popup-after-440-ru", page: "popup.html", query: "scene=busy", width: 440, height: 760, action: "second" },
-  { name: "popup-after-440-en", page: "popup.html", query: "scene=busy&lang=en", width: 440, height: 760, action: "second" },
-  { name: "popup-hostile-360-ru", page: "popup.html", query: "scene=hostile", width: 360, height: 760 },
+  { name: "popup-after-600-ru", page: "popup.html", query: "scene=busy", width: 600, height: 400, action: "second" },
+  { name: "popup-after-600-en", page: "popup.html", query: "scene=busy&lang=en", width: 600, height: 400, action: "second" },
+  { name: "popup-hostile-480-ru", page: "popup.html", query: "scene=hostile", width: 480, height: 340 },
   // a question with nothing on offer (model v3): the withheld choice disabled, with its reason, no button
   { name: "withheld-1240-ru", query: "scene=withheld", width: 1240, height: 900 },
-  { name: "popup-withheld-440-ru", page: "popup.html", query: "scene=withheld", width: 440, height: 760 },
-  { name: "popup-withheld-440-en", page: "popup.html", query: "scene=withheld&lang=en", width: 440, height: 760 },
-  { name: "popup-idle-440-en", page: "popup.html", query: "scene=calm&lang=en", width: 440, height: 400 },
+  { name: "popup-withheld-600-ru", page: "popup.html", query: "scene=withheld", width: 600, height: 400 },
+  { name: "popup-withheld-600-en", page: "popup.html", query: "scene=withheld&lang=en", width: 600, height: 400 },
+  { name: "popup-idle-600-en", page: "popup.html", query: "scene=calm&lang=en", width: 600, height: 400 },
   { name: "brand", brand: true, width: 360, height: 120 },
   // Overflow checks only, in both languages at every required width.
   ...[1024, 1240, 1440, 1920].flatMap((width) => [

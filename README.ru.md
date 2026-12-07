@@ -90,6 +90,8 @@ RADAR-13 — бесплатный монитор безопасности Window
   </tr>
 </table>
 
+<p align="center"><a href=".github/assets/popup.png"><img src=".github/assets/popup.png" alt="Компактное уведомление с сетевым адресом, кнопками решения в один ряд и подробностями" width="720"></a><br><strong>Решение с первого взгляда</strong> · один вопрос, понятные варианты, подробности по кнопке.</p>
+
 <p align="center"><a href=".github/assets/detection-detail.png"><img src=".github/assets/detection-detail.png" alt="Находка подмены буфера с процессом, временем и основанием" width="100%"></a><br><strong>Изучите основание</strong> · событие, процесс и время за находкой подмены буфера.</p>
 
 <details>
@@ -110,7 +112,7 @@ RADAR-13 — бесплатный монитор безопасности Window
 
 **Windows 11 x64, версия 24H2 или новее.** Один установщик содержит RADAR-13 и полный Microsoft Edge WebView2 Runtime. Интернет для установки не нужен; WebView2 устанавливается только при его отсутствии.
 
-1. Скачайте [RADAR-13-0.1.2-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/RADAR-13-0.1.2-setup-x64.exe).
+1. Скачайте [RADAR-13-0.1.3-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.3/RADAR-13-0.1.3-setup-x64.exe).
 2. Запустите файл и подтвердите запрос прав администратора.
 3. Выберите язык и нажмите **Установить**.
 
@@ -120,7 +122,7 @@ RADAR-13 — бесплатный монитор безопасности Window
 
 Для обновления запустите новый установщик: журнал и правила сохранятся. Для удаления откройте **Параметры Windows → Приложения → Установленные приложения** и выберите RADAR-13. Подробности — в [руководстве установщика](docs/src/algorithms/installer.md).
 
-SHA-256 установщика опубликован в [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/SHA256SUMS.txt).
+SHA-256 установщика опубликован в [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.3/SHA256SUMS.txt).
 
 ## Сборка из исходников
 
