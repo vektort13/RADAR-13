@@ -290,7 +290,7 @@ fn fresh_install_plan_and_result() {
             "replace and verify service security",
             r"write HKLM\SYSTEM\CurrentControlSet\Services\EventLog\Application\RADAR-13 (2 values)",
             "set elevated administrator logon task",
-            r"write HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RADAR-13 (9 values)",
+            r"write HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RADAR-13 (12 values)",
             START_LABEL,
         ])
     );
@@ -458,7 +458,7 @@ fn upgrade_plan_and_result() {
             "replace and verify service security",
             r"write HKLM\SYSTEM\CurrentControlSet\Services\EventLog\Application\RADAR-13 (2 values)",
             "set elevated administrator logon task",
-            r"write HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RADAR-13 (9 values)",
+            r"write HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RADAR-13 (12 values)",
             START_LABEL,
             r"remove C:\Program Files\RADAR-13.previous [optional]",
         ])

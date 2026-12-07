@@ -7,6 +7,7 @@
   "scripts": {
     "package": "node tools/dev/package.mjs",
     "release:bundle": "node tools/dev/release.mjs",
+    "installer": "node tools/dev/release.mjs",
     "docs": "node tools/docs/build.mjs",
     "docs:check": "node tools/docs/check.mjs",
     "docs:shots": "node tools/docs/shots.mjs",

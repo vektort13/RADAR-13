@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag, for example v0.1.0
+        description: Existing version tag, for example v0.1.2
         required: true
         type: string
 
@@ -67,5 +67,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $releaseVersion = $env:R13_RELEASE_TAG.Substring(1)
-          & gh release create $env:R13_RELEASE_TAG "target/releases/RADAR-13-$releaseVersion-windows-x64.zip" target/releases/SHA256SUMS.txt --verify-tag --latest --title "RADAR-13 $releaseVersion" --notes-file "docs/releases/$releaseVersion.md"
+          & gh release create $env:R13_RELEASE_TAG "target/releases/RADAR-13-$releaseVersion-setup-x64.exe" target/releases/SHA256SUMS.txt --verify-tag --latest --title "RADAR-13 $releaseVersion" --notes-file "docs/releases/$releaseVersion.md"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

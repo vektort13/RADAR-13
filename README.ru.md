@@ -108,20 +108,19 @@ RADAR-13 — бесплатный монитор безопасности Window
 
 ## Установка
 
-**Windows 11 x64, версия 24H2 или новее · Microsoft Edge WebView2 Runtime.** Интерфейс запрашивает права администратора, служба `RADAR13` работает от `LocalSystem`.
+**Windows 11 x64, версия 24H2 или новее.** Один установщик содержит RADAR-13 и полный Microsoft Edge WebView2 Runtime. Интернет для установки не нужен; WebView2 устанавливается только при его отсутствии.
 
-1. Скачайте [RADAR-13-0.1.1-windows-x64.zip](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/RADAR-13-0.1.1-windows-x64.zip).
-2. Распакуйте архив целиком и откройте папку `RADAR-13-0.1.1`. Сохраните рядом установщик, манифест и `payload`.
-3. Откройте PowerShell в этой папке:
+1. Скачайте [RADAR-13-0.1.2-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/RADAR-13-0.1.2-setup-x64.exe).
+2. Запустите файл и подтвердите запрос прав администратора.
+3. Выберите язык и нажмите **Установить**.
 
-```powershell
-.\radar13-setup.exe install
-.\radar13-setup.exe status
-```
+<p align="center"><a href=".github/assets/installer.png"><img src=".github/assets/installer.png" alt="Автономный установщик RADAR-13 с тёмным оформлением и радаром" width="720"></a></p>
 
-Окно доступно из области уведомлений. Программа устанавливается в `C:\Program Files\RADAR-13`, данные — в `%ProgramData%\RADAR-13`. Сравните SHA-256 архива с [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/SHA256SUMS.txt).
+Откройте RADAR-13 через меню «Пуск» или область уведомлений. Интерфейс работает с правами администратора, служба `RADAR13` — от `LocalSystem`. Программа устанавливается в `C:\Program Files\RADAR-13`, данные — в `%ProgramData%\RADAR-13`.
 
-Для обновления запустите `install` из нового пакета: журнал и правила сохранятся. Для удаления выполните `radar13-setup.exe uninstall`. Подробности — в [руководстве установщика](docs/src/algorithms/installer.md).
+Для обновления запустите новый установщик: журнал и правила сохранятся. Для удаления откройте **Параметры Windows → Приложения → Установленные приложения** и выберите RADAR-13. Подробности — в [руководстве установщика](docs/src/algorithms/installer.md).
+
+SHA-256 установщика опубликован в [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/SHA256SUMS.txt).
 
 ## Сборка из исходников
 
@@ -134,7 +133,10 @@ npm ci
 cargo build --release --locked
 npm run docs
 npm run package
+npm run installer
 ```
+
+Единый установщик создаётся в `target\releases`. При его сборке загружаются закреплённые версии Inno Setup и WebView2 с проверкой SHA-256 и подписей издателей.
 
 Команды проверок — в [руководстве участника](CONTRIBUTING.ru.md), настройка компилятора — в [руководстве по сборке](docs/src/dev/build.md).
 

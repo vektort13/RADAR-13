@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "inno": {
+    "version": "6.7.4",
+    "file": "innosetup-6.7.4.exe",
+    "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe",
+    "sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+    "bytes": 10604576,
+    "publisher": "Pyrsys B.V."
+  },
+  "webview2": {
+    "file": "MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
+    "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/c9f98371-ad68-4ab8-b2d1-35c992a924bd/MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
+    "sha256": "e5b687c6ac28691e4d367f2f697e702f387cac7d41c3eacb28a81af1661ad81b",
+    "bytes": 294666976,
+    "publisher": "Microsoft Corporation",
+    "license": "https://developer.microsoft.com/microsoft-edge/api/eula/webview2?locale=en-us"
+  }
+}

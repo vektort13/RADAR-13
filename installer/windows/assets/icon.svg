@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 164 164"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10283d"/><stop offset="1" stop-color="#070e19"/></linearGradient><linearGradient id="sweep"><stop stop-color="#93d7f1" stop-opacity="0"/><stop offset="1" stop-color="#93d7f1" stop-opacity=".24"/></linearGradient><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#91c1d7" stroke-opacity=".055" stroke-width=".5"/></pattern></defs><rect width="164" height="164" rx="34" fill="#091522"/><g transform="translate(82 82)">
+    <circle r="73" fill="#0e2234" stroke="#53829e" stroke-opacity=".5"/>
+    <circle r="20.44" fill="none" stroke="#81b7d0" stroke-opacity=".17"/><circle r="40.150000000000006" fill="none" stroke="#81b7d0" stroke-opacity=".17"/><circle r="58.400000000000006" fill="none" stroke="#81b7d0" stroke-opacity=".17"/>
+    <circle r="67.16" fill="none" stroke="#81b7d0" stroke-opacity=".4" stroke-dasharray="1 5"/>
+    <path d="M-73 0H73M0 -73V73" stroke="#81b7d0" stroke-opacity=".2"/>
+    <path d="M0 0L17.52 -70.81A73 73 0 0 1 58.400000000000006 -43.8Z" fill="url(#sweep)"/>
+    <path d="M0 0L58.400000000000006 -43.8" stroke="#a6dcf1" stroke-opacity=".65"/>
+    <circle cx="-36.5" cy="-38.690000000000005" r="2.555" fill="#ff7386"/>
+    <circle cx="38.690000000000005" cy="30.66" r="1.8250000000000002" fill="#b6e3f5"/>
+    <rect x="-41.61" y="-21.9" width="83.22" height="43.8" rx="7.300000000000001" fill="#0a1724" stroke="#4e7b95" stroke-opacity=".55"/>
+    <text x="-1.46" y="13.870000000000001" text-anchor="middle" fill="#e8f5ff" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="40.150000000000006" letter-spacing="-2">R<tspan fill="#ff7386">13</tspan></text>
+  </g></svg>

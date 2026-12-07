@@ -6,18 +6,19 @@ RADAR-13 connects Windows events to the applications behind them. Use the activi
 
 ## Installation
 
-Download the [latest Windows x64 release](https://github.com/vektort13/RADAR-13/releases/latest), extract the complete archive and open PowerShell in its `RADAR-13-0.1.1` folder:
+1. Download [RADAR-13-0.1.2-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/RADAR-13-0.1.2-setup-x64.exe).
+2. Run the installer and approve the administrator prompt.
+3. Choose English or Russian and click **Install**.
 
-```powershell
-.\radar13-setup.exe install
-.\radar13-setup.exe status
-```
+The single EXE includes RADAR-13 and the full Microsoft Edge WebView2 Runtime. Installation works without an Internet connection; the bundled Runtime is installed only if missing.
 
-RADAR-13 requires Windows 11 x64, version 24H2 or later, and Microsoft Edge WebView2 Runtime. The installer requests administrator privileges. The `RADAR13` service runs as LocalSystem; the elevated interface starts when an administrator signs in.
+RADAR-13 requires Windows 11 x64, version 24H2 or later. The `RADAR13` service runs as LocalSystem; the elevated interface starts when an administrator signs in.
 
-Open RADAR-13 from the system tray. Program files are in `C:\Program Files\RADAR-13`; the journal and rules are in `%ProgramData%\RADAR-13`.
+Open RADAR-13 from the Start menu or system tray. Program files are in `C:\Program Files\RADAR-13`; the journal and rules are in `%ProgramData%\RADAR-13`.
 
-To update, run `install` from the new package. Your journal and rules are retained. To remove the application, run `radar13-setup.exe uninstall` or use Windows Installed apps.
+To update, run the new installer. Your journal and rules are retained. To remove RADAR-13, open **Windows Settings → Apps → Installed apps**, choose RADAR-13 and click **Uninstall**.
+
+Compare the installer's SHA-256 with [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/SHA256SUMS.txt).
 
 ## Find your way around
 
@@ -45,9 +46,12 @@ npm ci
 cargo build --release --locked
 npm run docs
 npm run package
+npm run installer
 ```
 
-The package is created in `target\dist\RADAR-13-0.1.1`. [CONTRIBUTING.md](../CONTRIBUTING.md) lists the development checks.
+`npm run package` prepares the native payload in `target\dist\RADAR-13-0.1.2`. `npm run installer` creates `target\releases\RADAR-13-0.1.2-setup-x64.exe` and `SHA256SUMS.txt`.
+
+The installer build downloads pinned Inno Setup and WebView2 packages and verifies their SHA-256 hashes and publisher signatures before using them. Downloaded prerequisites are cached locally for later builds. [CONTRIBUTING.md](../CONTRIBUTING.md) lists the development checks.
 
 ## Technical reference
 

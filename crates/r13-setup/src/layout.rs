@@ -165,7 +165,7 @@ pub const RUN_VALUE: &str = "RADAR-13";
 /// Apps & Features entry.
 pub const UNINSTALL_KEY: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RADAR-13";
 /// Publisher shown in Apps & Features.
-pub const PUBLISHER: &str = "RADAR-13 contributors";
+pub const PUBLISHER: &str = "Vektor T13";
 /// A Start-menu link that `uninstall` removes if one exists (`install`
 /// creates none).
 pub const START_MENU_LINK: &str = "RADAR-13.lnk";
@@ -291,6 +291,9 @@ impl Layout {
             text("DisplayName", SERVICE_DISPLAY_NAME.to_string()),
             text("DisplayVersion", VERSION.to_string()),
             text("Publisher", PUBLISHER.to_string()),
+            text("URLInfoAbout", "https://anti.bot".to_string()),
+            text("HelpLink", "https://github.com/vektort13/RADAR-13/issues".to_string()),
+            text("URLUpdateInfo", "https://github.com/vektort13/RADAR-13/releases".to_string()),
             text("UninstallString", quoted_command(&self.setup_exe(), "uninstall")),
             ("NoModify".to_string(), RegValue::Dword(1)),
             ("NoRepair".to_string(), RegValue::Dword(1)),
@@ -438,9 +441,12 @@ mod tests {
         );
         assert_eq!(get("EstimatedSize"), Some(RegValue::Dword(10)));
         assert_eq!(get("NoModify"), Some(RegValue::Dword(1)));
-        assert_eq!(get("Publisher"), Some(RegValue::Sz(PUBLISHER.into())));
+        assert_eq!(get("Publisher"), Some(RegValue::Sz("Vektor T13".into())));
+        assert_eq!(get("URLInfoAbout"), Some(RegValue::Sz("https://anti.bot".into())));
+        assert_eq!(get("HelpLink"), Some(RegValue::Sz("https://github.com/vektort13/RADAR-13/issues".into())));
+        assert_eq!(get("URLUpdateInfo"), Some(RegValue::Sz("https://github.com/vektort13/RADAR-13/releases".into())));
         assert_eq!(get("DisplayIcon"), Some(RegValue::Sz(r"C:\Program Files\RADAR-13\radar13.exe,0".into())));
-        assert_eq!(values.len(), 9);
+        assert_eq!(values.len(), 12);
     }
 
     #[test]

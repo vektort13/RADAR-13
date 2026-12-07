@@ -277,3 +277,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+I. Microsoft Edge WebView2 Runtime
+---------------------------------
+
+The Windows installer includes Microsoft's unmodified Evergreen Standalone
+x64 installer. It is installed only when the WebView2 Runtime is absent.
+Microsoft's full software license terms are provided in
+licenses/WebView2-Runtime-LICENSE.txt.
+https://developer.microsoft.com/microsoft-edge/api/eula/webview2?locale=en-us
+
+J. Inno Setup
+-------------
+
+The graphical Windows installer is built with Inno Setup 6.7.4.
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+The full license is provided in licenses/Inno-Setup-LICENSE.txt.
+https://jrsoftware.org/inno-setup

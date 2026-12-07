@@ -112,20 +112,19 @@ English and Russian, Light and Space themes, smooth transitions, adjustable dens
 
 ## Install
 
-**Windows 11 x64, version 24H2 or later · Microsoft Edge WebView2 Runtime.** The interface requests administrator privileges; the `RADAR13` service runs as `LocalSystem`.
+**Windows 11 x64, version 24H2 or later.** One installer includes RADAR-13 and the full Microsoft Edge WebView2 Runtime. Installation works offline; WebView2 is installed only if missing.
 
-1. Download [RADAR-13-0.1.1-windows-x64.zip](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/RADAR-13-0.1.1-windows-x64.zip).
-2. Extract the whole archive and open its `RADAR-13-0.1.1` folder. Keep the installer, manifest and `payload` together.
-3. Open PowerShell there:
+1. Download [RADAR-13-0.1.2-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/RADAR-13-0.1.2-setup-x64.exe).
+2. Run it and approve the administrator prompt.
+3. Choose your language and click **Install**.
 
-```powershell
-.\radar13-setup.exe install
-.\radar13-setup.exe status
-```
+<p align="center"><a href=".github/assets/installer.png"><img src=".github/assets/installer.png" alt="RADAR-13 offline installer with a dark radar design and an Install button" width="720"></a></p>
 
-Open RADAR-13 from the system tray. Programs are installed in `C:\Program Files\RADAR-13`; data is stored in `%ProgramData%\RADAR-13`. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/SHA256SUMS.txt).
+Open RADAR-13 from the Start menu or system tray. The interface runs with administrator privileges; the `RADAR13` service runs as `LocalSystem`. Programs are installed in `C:\Program Files\RADAR-13`; data is stored in `%ProgramData%\RADAR-13`.
 
-Run `install` from a new package to update while retaining the journal and rules. Run `radar13-setup.exe uninstall` to remove the application. See the [installation guide](docs/README.md#installation).
+Run the new installer to update while retaining your journal and rules. Remove RADAR-13 through **Windows Settings → Apps → Installed apps**. See the [installation guide](docs/README.md#installation).
+
+The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.2/SHA256SUMS.txt).
 
 ## Build from source
 
@@ -138,7 +137,10 @@ npm ci
 cargo build --release --locked
 npm run docs
 npm run package
+npm run installer
 ```
+
+The single installer is created in `target\releases`. The installer build downloads pinned Inno Setup and WebView2 packages, verifying their SHA-256 hashes and publisher signatures.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and the [developer guide](docs/README.md#build-from-source) for the build workflow.
 
