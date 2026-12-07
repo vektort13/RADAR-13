@@ -24,7 +24,7 @@ RADAR-13 связывает события с программами, выдел
 
 ## Установка и сборка
 
-Готовый пакет доступен в [релизах проекта](https://github.com/antidetect/RADAR-13/releases/latest). Распакуйте архив целиком и запустите из PowerShell:
+Готовый пакет доступен в [релизах проекта](https://github.com/vektort13/RADAR-13/releases/latest). Распакуйте архив целиком и запустите из PowerShell:
 
 ```powershell
 .\radar13-setup.exe install --dry-run
