@@ -35,7 +35,7 @@ use webview2_com::{
 };
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::System::Com::{CoTaskMemFree, IStream};
-use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
+use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, IsIconic, IsWindowVisible};
 use windows::core::{BOOL, HSTRING, Interface, PCWSTR, PWSTR, w};
 
 use crate::bridge::MAX_WEB_MESSAGE_BYTES;
@@ -503,9 +503,7 @@ fn configure(
     step("screen_capture_cancelled", registered.is_ok());
 
     let browser = Browser { page, controller, webview, hardening: steps };
-    browser.fit(hwnd);
-    // SAFETY: COM call.
-    let _ = unsafe { browser.controller.SetIsVisible(true) };
+    browser.sync_parent(hwnd);
     Ok(browser)
 }
 
@@ -651,6 +649,19 @@ fn enable_console(browser: Browser, then: impl FnOnce(Browser) + 'static) {
 }
 
 impl Browser {
+    /// A WebView child does not receive its parent's minimize/restore messages.
+    /// Keep both visibility states together, and refresh geometry before showing
+    /// a controller again. Creation in a hidden tray window stays hidden.
+    pub fn sync_parent(&self, hwnd: HWND) {
+        let visible = parent_is_renderable(hwnd);
+        if visible {
+            self.fit(hwnd);
+            self.moved();
+        }
+        // SAFETY: COM call on the controller's UI thread.
+        let _ = unsafe { self.controller.SetIsVisible(visible) };
+    }
+
     /// Fits the browser to the client area of `hwnd`.
     pub fn fit(&self, hwnd: HWND) {
         let mut rect = RECT::default();
@@ -722,9 +733,56 @@ impl Browser {
     }
 }
 
+fn parent_is_renderable(hwnd: HWND) -> bool {
+    // SAFETY: plain visibility queries; invalid/destroyed windows return false.
+    unsafe { IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parent_rendering_follows_hidden_minimized_and_restored_window() {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, SW_HIDE, SW_MINIMIZE, SW_RESTORE, SW_SHOWNOACTIVATE, ShowWindow,
+            WINDOW_STYLE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_OVERLAPPEDWINDOW,
+        };
+
+        // SAFETY: a standard window on this test thread, off-screen and without
+        // activation or a taskbar button; no application window is touched.
+        let hwnd = unsafe {
+            CreateWindowExW(
+                WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                w!("STATIC"),
+                w!("RADAR-13 visibility test"),
+                WINDOW_STYLE(WS_OVERLAPPEDWINDOW.0),
+                -20_000,
+                -20_000,
+                100,
+                80,
+                None,
+                None,
+                None,
+                None,
+            )
+        }
+        .expect("test window");
+        assert!(!parent_is_renderable(hwnd), "a background-created parent does not render");
+        // SAFETY: visibility changes concern only this thread's test window.
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            assert!(parent_is_renderable(hwnd), "opening from the tray resumes rendering");
+            let _ = ShowWindow(hwnd, SW_MINIMIZE);
+            assert!(!parent_is_renderable(hwnd), "a visible but minimized parent does not render");
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+            assert!(parent_is_renderable(hwnd), "restoring resumes rendering");
+            let _ = ShowWindow(hwnd, SW_HIDE);
+            assert!(!parent_is_renderable(hwnd), "hiding to the tray stops rendering");
+            let _ = DestroyWindow(hwnd);
+        }
+        assert!(!parent_is_renderable(hwnd), "a destroyed parent cannot resume its controller");
+    }
 
     #[test]
     fn console_errors_are_extracted() {

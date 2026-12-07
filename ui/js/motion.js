@@ -74,12 +74,13 @@ export function initMotion() {
     const duration = Number.isFinite(requested) ? Math.max(0, Math.min(200, requested)) : 120;
     const animation = doc.body.animate([{ opacity: opacity ?? (showing ? 0 : 1) }, { opacity: showing ? 1 : 0 }], {
       id: `r13:window:${showing ? "enter" : "exit"}`, duration,
-      easing: showing ? ENTER_EASE : EXIT_EASE, fill: "both",
+      easing: showing ? ENTER_EASE : EXIT_EASE, fill: showing ? "both" : "backwards",
     });
     windowAnimation = animation;
-    // Keep a hidden frame until the native window is shown again. No flash at HWND hide.
+    // A completed exit must never leave the whole page transparent. The
+    // native host owns visibility; the page must recover even without a show event.
     animation.finished.then(() => {
-      if (showing && windowAnimation === animation) {
+      if (windowAnimation === animation) {
         animation.cancel();
         windowAnimation = null;
       }

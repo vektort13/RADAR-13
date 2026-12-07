@@ -1,7 +1,8 @@
 //! Command line of `radar13.exe`.
 //!
 //! ```text
-//! radar13 [--dev [--pipe \\.\pipe\NAME] [--ui-dir DIR]] [--demo] [--allow-capture] [--background]
+//! radar13 [--dev [--pipe \\.\pipe\NAME] [--ui-dir DIR]] [--demo]
+//!         [--exclude-from-capture | --allow-capture] [--background]
 //!         [--self-check OUT.png [--self-check-ms N] [--page main|popup]]
 //! ```
 //!
@@ -13,7 +14,8 @@
 //! | `--background` | start with the notification-area icon only: the main window stays hidden until the user opens it (icon, its menu, or a second start) or a prompt arrives (the prompt window). If the icon cannot be added (no taskbar yet), the window starts minimised without taking the focus instead, so it can still be reached. The installer's logon entry uses it. Not with `--self-check` |
 //! | `--demo` | the page loads with `?demo=1` and shows sample data; the pipe is not touched and the bridge is hidden from the page |
 //! | `--ui-dir DIR` | only with `--dev`: serve the interface from `DIR` (must hold `index.html`) instead of the detected `ui` folder. Whoever can write `DIR` controls the page, so a product start never takes the folder from the command line |
-//! | `--allow-capture` | do not exclude the window from screen capture |
+//! | `--exclude-from-capture` | explicitly exclude the window from screen capture; off by default |
+//! | `--allow-capture` | keep the default capture permission; accepted for compatibility |
 //! | `--self-check OUT.png` | render once off-screen, save a PNG, print one JSON line, exit |
 //! | `--self-check-ms N` | with `--self-check`: how long to let the page run after it is ready, 0..=120000 ms (default 1500) |
 //! | `--page main\|popup` | with `--self-check`: which page to load (default `main`) |
@@ -36,7 +38,8 @@ pub const DEFAULT_SELF_CHECK_MS: u64 = 1_500;
 pub const MAX_SELF_CHECK_MS: u64 = 120_000;
 
 /// One-paragraph usage text.
-pub const USAGE: &str = "usage: radar13 [--dev [--pipe \\\\.\\pipe\\NAME] [--ui-dir DIR]] [--demo] [--allow-capture] \
+pub const USAGE: &str = "usage: radar13 [--dev [--pipe \\\\.\\pipe\\NAME] [--ui-dir DIR]] [--demo] \
+                         [--exclude-from-capture | --allow-capture] \
                          [--background] [--self-check OUT.png [--self-check-ms N] [--page main|popup]]";
 
 /// The self-check request.
@@ -54,6 +57,7 @@ pub struct Options {
     pub pipe: Option<String>,
     pub demo: bool,
     pub ui_dir: Option<PathBuf>,
+    pub exclude_from_capture: bool,
     pub allow_capture: bool,
     pub background: bool,
     pub self_check: Option<SelfCheck>,
@@ -114,6 +118,7 @@ pub fn parse<I: IntoIterator<Item = OsString>>(args: I) -> Result<Options, Strin
         match name.as_str() {
             "--dev" => options.dev = true,
             "--demo" => options.demo = true,
+            "--exclude-from-capture" => options.exclude_from_capture = true,
             "--allow-capture" => options.allow_capture = true,
             "--background" => options.background = true,
             "--pipe" => {
@@ -149,6 +154,9 @@ pub fn parse<I: IntoIterator<Item = OsString>>(args: I) -> Result<Options, Strin
     if options.ui_dir.is_some() && !options.dev {
         return Err("--ui-dir needs --dev".to_string());
     }
+    if options.exclude_from_capture && options.allow_capture {
+        return Err("--exclude-from-capture and --allow-capture cannot be used together".to_string());
+    }
     if options.background && self_check_out.is_some() {
         return Err("--background does not apply to --self-check".to_string());
     }
@@ -183,6 +191,20 @@ mod tests {
         assert!(options.dev && options.demo && options.allow_capture);
         assert_eq!(options.ui_dir, Some(PathBuf::from(r"C:\x\ui")));
         assert_eq!(options.self_check, None);
+    }
+
+    #[test]
+    fn capture_exclusion_requires_an_explicit_opt_in() {
+        assert!(!run(&[]).unwrap().exclude_from_capture);
+        assert!(!run(&["--background"]).unwrap().exclude_from_capture);
+        assert!(!run(&["--allow-capture"]).unwrap().exclude_from_capture);
+        assert!(run(&["--exclude-from-capture"]).unwrap().exclude_from_capture);
+        assert!(run(&["--exclude-from-capture", "--background"]).unwrap().exclude_from_capture);
+        for flags in [["--exclude-from-capture", "--allow-capture"], ["--allow-capture", "--exclude-from-capture"]] {
+            assert_eq!(run(&flags).unwrap_err(), "--exclude-from-capture and --allow-capture cannot be used together");
+        }
+        assert!(run(&["--exclude-from-capture", "--exclude-from-capture"]).is_err());
+        assert!(super::USAGE.contains("[--exclude-from-capture | --allow-capture]"));
     }
 
     #[test]

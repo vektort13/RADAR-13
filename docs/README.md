@@ -6,7 +6,7 @@ RADAR-13 connects Windows events to the applications behind them. Use the activi
 
 ## Installation
 
-Download the [latest Windows x64 release](https://github.com/vektort13/RADAR-13/releases/latest), extract the complete archive and open PowerShell in its `RADAR-13-0.1.0` folder:
+Download the [latest Windows x64 release](https://github.com/vektort13/RADAR-13/releases/latest), extract the complete archive and open PowerShell in its `RADAR-13-0.1.1` folder:
 
 ```powershell
 .\radar13-setup.exe install
@@ -47,7 +47,7 @@ npm run docs
 npm run package
 ```
 
-The package is created in `target\dist\RADAR-13-0.1.0`. [CONTRIBUTING.md](../CONTRIBUTING.md) lists the development checks.
+The package is created in `target\dist\RADAR-13-0.1.1`. [CONTRIBUTING.md](../CONTRIBUTING.md) lists the development checks.
 
 ## Technical reference
 

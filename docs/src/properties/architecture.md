@@ -226,7 +226,7 @@ radar13-service verify-journal --data-dir DIR
 radar13-service ctl [--pipe NAME] status | events [--limit N] | activity [--minutes N] | rules [--limit N]
                     | apps | sessions | watch --seconds N | decide --seq N --offer K | revoke --rule ID
                     | shutdown | scan-events status | scan-events enable | scan-events disable
-radar13 [--dev [--pipe NAME] [--ui-dir DIR]] [--demo] [--allow-capture]
+radar13 [--dev [--pipe NAME] [--ui-dir DIR]] [--demo] [--exclude-from-capture | --allow-capture]
         [--self-check OUT.png [--self-check-ms N] [--page main|popup]]
 ```
 
@@ -255,7 +255,8 @@ radar13 [--dev [--pipe NAME] [--ui-dir DIR]] [--demo] [--allow-capture]
 | `--pipe NAME` | Только с `--dev`: другое имя канала | Для тестов |
 | `--ui-dir DIR` | Только с `--dev`: страница из другой папки | Кто может писать в эту папку, тот управляет страницей, поэтому без `--dev` папка с командной строки не берётся |
 | `--demo` | Страница с примерными данными; канал не открывается, мост от страницы скрыт | Сама страница демонстрационный режим включить не может |
-| `--allow-capture` | Не просить Windows исключать окна из снимков экрана | По умолчанию окна исключаются, см. ниже |
+| `--exclude-from-capture` | Исключать окна из снимков экрана | Включается явно; по умолчанию окно доступно при удалённом доступе и записи экрана |
+| `--allow-capture` | Сохранять разрешение захвата экрана по умолчанию | Ключ оставлен для совместимости с прежними командами запуска |
 | `--self-check OUT.png` | Открыть страницу вне экрана, сохранить снимок и одну строку JSON, выйти | Проверка сборки без человека |
 
 Папку страницы хост выбирает сам: `ui` рядом со своим файлом, а если её нет — папку репозитория не выше шести
@@ -264,9 +265,10 @@ radar13 [--dev [--pipe NAME] [--ui-dir DIR]] [--demo] [--allow-capture]
 Обе страницы, `index.html` и `popup.html`, несут политику содержимого: сценарии, стили и шрифты только
 с `https://radar13.ui/`, встроенного кода нет.
 
-Главное окно и окно запроса просят Windows исключить их из снимков экрана (`SetWindowDisplayAffinity`
-с `WDA_EXCLUDEFROMCAPTURE`), если не задан `--allow-capture`. Хост читает значение обратно и сообщает каждой
-странице в приветствии моста (`capture_excluded`) значение для её собственного окна.
+Главное окно и окно запроса по умолчанию доступны при удалённом доступе, записи и создании снимков экрана
+(`SetWindowDisplayAffinity` с `WDA_NONE`). Ключ `--exclude-from-capture` явно включает исключение обоих окон
+через `WDA_EXCLUDEFROMCAPTURE`. Вместе с `--allow-capture` этот ключ не принимается. Хост читает значение
+обратно и сообщает каждой странице в приветствии моста (`capture_excluded`) значение для её собственного окна.
 
 ## Запуск и остановка {#lifecycle}
 

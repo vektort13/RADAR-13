@@ -110,8 +110,8 @@ RADAR-13 — бесплатный монитор безопасности Window
 
 **Windows 11 x64, версия 24H2 или новее · Microsoft Edge WebView2 Runtime.** Интерфейс запрашивает права администратора, служба `RADAR13` работает от `LocalSystem`.
 
-1. Скачайте [RADAR-13-0.1.0-windows-x64.zip](https://github.com/vektort13/RADAR-13/releases/download/v0.1.0/RADAR-13-0.1.0-windows-x64.zip).
-2. Распакуйте архив целиком и откройте папку `RADAR-13-0.1.0`. Сохраните рядом установщик, манифест и `payload`.
+1. Скачайте [RADAR-13-0.1.1-windows-x64.zip](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/RADAR-13-0.1.1-windows-x64.zip).
+2. Распакуйте архив целиком и откройте папку `RADAR-13-0.1.1`. Сохраните рядом установщик, манифест и `payload`.
 3. Откройте PowerShell в этой папке:
 
 ```powershell
@@ -119,7 +119,7 @@ RADAR-13 — бесплатный монитор безопасности Window
 .\radar13-setup.exe status
 ```
 
-Окно доступно из области уведомлений. Программа устанавливается в `C:\Program Files\RADAR-13`, данные — в `%ProgramData%\RADAR-13`. Сравните SHA-256 архива с [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.0/SHA256SUMS.txt).
+Окно доступно из области уведомлений. Программа устанавливается в `C:\Program Files\RADAR-13`, данные — в `%ProgramData%\RADAR-13`. Сравните SHA-256 архива с [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/SHA256SUMS.txt).
 
 Для обновления запустите `install` из нового пакета: журнал и правила сохранятся. Для удаления выполните `radar13-setup.exe uninstall`. Подробности — в [руководстве установщика](docs/src/algorithms/installer.md).
 

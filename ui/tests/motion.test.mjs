@@ -179,20 +179,36 @@ test("keyboard feedback handles Space and Enter, ignoring repeats, disabled cont
   } finally { env.close(); }
 });
 
-test("native hide retains its last frame until show, which cancels and releases it", async () => {
+test("native hide releases its transparent frame even without a subsequent show event", async () => {
   const env = browser();
   try {
     env.events.emit("r13:window-hide", { detail: { durationMs: 120 } });
     const hide = env.doc.body.runs[0];
     assert.equal(hide.options.id, "r13:window:exit");
     assert.equal(hide.options.duration, 120);
+    assert.equal(hide.options.fill, "backwards");
     assert.ok(hide.frames.every((frame) => !("transform" in frame)));
     hide.finish();
     await Promise.resolve();
-    assert.equal(hide.cancelled, 0);
+    assert.equal(hide.cancelled, 1);
     env.events.emit("r13:window-show", { detail: { durationMs: 120 } });
     assert.equal(hide.cancelled, 1);
     const show = env.doc.body.runs[1];
+    show.finish();
+    await Promise.resolve();
+    assert.equal(show.cancelled, 1);
+  } finally { env.close(); }
+});
+
+test("reopening during a native exit cancels the old fade and restores the page", async () => {
+  const env = browser();
+  try {
+    env.events.emit("r13:window-hide", { detail: { durationMs: 120 } });
+    const hide = env.doc.body.runs[0];
+    env.events.emit("r13:window-show", { detail: { durationMs: 180 } });
+    const show = env.doc.body.runs[1];
+    assert.equal(hide.cancelled, 1);
+    assert.equal(show.frames.at(-1).opacity, 1);
     show.finish();
     await Promise.resolve();
     assert.equal(show.cancelled, 1);

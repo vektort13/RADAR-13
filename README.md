@@ -114,8 +114,8 @@ English and Russian, Light and Space themes, smooth transitions, adjustable dens
 
 **Windows 11 x64, version 24H2 or later · Microsoft Edge WebView2 Runtime.** The interface requests administrator privileges; the `RADAR13` service runs as `LocalSystem`.
 
-1. Download [RADAR-13-0.1.0-windows-x64.zip](https://github.com/vektort13/RADAR-13/releases/download/v0.1.0/RADAR-13-0.1.0-windows-x64.zip).
-2. Extract the whole archive and open its `RADAR-13-0.1.0` folder. Keep the installer, manifest and `payload` together.
+1. Download [RADAR-13-0.1.1-windows-x64.zip](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/RADAR-13-0.1.1-windows-x64.zip).
+2. Extract the whole archive and open its `RADAR-13-0.1.1` folder. Keep the installer, manifest and `payload` together.
 3. Open PowerShell there:
 
 ```powershell
@@ -123,7 +123,7 @@ English and Russian, Light and Space themes, smooth transitions, adjustable dens
 .\radar13-setup.exe status
 ```
 
-Open RADAR-13 from the system tray. Programs are installed in `C:\Program Files\RADAR-13`; data is stored in `%ProgramData%\RADAR-13`. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.0/SHA256SUMS.txt).
+Open RADAR-13 from the system tray. Programs are installed in `C:\Program Files\RADAR-13`; data is stored in `%ProgramData%\RADAR-13`. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.1/SHA256SUMS.txt).
 
 Run `install` from a new package to update while retaining the journal and rules. Run `radar13-setup.exe uninstall` to remove the application. See the [installation guide](docs/README.md#installation).
 

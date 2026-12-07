@@ -202,7 +202,8 @@ fn live_selfcheck_follows_the_service_until_it_is_lost() {
     // After the loss the pipe is gone: the host retries and finds no service.
     assert_eq!(report.get("link").and_then(Value::as_str), Some("no_service"), "{report:#}");
     assert_eq!(report.pointer("/fresh/fresh"), Some(&Value::Bool(false)), "{report:#}");
-    assert_eq!(report.get("capture_excluded"), Some(&Value::Bool(true)), "{report:#}");
+    assert_eq!(report.get("capture_excluded"), Some(&Value::Bool(false)), "{report:#}");
+    assert_eq!(report.get("display_affinity"), Some(&Value::from(0)), "{report:#}");
     assert_eq!(counter(&report, "navigations"), 0, "{report:#}");
     assert_eq!(counter(&report, "requests"), 0, "{report:#}");
     assert_eq!(report.get("profile_removed"), Some(&Value::Bool(true)), "{report:#}");
@@ -221,7 +222,7 @@ fn live_selfcheck_relays_page_requests_to_a_live_service() {
     let out = png.to_string_lossy().into_owned();
 
     let run = run_radar13(
-        &["--dev", "--pipe", &pipe, "--self-check", &out, "--self-check-ms", "3000"],
+        &["--dev", "--pipe", &pipe, "--exclude-from-capture", "--self-check", &out, "--self-check-ms", "3000"],
         Duration::from_secs(60),
     );
     let seen = fake.finish();
@@ -231,6 +232,8 @@ fn live_selfcheck_relays_page_requests_to_a_live_service() {
     assert!(seen.error.is_none(), "fake: {:?}", seen.error);
     assert_eq!(report.get("link").and_then(Value::as_str), Some("connected"), "{report:#}");
     assert_eq!(report.pointer("/fresh/fresh"), Some(&Value::Bool(true)), "{report:#}");
+    assert_eq!(report.get("capture_excluded"), Some(&Value::Bool(true)), "{report:#}");
+    assert_eq!(report.get("display_affinity"), Some(&Value::from(0x11)), "{report:#}");
     // The page asked for something of its own, and got the answer.
     let own = seen.received.iter().filter(|kind| *kind != "hello" && *kind != "get_status").count();
     assert!(own > 0, "no page request reached the service: {:?}", seen.received);

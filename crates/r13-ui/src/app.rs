@@ -49,8 +49,8 @@
 //!   where it was.
 //! * **Self-check**: one off-screen window with the requested page.
 //!
-//! Every window asks for its own exclusion from screen capture right after
-//! it is created (`win::set_capture_exclusion`, unless `--allow-capture`),
+//! Window capture is allowed by default. With `--exclude-from-capture`,
+//! every window asks for its own exclusion right after it is created,
 //! and its page's `hello` reports that window's affinity as read back
 //! ([`PageFeed::set_capture_excluded`]): the prompt window's result is not
 //! taken from the main window. A read-back of `WDA_EXCLUDEFROMCAPTURE` says
@@ -70,12 +70,12 @@ use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
     CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW, GetSystemMetrics,
-    IsIconic, IsWindowVisible, KillTimer, MINMAXINFO, MSG, PostMessageW, PostQuitMessage, SM_CXICON, SM_CXSMICON,
-    SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_HIDE, SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, SWP_NOACTIVATE,
+    IsIconic, IsWindowVisible, KillTimer, MINMAXINFO, MSG, PostMessageW, PostQuitMessage, SHOW_WINDOW_CMD, SM_CXICON,
+    SM_CXSMICON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_HIDE, SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, SWP_NOACTIVATE,
     SWP_NOZORDER, SetTimer, SetWindowPos, ShowWindow, TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP,
     WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONUP, WM_MOVE, WM_NCDESTROY,
-    WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
-    WS_OVERLAPPEDWINDOW, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    WM_SETTINGCHANGE, WM_SHOWWINDOW, WM_SIZE, WM_TIMER, WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
 };
 use windows::core::{PCWSTR, w};
 
@@ -151,6 +151,7 @@ pub enum Event {
     BrowserReady(PageId, Result<Browser, String>),
     Browser(PageId, BrowserEvent),
     Resized(HWND),
+    VisibilityChanged(HWND),
     Moved(HWND),
     CloseRequested(HWND),
     Destroyed(HWND),
@@ -253,6 +254,7 @@ fn loword(value: isize) -> u32 {
 extern "system" fn window_proc(hwnd: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match message {
         WM_SIZE => post(Event::Resized(hwnd)),
+        WM_SHOWWINDOW => post(Event::VisibilityChanged(hwnd)),
         WM_MOVE => post(Event::Moved(hwnd)),
         WM_CLOSE => post(Event::CloseRequested(hwnd)),
         WM_DESTROY => post(Event::Destroyed(hwnd)),
@@ -520,6 +522,18 @@ fn create_window(
     .map_err(|error| format!("window: {error}"))
 }
 
+/// The first ShowWindow may obey STARTUPINFO's SW_HIDE instead of our command
+/// when a task or shell starts the host hidden. An explicit user open must win.
+fn show_window_reliably(hwnd: HWND, command: SHOW_WINDOW_CMD) {
+    // SAFETY: both calls concern our own window on its creating thread.
+    unsafe {
+        let _ = ShowWindow(hwnd, command);
+        if !IsWindowVisible(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, command);
+        }
+    }
+}
+
 /// Runs the host until it exits. `setup` decides the mode.
 pub fn run(setup: Setup) -> Result<Outcome, String> {
     let self_check = setup.options.self_check.clone();
@@ -600,7 +614,7 @@ pub fn run(setup: Setup) -> Result<Outcome, String> {
     };
     DRAIN_WINDOW.with(|cell| cell.set(main_hwnd.0 as isize));
     win::light_title_bar(main_hwnd);
-    let capture_affinity = win::set_capture_exclusion(main_hwnd, !setup.options.allow_capture);
+    let capture_affinity = win::set_capture_exclusion(main_hwnd, setup.options.exclude_from_capture);
     let hello = HelloInfo {
         host_version: env!("CARGO_PKG_VERSION"),
         locale: settings.locale,
@@ -729,9 +743,9 @@ impl App {
             Event::EnvironmentReady(Err(error)) => self.fatal(&error),
             Event::BrowserReady(page, result) => self.browser_ready(page, result),
             Event::Browser(page, event) => self.browser_event(page, event),
-            Event::Resized(hwnd) => {
+            Event::Resized(hwnd) | Event::VisibilityChanged(hwnd) => {
                 if let Some(browser) = self.surface_by_hwnd(hwnd).and_then(|s| s.browser.as_ref()) {
-                    browser.fit(hwnd);
+                    browser.sync_parent(hwnd);
                 }
             }
             Event::Moved(hwnd) => {
@@ -848,7 +862,7 @@ impl App {
         match result {
             Ok(browser) => {
                 if let Some(surface) = self.surface_mut(page) {
-                    browser.fit(surface.hwnd);
+                    browser.sync_parent(surface.hwnd);
                     surface.browser = Some(browser);
                     surface.creating = false;
                 }
@@ -1032,14 +1046,15 @@ impl App {
         if self.run.is_some() {
             return;
         }
-        self.prepare_show(PageId::Main);
+        let animate = self.prepare_show(PageId::Main);
+        show_window_reliably(self.main.hwnd, SW_SHOW);
         // SAFETY: plain calls on our own window.
         unsafe {
-            let _ = ShowWindow(self.main.hwnd, SW_SHOW);
             if IsIconic(self.main.hwnd).as_bool() {
                 let _ = ShowWindow(self.main.hwnd, SW_RESTORE);
             }
         }
+        self.show_content(PageId::Main, animate);
         win::bring_to_front(self.main.hwnd);
     }
 
@@ -1069,17 +1084,26 @@ impl App {
     /// DWM owns the frame's minimize/maximize/restore transitions. Only the
     /// WebView content is animated: changing opacity on the host HWND would
     /// require a layered window and can break WebView2 composition.
-    fn prepare_show(&mut self, page: PageId) {
+    fn prepare_show(&mut self, page: PageId) -> bool {
         let Some(surface) = self.surface_mut(page) else {
-            return;
+            return false;
         };
         let was_hiding = surface.hide.cancel();
         // SAFETY: timer and visibility queries concern our own window.
         unsafe {
             let _ = KillTimer(Some(surface.hwnd), TIMER_WINDOW_HIDE);
-            if (was_hiding || !IsWindowVisible(surface.hwnd).as_bool())
-                && let Some(browser) = &surface.browser
-            {
+            was_hiding || !IsWindowVisible(surface.hwnd).as_bool() || IsIconic(surface.hwnd).as_bool()
+        }
+    }
+
+    /// Resume the controller after its parent is visible, then start the
+    /// content animation. Hidden WebViews throttle animation work.
+    fn show_content(&self, page: PageId, animate: bool) {
+        if let Some(surface) = self.surface(page)
+            && let Some(browser) = &surface.browser
+        {
+            browser.sync_parent(surface.hwnd);
+            if animate {
                 browser.execute_script(WINDOW_SHOW_SCRIPT, |_| {});
             }
         }
@@ -1164,7 +1188,7 @@ impl App {
                         ),
                     );
                     win::light_title_bar(hwnd);
-                    let affinity = win::set_capture_exclusion(hwnd, !self.options.allow_capture);
+                    let affinity = win::set_capture_exclusion(hwnd, self.options.exclude_from_capture);
                     // Before the page exists: its first `hello` carries this window's value.
                     self.feed.set_capture_excluded(PageId::Popup, affinity == win::AFFINITY_EXCLUDED);
                     self.popup = Some(Surface {
@@ -1179,7 +1203,7 @@ impl App {
                 Err(_) => return,
             }
         }
-        self.prepare_show(PageId::Popup);
+        let animate = self.prepare_show(PageId::Popup);
         if let Some(popup) = &self.popup {
             // SAFETY: plain calls on our own window.
             unsafe {
@@ -1195,9 +1219,10 @@ impl App {
                         | windows::Win32::UI::WindowsAndMessaging::SWP_NOMOVE
                         | windows::Win32::UI::WindowsAndMessaging::SWP_NOSIZE,
                 );
-                let _ = ShowWindow(popup.hwnd, SW_SHOWNOACTIVATE);
             }
+            show_window_reliably(popup.hwnd, SW_SHOWNOACTIVATE);
         }
+        self.show_content(PageId::Popup, animate);
     }
 
     fn close_requested(&mut self, hwnd: HWND) {

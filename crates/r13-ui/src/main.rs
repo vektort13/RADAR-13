@@ -55,7 +55,7 @@
 //! | nothing the request filter does not see (WebSockets) reaches a host: every host name and address resolves to "not found"; the virtual host needs no resolution | browser argument `--host-resolver-rules="MAP * ~NOTFOUND"` |
 //! | a profile of its own | user data folder `%LOCALAPPDATA%\RADAR-13\WebView2` (`SHGetKnownFolderPath(FOLDERID_LocalAppData)`), `set_exclusive_user_data_folder_access(TRUE)`, extensions off |
 //! | light appearance | `ICoreWebView2_13::Profile` → `SetPreferredColorScheme(LIGHT)`; `ICoreWebView2Controller2::SetDefaultBackgroundColor(#FDFDFF)`; title bar `DwmSetWindowAttribute(DWMWA_USE_IMMERSIVE_DARK_MODE = FALSE, DWMWA_CAPTION_COLOR = #FDFDFF, DWMWA_TEXT_COLOR = #16184A)`; class brush #FDFDFF |
-//! | each window (main and prompt) asks to be excluded from screen capture unless `--allow-capture`; each page's `hello` reports its own window's value read back (`0x11` = excluded): what Windows stored for the window, not measured against a real capture | `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`, read back with `GetWindowDisplayAffinity` |
+//! | window capture is allowed by default; `--exclude-from-capture` explicitly excludes the main and prompt windows; each page's `hello` reports its own window's value read back (`0x11` = excluded) | `SetWindowDisplayAffinity(WDA_NONE)` by default, optional `WDA_EXCLUDEFROMCAPTURE`, read back with `GetWindowDisplayAffinity` |
 //! | demo mode cannot be entered by the page: `?demo=1` is honoured by the page only without the bridge, and only `--demo` removes it | `SetIsWebMessageEnabled(FALSE)` + `AddScriptToExecuteOnDocumentCreated` deleting `window.chrome.webview` |
 //!
 //! # Parts
