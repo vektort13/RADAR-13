@@ -1,36 +1,32 @@
-# Участие в RADAR-13 / Contributing
+# Contributing to RADAR-13
 
-Ошибки и предложения принимаются на русском и английском в [Issues](https://github.com/vektort13/RADAR-13/issues). Для крупного изменения сначала опишите задачу и ожидаемое поведение в issue.
+<p align="right"><a href="CONTRIBUTING.md"><img src=".github/assets/language-en.svg" alt="English" width="112" height="32"></a> <a href="CONTRIBUTING.ru.md"><img src=".github/assets/language-ru.svg" alt="Русский" width="118" height="32"></a></p>
 
-Bug reports and proposals are welcome in Russian or English. For a substantial change, open an issue describing the problem and expected behavior first.
+Bug reports and proposals are welcome in English or Russian in [Issues](https://github.com/vektort13/RADAR-13/issues). For a substantial change, open an issue describing the problem and expected behavior first.
 
-## Подготовка / Setup
+## Set up the project
 
-Windows 11 x64, Visual Studio Build Tools с Windows SDK, Rust 1.90+, Node.js 22+. Подробности: [сборка и запуск](docs/src/dev/build.md).
+Use Windows 11 x64, Visual Studio Build Tools with the Windows SDK, Rust 1.90 or later and Node.js 22 or later. See the [build guide](docs/README.md#build-from-source) for the build workflow.
 
 ```powershell
 npm ci
 cargo build --locked
 ```
 
-Локальный компилятор проекта настраивается командами `node tools/dev/bootstrap-rust.mjs` и `node tools/dev/mirror-crates.mjs`. После этого вместо `cargo` можно использовать `tools\dev\cargo.cmd`, в том числе с `--offline`.
+For a project-local toolchain, run `node tools/dev/bootstrap-rust.mjs` and `node tools/dev/mirror-crates.mjs`. You can then use `tools\dev\cargo.cmd` in place of `cargo`, including for offline builds with `--offline`.
 
-The project-local toolchain is initialized by those two scripts. Then use `tools\dev\cargo.cmd` in place of `cargo`, including for offline builds.
+## Prepare a change
 
-## Изменения / Changes
+- Keep the change focused on a clear problem.
+- Update both interface locales: `ui/js/i18n/ru` and `ui/js/i18n/en`.
+- Cover behavior changes with relevant checks and update the corresponding page in `docs/src`.
+- Explain every Rust `unsafe` block with a `// SAFETY:` comment.
+- Handle malformed events, files and IPC messages without crashing the service.
+- When adding a dependency, update the lockfile and `THIRD-PARTY-NOTICES.txt`.
 
-- Сохраняйте небольшую и понятную область изменения. / Keep changes focused.
-- Обновляйте обе локализации интерфейса: `ui/js/i18n/ru` и `ui/js/i18n/en`. / Update both UI locales.
-- Для изменений поведения добавляйте подходящую проверку и обновляйте соответствующую страницу `docs/src`. / Cover behavior changes with relevant checks and documentation.
-- Каждый блок Rust `unsafe` должен содержать обоснование `// SAFETY:`. / Explain each `unsafe` block with a `// SAFETY:` comment.
-- Обрабатывайте некорректные внешние события, файлы и сообщения канала без аварийного завершения службы. / Handle malformed events, files and IPC messages without crashing the service.
-- При добавлении зависимости обновляйте `Cargo.lock` или `package-lock.json` и `THIRD-PARTY-NOTICES.txt`. / Update the lockfile and third-party notices when adding a dependency.
+## Run the checks
 
-## Проверки / Validation
-
-Запустите проверки, относящиеся к изменению; для полного локального прогона:
-
-Run the checks relevant to your change. A full local pass is:
+Run the checks relevant to your change. For the full local suite:
 
 ```powershell
 cargo fmt --all -- --check
@@ -40,8 +36,6 @@ npm run ui:test
 npm run docs:check
 ```
 
-Проверочные сценарии Windows находятся в [`lab/`](lab). В pull request укажите команды для воспроизведения проверок, а для визуальных изменений приложите снимки обеих тем и локализаций.
+Windows test scenarios are in [`lab/`](lab). Include commands to reproduce the checks in your pull request. For visual changes, include screenshots of both themes and languages.
 
-Windows test scenarios are in that directory. Include commands to reproduce the checks in your pull request. For visual changes, include screenshots of both themes and languages.
-
-Изменения распространяются на условиях [GPL-3.0-or-later](LICENSE). / Contributions use the project's GPL-3.0-or-later license.
+Contributions use the project's [GPL-3.0-or-later license](LICENSE).

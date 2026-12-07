@@ -6,6 +6,11 @@ Include the RADAR-13 version, Windows build, affected component and steps to rep
 
 General bugs and feature requests belong in [Issues](https://github.com/vektort13/RADAR-13/issues).
 
----
+<details>
+<summary>🇷🇺 Русский</summary>
 
-Об уязвимостях сообщайте через [закрытый отчёт GitHub](https://github.com/vektort13/RADAR-13/security/advisories/new). Укажите версию программы, сборку Windows, компонент и шаги воспроизведения. Обычные ошибки и предложения можно публиковать в Issues.
+Об уязвимостях сообщайте через [закрытый отчёт GitHub](https://github.com/vektort13/RADAR-13/security/advisories/new). Укажите версию программы, сборку Windows, компонент и шаги воспроизведения. Небольшой пример или фрагмент журнала поможет разобраться в проблеме.
+
+Обычные ошибки и предложения можно публиковать в [Issues](https://github.com/vektort13/RADAR-13/issues).
+
+</details>

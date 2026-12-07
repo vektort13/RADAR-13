@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="32" viewBox="0 0 118 32" role="img" aria-label="Русский">
+  <rect x=".5" y=".5" width="117" height="31" rx="7.5" fill="#0c1b2b" stroke="#3b607a"/>
+  <rect x="12" y="10" width="20" height="4" fill="#fff"/>
+  <rect x="12" y="14" width="20" height="4" fill="#3065b8"/>
+  <rect x="12" y="18" width="20" height="4" fill="#d84453"/>
+  <text x="42" y="21" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="600" fill="#e9f4ff">Русский</text>
+</svg>

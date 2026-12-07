@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="32" viewBox="0 0 112 32" role="img" aria-label="English">
+  <rect x=".5" y=".5" width="111" height="31" rx="7.5" fill="#0c1b2b" stroke="#3b607a"/>
+  <svg x="12" y="10" width="20" height="12" viewBox="0 0 60 36">
+    <rect width="60" height="36" fill="#20356e"/>
+    <path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="8"/>
+    <path d="M0 0L60 36M60 0L0 36" stroke="#c82d43" stroke-width="3"/>
+    <path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="12"/>
+    <path d="M30 0V36M0 18H60" stroke="#c82d43" stroke-width="7"/>
+  </svg>
+  <text x="42" y="21" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="600" fill="#e9f4ff">English</text>
+</svg>

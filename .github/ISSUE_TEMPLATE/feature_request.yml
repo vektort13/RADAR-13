@@ -1,24 +1,24 @@
-name: Предложение / Feature request
-description: Предложить улучшение RADAR-13 / Suggest an improvement
+name: Feature request
+description: Suggest an improvement to RADAR-13. English and Russian are welcome.
 title: "[Feature]: "
 labels: [enhancement]
 body:
   - type: textarea
     id: need
     attributes:
-      label: Какую задачу нужно решить? / What problem should this solve?
-      description: Опишите ситуацию и желаемый результат. / Describe the use case and desired outcome.
+      label: What problem should this solve?
+      description: Describe the use case and desired outcome.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Предложение / Proposed change
-      description: Как вы представляете работу функции? / How should the feature work?
+      label: Proposed change
+      description: How should the feature work?
     validations:
       required: true
   - type: textarea
     id: references
     attributes:
-      label: Примеры / References
-      description: Снимки, эскизы или ссылки. / Screenshots, sketches or links.
+      label: References
+      description: Screenshots, sketches or links.

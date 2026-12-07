@@ -10,6 +10,8 @@ import { startServer } from "./serve.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, ".github/assets");
 const CHROME = process.env.R13_CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const screenshotsOnly = process.argv.includes("--screenshots-only");
+const VIEWPORT = { width: 1600, height: 1000, deviceScaleFactor: 1 };
 
 function hero() {
   const stars = [[827,79,1.2],[991,109,.8],[1392,90,1],[1513,211,1.5],[874,528,.8],[1483,596,1],[998,619,.8],[1439,431,.8],[765,215,1.1],[1494,351,1],[1098,55,1],[1323,646,1.1],[908,421,.7],[1238,79,.7]];
@@ -69,20 +71,25 @@ function hero() {
 }
 
 const shots = [
-  { name: "overview-space", theme: "space", route: "overview", locale: "ru" },
-  { name: "overview-light", theme: "light", route: "overview", locale: "ru" },
-  { name: "apps", theme: "space", route: "apps", locale: "ru" },
-  { name: "settings-space", theme: "space", route: "settings", locale: "en" },
+  { name: "overview-space", theme: "space", route: "overview" },
+  { name: "overview-light", theme: "light", route: "overview" },
+  { name: "apps", theme: "space", route: "apps" },
+  { name: "app-details", theme: "space", route: "apps?app=c%3A%5Cusers%5Cuser%5Cappdata%5Croaming%5Cpastel%5Cpastel.exe", scene: "queue", revokeRules: [15], scroll: ".apps-row.is-open" },
+  { name: "history", theme: "space", route: "history?level=attention" },
+  { name: "detection-detail", theme: "space", route: "history?level=attention", action: "clipboard-detail" },
+  { name: "port-scans", theme: "space", route: "remote", scene: "scan", scroll: "#remote-in-title", height: 720 },
+  { name: "settings-space", theme: "space", route: "settings", scene: "calm" },
 ];
 
 await fs.mkdir(OUT, { recursive: true });
-await fs.writeFile(path.join(OUT, "hero.svg"), hero(), "utf8");
+if (!screenshotsOnly) await fs.writeFile(path.join(OUT, "hero.svg"), hero(), "utf8");
 const server = await startServer();
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
   args: ["--font-render-hinting=none", "--disable-features=Translate", "--no-first-run", "--no-default-browser-check"],
 });
 const report = [];
 try {
+  if (!screenshotsOnly) {
   const artwork = await browser.newPage();
   await artwork.setViewport({ width: 1600, height: 720, deviceScaleFactor: 1 });
   await artwork.setContent(`<html><body style="margin:0">${hero()}</body></html>`, { waitUntil: "load" });
@@ -91,6 +98,7 @@ try {
   await artwork.setContent(`<html><body style="margin:0;background:#050b14;display:flex;align-items:center;height:640px"><div style="width:1280px;height:576px">${hero().replace('width="1600" height="720"', 'width="1280" height="576"')}</div></body></html>`, { waitUntil: "load" });
   await artwork.screenshot({ path: path.join(OUT, "social-preview.png") });
   await artwork.close();
+  }
 
   for (const shot of shots) {
     const page = await browser.newPage();
@@ -106,26 +114,65 @@ try {
       localStorage.setItem("radar13.appearance.v1", JSON.stringify({ theme, motion: false }));
     }, shot.theme);
     await page.emulateTimezone("UTC");
-    await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
-    await page.goto(`${server.url}/index.html?demo=1&freeze=1&scene=busy&lang=${shot.locale}#/${shot.route}`, { waitUntil: "networkidle0" });
-    await page.waitForSelector(shot.route === "settings" ? ".settings" : shot.route === "apps" ? ".apps-what" : ".ans", { timeout: 10000 });
+    const viewport = { ...VIEWPORT, height: shot.height ?? VIEWPORT.height };
+    await page.setViewport(viewport);
+    const initialRoute = shot.revokeRules ? "apps?tab=rules" : shot.route;
+    await page.goto(`${server.url}/index.html?demo=1&freeze=1&scene=${shot.scene ?? "busy"}&lang=en#/${initialRoute}`, { waitUntil: "networkidle0" });
+    await page.waitForSelector(shot.route === "settings" ? ".settings" : shot.route.startsWith("apps") ? ".apps-what" : ".ans, .panel", { timeout: 10000 });
     await page.evaluate(() => document.fonts.ready);
     await new Promise((resolve) => setTimeout(resolve, 350));
+    if (shot.revokeRules) {
+      // Apply the normal rule-removal flow in the administrator demo session.
+      for (const id of shot.revokeRules) {
+        const selector = `[data-focus-key="revoke:${id}"]`;
+        await page.waitForSelector(selector, { visible: true, timeout: 10000 });
+        await page.click(selector);
+        const confirm = `[data-focus-key="revoke-yes:${id}"]`;
+        await page.waitForSelector(confirm, { visible: true, timeout: 10000 });
+        await page.click(confirm);
+        await page.waitForFunction((rule) => !document.getElementById(`apps-rule-${rule}`), { timeout: 10000 }, id);
+      }
+      await page.evaluate((route) => { location.hash = `#/${route}`; }, shot.route);
+      await page.waitForSelector(".apps-row.is-open", { visible: true, timeout: 10000 });
+      await page.waitForFunction(() => !document.querySelector(".toast"), { timeout: 10000 });
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      const dossier = await page.$eval(".apps-row.is-open", (element) => element.innerText);
+      if (/screen capture|camera|microphone|autorun/i.test(dossier)) throw new Error(`${shot.name}: unsupported capability in the program dossier`);
+    }
+    if (shot.action === "clipboard-detail") {
+      const opened = await page.evaluate(() => {
+        const row = [...document.querySelectorAll("li.hist-ev")].find((item) => /may have replaced the clipboard/.test(item.querySelector(".ev__say")?.textContent ?? ""));
+        row?.querySelector(".ev__say")?.click();
+        return Boolean(row);
+      });
+      if (!opened) throw new Error(`${shot.name}: no clipboard substitution record`);
+      await page.waitForSelector(".drawer", { timeout: 10000 });
+    }
+    if (shot.scroll) {
+      await page.evaluate((selector) => {
+        const target = document.querySelector(selector);
+        if (!target) throw new Error(`Missing screenshot section ${selector}`);
+        const section = target.matches(".apps-row") ? target : target.closest("section") ?? target;
+        window.scrollBy(0, section.getBoundingClientRect().top - 90);
+      }, shot.scroll);
+    }
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const meta = await page.evaluate(() => ({
       demo: Boolean(document.querySelector("#demo-flag")?.getClientRects().length),
       theme: document.documentElement.dataset.theme,
+      locale: document.documentElement.lang,
       overflow: document.documentElement.scrollWidth > innerWidth,
       personalPath: /C:\\Devel\\|C:\\Program Files\\RADAR-13/i.test(document.body.innerText),
       missingTranslation: /\[\[[^\]]+\]\]/.test(document.body.innerText),
     }));
-    if (!meta.demo || meta.theme !== shot.theme || meta.overflow || meta.personalPath || meta.missingTranslation || errors.length) {
+    if (!meta.demo || meta.theme !== shot.theme || meta.locale !== "en" || meta.overflow || meta.personalPath || meta.missingTranslation || errors.length) {
       throw new Error(`${shot.name}: ${JSON.stringify({ ...meta, errors })}`);
     }
     await page.screenshot({ path: path.join(OUT, `${shot.name}.png`) });
-    report.push({ name: shot.name, width: 1440, height: 1000, ...meta });
+    report.push({ name: shot.name, width: viewport.width, height: viewport.height, ...meta });
     await page.close();
   }
-  for (const filename of ["hero.svg", "hero.png", "social-preview.png", ...shots.map(({name}) => `${name}.png`)]) {
+  for (const filename of [...(screenshotsOnly ? [] : ["hero.svg", "hero.png", "social-preview.png"]), ...shots.map(({name}) => `${name}.png`)]) {
     console.log(`${filename}: ${(await fs.stat(path.join(OUT, filename))).size} bytes`);
   }
   console.log(JSON.stringify(report, null, 2));
