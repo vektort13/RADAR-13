@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="RADAR-13">
+  <title>RADAR-13</title>
+  <!-- Peony tile (the brand spine) with a radar scope: one ring, the sweep, the observer
+       in the centre, and the citron "now" point — something seen — outlined in ink. -->
+  <rect width="32" height="32" rx="8" fill="#F43B8E"/>
+  <circle cx="16" cy="16" r="10.5" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+  <path d="M16 16 23.4 8.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="16" cy="16" r="2.6" fill="#FFFFFF"/>
+  <circle cx="11.4" cy="11" r="3.5" fill="#EEFF41" stroke="#16184A" stroke-width="1.7"/>
+</svg>

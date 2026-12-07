@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Документация / Documentation
+    url: https://github.com/vektort13/RADAR-13/blob/main/docs/src/index.md
+    about: Устройство программы, сборка и алгоритмы / Architecture, build instructions and algorithms

@@ -1,0 +1,298 @@
+RADAR-13 - third-party notices
+==============================
+
+RADAR-13 itself is free software under the GNU General Public License,
+version 3 or (at your option) any later version (GPL-3.0-or-later); the
+licence text is the file LICENSE.
+
+This file names every third-party component that RADAR-13 contains or is
+built from, the licence each one is distributed under, and the licence
+under which RADAR-13 uses it. Where a component offers a choice of licences
+(for example "MIT OR Apache-2.0"), RADAR-13 uses it under the MIT licence;
+the MIT licence text is in section F, followed by the copyright notices of
+those components.
+
+Contents
+  A. Rust crates compiled into the programs
+  B. Other code in the programs
+  C. Rust crates used only while building
+  D. Rust crates in Cargo.lock that are not compiled for Windows
+  E. Fonts
+  F. MIT licence text and copyright notices
+  G. SIL Open Font License 1.1 text
+  H. Microsoft Edge WebView2 SDK (BSD-3-Clause)
+
+
+A. Rust crates compiled into the programs
+-----------------------------------------
+
+The programs are radar13-service.exe, radar13.exe and radar13-setup.exe.
+Each crate below is compiled into at least one of them. "Declared" is the
+licence expression in the crate's own Cargo.toml as published on
+crates.io; "used under" is the licence RADAR-13 follows.
+
+crate                   version   declared                  used under   source
+block-buffer            0.10.4    MIT OR Apache-2.0         MIT          https://github.com/RustCrypto/utils
+cfg-if                  1.0.5     MIT OR Apache-2.0         MIT          https://github.com/rust-lang/cfg-if
+cpufeatures             0.2.17    MIT OR Apache-2.0         MIT          https://github.com/RustCrypto/utils
+crypto-common           0.1.7     MIT OR Apache-2.0         MIT          https://github.com/RustCrypto/traits
+digest                  0.10.7    MIT OR Apache-2.0         MIT          https://github.com/RustCrypto/traits
+generic-array           0.14.7    MIT                       MIT          https://github.com/fizyk20/generic-array
+itoa                    1.0.19    MIT OR Apache-2.0         MIT          https://github.com/dtolnay/itoa
+memchr                  2.8.4     Unlicense OR MIT          MIT          https://github.com/BurntSushi/memchr
+serde                   1.0.229   MIT OR Apache-2.0         MIT          https://github.com/serde-rs/serde
+serde_core              1.0.229   MIT OR Apache-2.0         MIT          https://github.com/serde-rs/serde
+serde_json              1.0.154   MIT OR Apache-2.0         MIT          https://github.com/serde-rs/json
+sha2                    0.10.9    MIT OR Apache-2.0         MIT          https://github.com/RustCrypto/hashes
+typenum                 1.20.1    MIT OR Apache-2.0         MIT          https://github.com/paholg/typenum
+webview2-com            0.39.1    MIT                       MIT          https://github.com/wravery/webview2-rs
+webview2-com-sys        0.39.1    MIT                       MIT          https://github.com/wravery/webview2-rs
+windows                 0.62.2    MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-collections     0.3.2     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-core            0.62.2    MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-future          0.3.2     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-link            0.2.1     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-numerics        0.3.1     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-result          0.4.1     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-strings         0.5.1     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+windows-threading       0.2.1     MIT OR Apache-2.0         MIT          https://github.com/microsoft/windows-rs
+zmij                    1.0.23    MIT                       MIT          https://github.com/dtolnay/zmij
+
+
+B. Other code in the programs
+-----------------------------
+
+The Rust standard library
+  core, alloc, std and the crates the Rust project builds them from, as
+  shipped with the Rust toolchain that compiled the programs.
+  Licence: MIT OR Apache-2.0, used under MIT (section F).
+  Copyright: the Rust Project Developers. Source: https://github.com/rust-lang/rust
+
+The WebView2 loader (in radar13.exe)
+  webview2-com-sys links Microsoft's WebView2LoaderStatic.lib, from the
+  Microsoft Edge WebView2 SDK 1.0.3800.47, statically into radar13.exe on
+  MSVC targets. Its loader files match that official NuGet package byte
+  for byte. Copyright: Microsoft Corporation. Licence: BSD-3-Clause;
+  the complete required notice is in section H. The unmodified SDK
+  LICENSE.txt and package provenance are also in licenses/.
+  The Microsoft Edge WebView2 Runtime is installed separately and is not
+  part of this package.
+
+The Microsoft C and C++ runtime
+  radar13-setup.exe, radar13-service.exe and radar13.exe link the static
+  Visual C++ runtime (libcmt.lib, libvcruntime.lib) and use the Universal C
+  Runtime of Windows through its api-ms-win-crt-* API sets; none of them
+  needs the Visual C++ Redistributable, and the package carries no runtime
+  DLL. These are parts of the compiler and of Windows (GPL-3.0 "System
+  Libraries"). Copyright: Microsoft Corporation. The package build rejects
+  imports of vcruntime*.dll or msvcp*.dll.
+
+
+C. Rust crates used only while building
+---------------------------------------
+
+Procedural macros and build scripts: they run during the build and no code
+of theirs is in the programs.
+
+crate                   version   declared                              source
+proc-macro2             1.0.107   MIT OR Apache-2.0                     https://github.com/dtolnay/proc-macro2
+quote                   1.0.47    MIT OR Apache-2.0                     https://github.com/dtolnay/quote
+serde_derive            1.0.229   MIT OR Apache-2.0                     https://github.com/serde-rs/serde
+syn                     2.0.119   MIT OR Apache-2.0                     https://github.com/dtolnay/syn
+syn                     3.0.10    MIT OR Apache-2.0                     https://github.com/dtolnay/syn
+thiserror               2.0.21    MIT OR Apache-2.0                     https://github.com/dtolnay/thiserror
+thiserror-impl          2.0.21    MIT OR Apache-2.0                     https://github.com/dtolnay/thiserror
+unicode-ident           1.0.27    (MIT OR Apache-2.0) AND Unicode-3.0   https://github.com/dtolnay/unicode-ident
+version_check           0.9.5     MIT/Apache-2.0                        https://github.com/SergioBenitez/version_check
+webview2-com-macros     0.8.1     MIT                                   https://github.com/wravery/webview2-rs
+windows-implement       0.60.2    MIT OR Apache-2.0                     https://github.com/microsoft/windows-rs
+windows-interface       0.59.3    MIT OR Apache-2.0                     https://github.com/microsoft/windows-rs
+
+The documentation site in docs/site was generated with marked (MIT) and
+highlight.js (BSD-3-Clause), and screenshots were taken with
+puppeteer-core (Apache-2.0); none of their code is in the package: the site
+contains their output only (HTML and the class names of highlighted code;
+the colours are RADAR-13's own style sheet).
+
+
+D. Rust crates in Cargo.lock that are not compiled for Windows
+--------------------------------------------------------------
+
+crate                   version   declared                  source
+libc                    0.2.191   MIT OR Apache-2.0         https://github.com/rust-lang/libc
+
+Cargo.lock lists it as a dependency for other operating systems only.
+
+
+E. Fonts
+--------
+
+The window (ui/fonts) and the documentation site (docs/site/assets/fonts)
+contain the same three font families, as variable woff2 subsets
+(cyrillic, cyrillic-ext and latin) downloaded from Google Fonts. Each is
+licensed under the SIL Open Font License, Version 1.1 (text in section G).
+ui/fonts/LICENSES.txt lists the files of each family.
+
+Unbounded
+  Copyright 2022 The Unbounded Project Authors (https://github.com/w3f/unbounded)
+  Licence: SIL Open Font License, Version 1.1.
+
+Golos Text
+  Copyright 2021 The Golos Text Project Authors (https://github.com/googlefonts/golos-text),
+  designed at Paratype.
+  Licence: SIL Open Font License, Version 1.1.
+
+Martian Mono
+  Copyright 2022 The Martian Mono Project Authors (https://github.com/evilmartians/mono)
+  Licence: SIL Open Font License, Version 1.1.
+
+The source repository also retains the original design explorations under
+design/explorations/. They use the families above and the three additional
+families below. These additional families are design-source assets and are
+not included in the installed application. Their file lists and notices are
+in each exploration's fonts/LICENSES.txt; section G supplies the OFL text.
+
+Sofia Sans Condensed (a-instrument)
+  Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+  Licence: SIL Open Font License, Version 1.1.
+
+Onest (b-daylight)
+  Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
+  Licence: SIL Open Font License, Version 1.1.
+
+JetBrains Mono (b-daylight)
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+  Licence: SIL Open Font License, Version 1.1.
+
+
+F. MIT licence text and copyright notices
+-----------------------------------------
+
+The following text applies to every component of sections A and B that is
+used under MIT, with the copyright notices listed after it.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Copyright notices, as given in each crate's licence file (a crate whose
+licence file carries no copyright line is attributed to its authors):
+
+block-buffer            Copyright (c) 2018-2019 The RustCrypto Project Developers
+cfg-if                  Copyright (c) 2014 Alex Crichton
+cpufeatures             Copyright (c) 2020-2025 The RustCrypto Project Developers
+crypto-common           Copyright (c) 2021 RustCrypto Developers
+digest                  Copyright (c) 2017 Artyom Pavlov
+generic-array           Copyright (c) 2015 Bartłomiej Kamiński
+itoa                    the itoa authors (David Tolnay)
+memchr                  Copyright (c) 2015 Andrew Gallant
+serde, serde_core       the Serde authors (Erick Tryzelaar, David Tolnay)
+serde_json              the serde_json authors (Erick Tryzelaar, David Tolnay)
+sha2                    Copyright (c) 2006-2009 Graydon Hoare
+                        Copyright (c) 2009-2013 Mozilla Foundation
+                        Copyright (c) 2016 Artyom Pavlov
+typenum                 Copyright (c) 2014 Paho Lurie-Gregg
+webview2-com,
+webview2-com-sys        the webview2-rs authors (the crates carry no licence file)
+windows, windows-*      Copyright (c) Microsoft Corporation.
+zmij                    the zmij authors (David Tolnay)
+Rust standard library   the Rust Project Developers
+
+
+G. SIL Open Font License 1.1 text
+---------------------------------
+
+SIL OPEN FONT LICENSE
+
+Version 1.1 - 26 February 2007
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting — in part or in whole — any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION
+
+This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+H. Microsoft Edge WebView2 SDK (BSD-3-Clause)
+--------------------------------------------
+
+Microsoft.Web.WebView2 1.0.3800.47, LICENSE.txt:
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47/License
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors 
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

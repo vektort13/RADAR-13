@@ -1,0 +1,26 @@
+/target/
+node_modules/
+*.etl
+/lab/results/**/raw/
+/.devdata/
+/docs/site/
+*.log
+Thumbs.db
+/design/shots/
+
+# Local workstation evidence and third-party visual references.
+/docs/audits/
+/lab/results/26200.9974/
+/design/references/
+/design/explorations/r13-radar-grid/prompt.txt
+/.vscode/
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.vhd
+*.vhdx
+*.vmdk
+*.dmp

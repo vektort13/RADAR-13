@@ -1,0 +1,4083 @@
+[
+ {
+  "type": "welcome",
+  "protocol": 1,
+  "service_version": "0.1.0",
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 22250,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38222,
+   "journal_head": "12d3ede3cc49b4a745db702be0b544d0e30e91bdddee5d168f5f8e7dca47b376",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796547794000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796563205600,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "session": 1,
+  "dev_mode": true
+ },
+ {
+  "type": "status",
+  "request": 0,
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 22250,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38222,
+   "journal_head": "12d3ede3cc49b4a745db702be0b544d0e30e91bdddee5d168f5f8e7dca47b376",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796547794000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796563205600,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "digest_pending": 0,
+  "counters": {
+   "lost_records": 0,
+   "dossier_skipped": 0,
+   "prompts_refused": 0,
+   "digest_evicted": 0,
+   "processes_refused": 0
+  }
+ },
+ {
+  "type": "events",
+  "request": 0,
+  "records": [
+   {
+    "schema": 2,
+    "seq": 38209,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566380400,
+     "mono_ns": "18658400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566380400,
+       "mono_ns": "18658400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566320000,
+       "to_utc_ms": 1796566380000,
+       "drops": 7,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 7,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "c6891e6c546f4c1d0addca731eda990415f6a20c01fe43021ee433ca83d0f01c",
+    "hash": "f3c202bbc35bde680860fb8e77e91442eeeb31e08dfe6717b1a72d5972d651e7"
+   },
+   {
+    "schema": 2,
+    "seq": 38200,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566360000,
+     "mono_ns": "18638000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566360000,
+       "mono_ns": "18638000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "self_test",
+       "source": "win32k_clipboard",
+       "passed": true
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "d61bf906dd62dd092a91f86cd5f581c4fa3eb897cdad42e21fb9c9c06cb28b17",
+    "hash": "c6891e6c546f4c1d0addca731eda990415f6a20c01fe43021ee433ca83d0f01c"
+   },
+   {
+    "schema": 2,
+    "seq": 38184,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566320400,
+     "mono_ns": "18598400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566320400,
+       "mono_ns": "18598400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566260000,
+       "to_utc_ms": 1796566320000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "ce539c1e63dfcb54c15945174ff9d7698b72d01bbe6b9bac27ce42f0ea5279d8",
+    "hash": "d61bf906dd62dd092a91f86cd5f581c4fa3eb897cdad42e21fb9c9c06cb28b17"
+   },
+   {
+    "schema": 2,
+    "seq": 38159,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566260400,
+     "mono_ns": "18538400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566260400,
+       "mono_ns": "18538400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566200000,
+       "to_utc_ms": 1796566260000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "c52b5db320423c9d495cd42d8902f104d2374d8deb25d07ac5cb8575adcaa09f",
+    "hash": "ce539c1e63dfcb54c15945174ff9d7698b72d01bbe6b9bac27ce42f0ea5279d8"
+   },
+   {
+    "schema": 2,
+    "seq": 38133,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566200400,
+     "mono_ns": "18478400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566200400,
+       "mono_ns": "18478400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566140000,
+       "to_utc_ms": 1796566200000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a175088354aeb211f02eb69486beac51e8306baa3223e86a40012ff39aeecae5",
+    "hash": "c52b5db320423c9d495cd42d8902f104d2374d8deb25d07ac5cb8575adcaa09f"
+   },
+   {
+    "schema": 2,
+    "seq": 38108,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566140400,
+     "mono_ns": "18418400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566140400,
+       "mono_ns": "18418400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566080000,
+       "to_utc_ms": 1796566140000,
+       "drops": 3,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "4d63a7e8e1a02b0da5aaec92b840309cbedf64acd0090bd520fb7a5ff26c9ded",
+    "hash": "a175088354aeb211f02eb69486beac51e8306baa3223e86a40012ff39aeecae5"
+   },
+   {
+    "schema": 2,
+    "seq": 38083,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566080400,
+     "mono_ns": "18358400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566080400,
+       "mono_ns": "18358400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566020000,
+       "to_utc_ms": 1796566080000,
+       "drops": 6,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 6,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "e80aceba77d0f01fcb939a61df9889f2d2e20ac0a802b23da14b6211d943e0ea",
+    "hash": "4d63a7e8e1a02b0da5aaec92b840309cbedf64acd0090bd520fb7a5ff26c9ded"
+   },
+   {
+    "schema": 2,
+    "seq": 38058,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566020400,
+     "mono_ns": "18298400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566020400,
+       "mono_ns": "18298400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565960000,
+       "to_utc_ms": 1796566020000,
+       "drops": 6,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 6,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "54baba4fc18fdd08fdebd3e8bac21957c0f9e97c7569f7abb86d6388699de5be",
+    "hash": "e80aceba77d0f01fcb939a61df9889f2d2e20ac0a802b23da14b6211d943e0ea"
+   },
+   {
+    "schema": 2,
+    "seq": 38037,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565970000,
+     "mono_ns": "18248000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565970000,
+       "mono_ns": "18248000000000"
+      },
+      "source": "wfp",
+      "evidence": "observed",
+      "kind": {
+       "type": "network_attempt",
+       "process": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "image": "\\device\\harddiskvolume3\\program files\\meridian\\meridian.exe",
+       "direction": "outbound",
+       "protocol": 6,
+       "remote_address": "2001:db8:40::17",
+       "remote_port": 443,
+       "local_port": 52240,
+       "blocked": false,
+       "existing_connection": false
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\meridian\\meridian.exe",
+      "path": "C:\\Program Files\\Meridian\\meridian.exe",
+      "path_class": "program_files",
+      "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Meridian Software Ltd",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "128.0.4.2",
+      "md5": "941a4e51f93935e0a1eb32f6a026df28",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "allow",
+      "rule": 4,
+      "reason": "rule",
+      "enforcement": "prevent_before"
+     },
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "140e57ee02c689218868b8a696d9d6de7b933a74ee4dde46424e37887c8eafc7",
+    "hash": "54baba4fc18fdd08fdebd3e8bac21957c0f9e97c7569f7abb86d6388699de5be"
+   },
+   {
+    "schema": 2,
+    "seq": 38033,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565960400,
+     "mono_ns": "18238400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565960400,
+       "mono_ns": "18238400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565900000,
+       "to_utc_ms": 1796565960000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "233d344947421c1361705dd447e5deac18924e5537aba306bd71d5a171a5135c",
+    "hash": "140e57ee02c689218868b8a696d9d6de7b933a74ee4dde46424e37887c8eafc7"
+   },
+   {
+    "schema": 2,
+    "seq": 38007,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565900400,
+     "mono_ns": "18178400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565900400,
+       "mono_ns": "18178400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565840000,
+       "to_utc_ms": 1796565900000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a3be90a15f9b2993aac414ecf423cdac84565e20b65c64f23c953ae2e777aeb2",
+    "hash": "233d344947421c1361705dd447e5deac18924e5537aba306bd71d5a171a5135c"
+   },
+   {
+    "schema": 2,
+    "seq": 37999,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565881000,
+     "mono_ns": "18159000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565881000,
+       "mono_ns": "18159000000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "derived",
+      "kind": {
+       "type": "port_scan",
+       "remote_address": "2001:db8:7::5",
+       "scope": "internet",
+       "protocols": [
+        6
+       ],
+       "local_ports": [
+        22,
+        23,
+        80,
+        443,
+        3389,
+        5900,
+        8080,
+        8443,
+        9200
+       ],
+       "port_sweep": null,
+       "scanner": {
+        "failed": 9,
+        "succeeded": 0,
+        "span_ms": 12030000
+       }
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "net.scan_internet",
+        "weight": 0
+       }
+      ],
+      "alternatives": [
+       "internet_background_scanning"
+      ]
+     }
+    },
+    "prev": "3f719560cd9a2fb893c1c5369e8eb2ffa081b6bb521d266a13ba8ab88a27b18d",
+    "hash": "a3be90a15f9b2993aac414ecf423cdac84565e20b65c64f23c953ae2e777aeb2"
+   },
+   {
+    "schema": 2,
+    "seq": 37982,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565840400,
+     "mono_ns": "18118400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565840400,
+       "mono_ns": "18118400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565780000,
+       "to_utc_ms": 1796565840000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "034836be3f24bfff1c5de6da77163273a9eab5353302b0cfbce1569bfd2b1ec6",
+    "hash": "3f719560cd9a2fb893c1c5369e8eb2ffa081b6bb521d266a13ba8ab88a27b18d"
+   },
+   {
+    "schema": 2,
+    "seq": 37957,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565780400,
+     "mono_ns": "18058400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565780400,
+       "mono_ns": "18058400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565720000,
+       "to_utc_ms": 1796565780000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "34d0a89dd8b6a5d6a002b5eb3a06f1eb258df3ca628037a54c08abc3e4b0b0f2",
+    "hash": "034836be3f24bfff1c5de6da77163273a9eab5353302b0cfbce1569bfd2b1ec6"
+   },
+   {
+    "schema": 2,
+    "seq": 37932,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565720400,
+     "mono_ns": "17998400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565720400,
+       "mono_ns": "17998400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565660000,
+       "to_utc_ms": 1796565720000,
+       "drops": 4,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 4,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "00311bb1c208744a0bad88a71f7803b5214cb5bac7e17f8f8a1d633eacbbc477",
+    "hash": "34d0a89dd8b6a5d6a002b5eb3a06f1eb258df3ca628037a54c08abc3e4b0b0f2"
+   },
+   {
+    "schema": 2,
+    "seq": 37907,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565660400,
+     "mono_ns": "17938400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565660400,
+       "mono_ns": "17938400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565600000,
+       "to_utc_ms": 1796565660000,
+       "drops": 7,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 7,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "e04da23f7afabaaa5de8a140e4609c72034e99f02555d5ebae1c0c8188a6a459",
+    "hash": "00311bb1c208744a0bad88a71f7803b5214cb5bac7e17f8f8a1d633eacbbc477"
+   },
+   {
+    "schema": 2,
+    "seq": 37856,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565540400,
+     "mono_ns": "17818400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565540400,
+       "mono_ns": "17818400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565480000,
+       "to_utc_ms": 1796565540000,
+       "drops": 6,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 6,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a3b773f623f18d44c712ec89c62f5258225c642440ee1a6db749f09cc7c02082",
+    "hash": "e04da23f7afabaaa5de8a140e4609c72034e99f02555d5ebae1c0c8188a6a459"
+   },
+   {
+    "schema": 2,
+    "seq": 37831,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565480400,
+     "mono_ns": "17758400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565480400,
+       "mono_ns": "17758400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565420000,
+       "to_utc_ms": 1796565480000,
+       "drops": 5,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 3
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "76e1dd2533d9a117f3012b184356f83c746c7d28ba5a789fdb895e82bea2f11a",
+    "hash": "a3b773f623f18d44c712ec89c62f5258225c642440ee1a6db749f09cc7c02082"
+   },
+   {
+    "schema": 2,
+    "seq": 37806,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565420400,
+     "mono_ns": "17698400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565420400,
+       "mono_ns": "17698400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565360000,
+       "to_utc_ms": 1796565420000,
+       "drops": 4,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 4,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "75185d86a9c9a04cc152f27e606e4394bc7f4e00317b9e40b7cd12f1f197038e",
+    "hash": "76e1dd2533d9a117f3012b184356f83c746c7d28ba5a789fdb895e82bea2f11a"
+   },
+   {
+    "schema": 2,
+    "seq": 37781,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565360400,
+     "mono_ns": "17638400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565360400,
+       "mono_ns": "17638400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565300000,
+       "to_utc_ms": 1796565360000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "f51b7ffae5b61bbc23a4331b4b179d974133489011d9aab95abc80bce45f17c0",
+    "hash": "75185d86a9c9a04cc152f27e606e4394bc7f4e00317b9e40b7cd12f1f197038e"
+   },
+   {
+    "schema": 2,
+    "seq": 37755,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565300400,
+     "mono_ns": "17578400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565300400,
+       "mono_ns": "17578400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565240000,
+       "to_utc_ms": 1796565300000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a3ac2d73c9403d56b3ca57788342a4e9dc5277d47c189543d86f7034e07cee7f",
+    "hash": "f51b7ffae5b61bbc23a4331b4b179d974133489011d9aab95abc80bce45f17c0"
+   },
+   {
+    "schema": 2,
+    "seq": 37730,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565240400,
+     "mono_ns": "17518400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565240400,
+       "mono_ns": "17518400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565180000,
+       "to_utc_ms": 1796565240000,
+       "drops": 3,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "4e2c66299697db9012be3bd7017d6d3fdaef56d3b4d0e7ba03699cbb0621d225",
+    "hash": "a3ac2d73c9403d56b3ca57788342a4e9dc5277d47c189543d86f7034e07cee7f"
+   },
+   {
+    "schema": 2,
+    "seq": 37705,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565180400,
+     "mono_ns": "17458400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565180400,
+       "mono_ns": "17458400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565120000,
+       "to_utc_ms": 1796565180000,
+       "drops": 23,
+       "remotes": 2,
+       "lan_drops": 20,
+       "internet_drops": 3,
+       "scan_prevention_drops": 17,
+       "firewall_drops": 6,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 3
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "c777030fff7b7c980d639120962099848586400ca1170302515892c771ac33b0",
+    "hash": "4e2c66299697db9012be3bd7017d6d3fdaef56d3b4d0e7ba03699cbb0621d225"
+   },
+   {
+    "schema": 2,
+    "seq": 37701,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565171000,
+     "mono_ns": "17449000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565171000,
+       "mono_ns": "17449000000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "derived",
+      "kind": {
+       "type": "port_scan",
+       "remote_address": "192.168.1.23",
+       "scope": "lan",
+       "protocols": [
+        6
+       ],
+       "local_ports": [
+        21,
+        22,
+        23,
+        25,
+        53,
+        80,
+        110,
+        135,
+        139,
+        143,
+        443,
+        445,
+        993,
+        1433,
+        3306,
+        3389,
+        5900,
+        8080
+       ],
+       "port_sweep": {
+        "ports": 18,
+        "window_ms": 41000
+       },
+       "scanner": null
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 60,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "net.scan_lan",
+        "weight": 60
+       }
+      ],
+      "alternatives": [
+       "device_discovery",
+       "network_monitoring_tool",
+       "owner_security_scan"
+      ]
+     }
+    },
+    "prev": "02a36b9cc17674d76015c6adc88af5b42b08c06fc05c4bf8ffc8258a8ada2ebe",
+    "hash": "c777030fff7b7c980d639120962099848586400ca1170302515892c771ac33b0"
+   },
+   {
+    "schema": 2,
+    "seq": 37680,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565120400,
+     "mono_ns": "17398400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565120400,
+       "mono_ns": "17398400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565060000,
+       "to_utc_ms": 1796565120000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "0fa5531c43bf5bc9bd03245e06d02826a6c40ba96e949bcce6c4bd5e0596fc6a",
+    "hash": "02a36b9cc17674d76015c6adc88af5b42b08c06fc05c4bf8ffc8258a8ada2ebe"
+   },
+   {
+    "schema": 2,
+    "seq": 37655,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565060400,
+     "mono_ns": "17338400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565060400,
+       "mono_ns": "17338400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565000000,
+       "to_utc_ms": 1796565060000,
+       "drops": 5,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "65de6203f550eed78d951f4658e0f34dceb574896543bdb99191cbf9b4d78100",
+    "hash": "0fa5531c43bf5bc9bd03245e06d02826a6c40ba96e949bcce6c4bd5e0596fc6a"
+   },
+   {
+    "schema": 2,
+    "seq": 37629,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565000400,
+     "mono_ns": "17278400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565000400,
+       "mono_ns": "17278400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564940000,
+       "to_utc_ms": 1796565000000,
+       "drops": 6,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 6,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "f670d30762de35434c14aeeafb5ecdab0af5943fe5e9fc299a7a9917f96f8a3c",
+    "hash": "65de6203f550eed78d951f4658e0f34dceb574896543bdb99191cbf9b4d78100"
+   },
+   {
+    "schema": 2,
+    "seq": 37579,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564880400,
+     "mono_ns": "17158400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564880400,
+       "mono_ns": "17158400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564820000,
+       "to_utc_ms": 1796564880000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "b8e41145f3da0e03a5c177da5d3e54ef1658352844faac16ee085191a0865cc4",
+    "hash": "f670d30762de35434c14aeeafb5ecdab0af5943fe5e9fc299a7a9917f96f8a3c"
+   },
+   {
+    "schema": 2,
+    "seq": 37554,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564820400,
+     "mono_ns": "17098400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564820400,
+       "mono_ns": "17098400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564760000,
+       "to_utc_ms": 1796564820000,
+       "drops": 3,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "53e6ed41fccedd1ccfe660e4e018141c455abf62e006a3d7a7b1211e04ce2d18",
+    "hash": "b8e41145f3da0e03a5c177da5d3e54ef1658352844faac16ee085191a0865cc4"
+   },
+   {
+    "schema": 2,
+    "seq": 37529,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564760400,
+     "mono_ns": "17038400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564760400,
+       "mono_ns": "17038400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564700000,
+       "to_utc_ms": 1796564760000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "1f5928ca210b73cfd7dcd4e6a10250c157c2a40f0931f675bbccf6ea33925801",
+    "hash": "53e6ed41fccedd1ccfe660e4e018141c455abf62e006a3d7a7b1211e04ce2d18"
+   },
+   {
+    "schema": 2,
+    "seq": 37503,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564700400,
+     "mono_ns": "16978400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564700400,
+       "mono_ns": "16978400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564640000,
+       "to_utc_ms": 1796564700000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "fbdbc454c358b06bbe5c982528b0e03fac8652a0864cb999ccd27104ada465f1",
+    "hash": "1f5928ca210b73cfd7dcd4e6a10250c157c2a40f0931f675bbccf6ea33925801"
+   },
+   {
+    "schema": 2,
+    "seq": 37478,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564640400,
+     "mono_ns": "16918400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564640400,
+       "mono_ns": "16918400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564580000,
+       "to_utc_ms": 1796564640000,
+       "drops": 5,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "9d099ad81877943818e8a249558ddf1bb98f0d95b0e1c90962416c72f5c3f0e1",
+    "hash": "fbdbc454c358b06bbe5c982528b0e03fac8652a0864cb999ccd27104ada465f1"
+   },
+   {
+    "schema": 2,
+    "seq": 37453,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564580400,
+     "mono_ns": "16858400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564580400,
+       "mono_ns": "16858400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564520000,
+       "to_utc_ms": 1796564580000,
+       "drops": 5,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a15e0f6951de7c745c2107f0fc81d2de643b4d8c0a2788830f10631fb1d6f85b",
+    "hash": "9d099ad81877943818e8a249558ddf1bb98f0d95b0e1c90962416c72f5c3f0e1"
+   },
+   {
+    "schema": 2,
+    "seq": 37428,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564520400,
+     "mono_ns": "16798400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564520400,
+       "mono_ns": "16798400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564460000,
+       "to_utc_ms": 1796564520000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "22894ed0a22a2a1f70cd9af5f4a5b54f19973835ba3fe615d1bf48445c9279e4",
+    "hash": "a15e0f6951de7c745c2107f0fc81d2de643b4d8c0a2788830f10631fb1d6f85b"
+   },
+   {
+    "schema": 2,
+    "seq": 37403,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564460400,
+     "mono_ns": "16738400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564460400,
+       "mono_ns": "16738400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564400000,
+       "to_utc_ms": 1796564460000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "ed9fa93b9ac1a836b3dfd7d0cc94c06b8771152e83019bc182fa42f16f8aa8e5",
+    "hash": "22894ed0a22a2a1f70cd9af5f4a5b54f19973835ba3fe615d1bf48445c9279e4"
+   },
+   {
+    "schema": 2,
+    "seq": 37377,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564400400,
+     "mono_ns": "16678400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564400400,
+       "mono_ns": "16678400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564340000,
+       "to_utc_ms": 1796564400000,
+       "drops": 5,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "c5d848c3da2604dc2803f3232c10891da17fc92e8ce3ac318ace38b6cbcf0752",
+    "hash": "ed9fa93b9ac1a836b3dfd7d0cc94c06b8771152e83019bc182fa42f16f8aa8e5"
+   },
+   {
+    "schema": 2,
+    "seq": 37352,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564340400,
+     "mono_ns": "16618400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564340400,
+       "mono_ns": "16618400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564280000,
+       "to_utc_ms": 1796564340000,
+       "drops": 5,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "ace28e578f82085c412995c37e73fcf9f2394f4131ea2e3349d64b16a9ae539e",
+    "hash": "c5d848c3da2604dc2803f3232c10891da17fc92e8ce3ac318ace38b6cbcf0752"
+   },
+   {
+    "schema": 2,
+    "seq": 37327,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564280400,
+     "mono_ns": "16558400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564280400,
+       "mono_ns": "16558400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564220000,
+       "to_utc_ms": 1796564280000,
+       "drops": 29,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 29,
+       "scan_prevention_drops": 22,
+       "firewall_drops": 7,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "dfbe26b286577e7cf05767be6c38b2f73a52c49f72c127c4dc7a41a255c1ba71",
+    "hash": "ace28e578f82085c412995c37e73fcf9f2394f4131ea2e3349d64b16a9ae539e"
+   },
+   {
+    "schema": 2,
+    "seq": 37315,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564252000,
+     "mono_ns": "16530000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564252000,
+       "mono_ns": "16530000000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "derived",
+      "kind": {
+       "type": "port_scan",
+       "remote_address": "203.0.113.77",
+       "scope": "internet",
+       "protocols": [
+        6,
+        17
+       ],
+       "local_ports": [
+        22,
+        23,
+        25,
+        80,
+        81,
+        443,
+        445,
+        1080,
+        1433,
+        2323,
+        3306,
+        3389,
+        5060,
+        5432,
+        5900,
+        6379,
+        7547,
+        8000,
+        8080,
+        8081,
+        8443,
+        8888,
+        9200,
+        10000,
+        27017
+       ],
+       "port_sweep": {
+        "ports": 25,
+        "window_ms": 12000
+       },
+       "scanner": null
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "net.scan_internet",
+        "weight": 0
+       }
+      ],
+      "alternatives": [
+       "internet_background_scanning"
+      ]
+     }
+    },
+    "prev": "d00cca9b8f1e36828f5446d5e4cd0d446d3da516eb4c70b0187cedd64b4b3140",
+    "hash": "dfbe26b286577e7cf05767be6c38b2f73a52c49f72c127c4dc7a41a255c1ba71"
+   },
+   {
+    "schema": 2,
+    "seq": 37302,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564220400,
+     "mono_ns": "16498400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564220400,
+       "mono_ns": "16498400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564160000,
+       "to_utc_ms": 1796564220000,
+       "drops": 3,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a1e86b56602983ec6640e6d2d5aeda7c91b99a1ab8a4f3ac5490bd911c02b41e",
+    "hash": "d00cca9b8f1e36828f5446d5e4cd0d446d3da516eb4c70b0187cedd64b4b3140"
+   },
+   {
+    "schema": 2,
+    "seq": 37277,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564160400,
+     "mono_ns": "16438400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564160400,
+       "mono_ns": "16438400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564100000,
+       "to_utc_ms": 1796564160000,
+       "drops": 5,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "6293f41d5eceef0032e061caffbbaec512b15a4a5098df73619f01a640764d7d",
+    "hash": "a1e86b56602983ec6640e6d2d5aeda7c91b99a1ab8a4f3ac5490bd911c02b41e"
+   },
+   {
+    "schema": 2,
+    "seq": 37251,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564100400,
+     "mono_ns": "16378400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564100400,
+       "mono_ns": "16378400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796564040000,
+       "to_utc_ms": 1796564100000,
+       "drops": 3,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "163a7dd8174653bce62ca260dfdd92515359e11187a6c58e394cd2fc9e8403b5",
+    "hash": "6293f41d5eceef0032e061caffbbaec512b15a4a5098df73619f01a640764d7d"
+   },
+   {
+    "schema": 2,
+    "seq": 37226,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564040400,
+     "mono_ns": "16318400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564040400,
+       "mono_ns": "16318400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563980000,
+       "to_utc_ms": 1796564040000,
+       "drops": 5,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "9552808b1ade9f8b2601e1f7f75a82a7c596233fddff2f38951dcc1cb775d847",
+    "hash": "163a7dd8174653bce62ca260dfdd92515359e11187a6c58e394cd2fc9e8403b5"
+   },
+   {
+    "schema": 2,
+    "seq": 37201,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563980400,
+     "mono_ns": "16258400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563980400,
+       "mono_ns": "16258400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563920000,
+       "to_utc_ms": 1796563980000,
+       "drops": 6,
+       "remotes": 3,
+       "lan_drops": 0,
+       "internet_drops": 6,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "989f64ea55c4aca13e31e717c0f29b457848800804e0c0ec6468c5262ce5abc8",
+    "hash": "9552808b1ade9f8b2601e1f7f75a82a7c596233fddff2f38951dcc1cb775d847"
+   },
+   {
+    "schema": 2,
+    "seq": 37176,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563920400,
+     "mono_ns": "16198400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563920400,
+       "mono_ns": "16198400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563860000,
+       "to_utc_ms": 1796563920000,
+       "drops": 3,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 3
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "e2bfd9026d84b6b3dd28dda8e6110aad7055449889d08b0a8fbd1c5a8c0a57cd",
+    "hash": "989f64ea55c4aca13e31e717c0f29b457848800804e0c0ec6468c5262ce5abc8"
+   },
+   {
+    "schema": 2,
+    "seq": 37125,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563800400,
+     "mono_ns": "16078400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563800400,
+       "mono_ns": "16078400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563740000,
+       "to_utc_ms": 1796563800000,
+       "drops": 3,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "16223740aaf1098c780af7e051f665f247b58e80c28beb00273af2057780a06c",
+    "hash": "e2bfd9026d84b6b3dd28dda8e6110aad7055449889d08b0a8fbd1c5a8c0a57cd"
+   },
+   {
+    "schema": 2,
+    "seq": 37100,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563740400,
+     "mono_ns": "16018400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563740400,
+       "mono_ns": "16018400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563680000,
+       "to_utc_ms": 1796563740000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "0f7e3da3588257975ca5f5e063cbabfb3e2e7d324f00a529878273389c4acdfd",
+    "hash": "16223740aaf1098c780af7e051f665f247b58e80c28beb00273af2057780a06c"
+   },
+   {
+    "schema": 2,
+    "seq": 37075,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563680400,
+     "mono_ns": "15958400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563680400,
+       "mono_ns": "15958400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563620000,
+       "to_utc_ms": 1796563680000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "fd2e5bfc0f2dcfacd831084e31e4d1c147b91a1c265ee285b22592e99a15a65b",
+    "hash": "0f7e3da3588257975ca5f5e063cbabfb3e2e7d324f00a529878273389c4acdfd"
+   },
+   {
+    "schema": 2,
+    "seq": 37064,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563653000,
+     "mono_ns": "15931000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563653000,
+       "mono_ns": "15931000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "clipboard_read",
+       "caller": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "owner": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "sequence": 7150,
+       "calls": 3
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\meridian\\meridian.exe",
+      "path": "C:\\Program Files\\Meridian\\meridian.exe",
+      "path_class": "program_files",
+      "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Meridian Software Ltd",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "128.0.4.2",
+      "md5": "941a4e51f93935e0a1eb32f6a026df28",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "clipboard_read_own_data",
+        "weight": 0
+       },
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "58829d669d2277477b69bc4a18d41af1b1d367c11903802a34687e2fe951d080",
+    "hash": "fd2e5bfc0f2dcfacd831084e31e4d1c147b91a1c265ee285b22592e99a15a65b"
+   },
+   {
+    "schema": 2,
+    "seq": 37063,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563651000,
+     "mono_ns": "15929000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563651000,
+       "mono_ns": "15929000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "clipboard_write",
+       "writer": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "class": "write",
+       "calls": 3,
+       "rewrite": null
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\meridian\\meridian.exe",
+      "path": "C:\\Program Files\\Meridian\\meridian.exe",
+      "path_class": "program_files",
+      "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Meridian Software Ltd",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "128.0.4.2",
+      "md5": "941a4e51f93935e0a1eb32f6a026df28",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "clipboard_write",
+        "weight": 5
+       },
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": [
+       "any_copy_action"
+      ]
+     }
+    },
+    "prev": "0269c33b45604ced7e5f0b52375057c72b0c46147537de2e57e6ebab86fac847",
+    "hash": "58829d669d2277477b69bc4a18d41af1b1d367c11903802a34687e2fe951d080"
+   },
+   {
+    "schema": 2,
+    "seq": 37050,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563620400,
+     "mono_ns": "15898400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563620400,
+       "mono_ns": "15898400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563560000,
+       "to_utc_ms": 1796563620000,
+       "drops": 4,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 4,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "18adcc40ddc06bfc76d209aa52fe190363253af96571f6e3b82e335915897b44",
+    "hash": "0269c33b45604ced7e5f0b52375057c72b0c46147537de2e57e6ebab86fac847"
+   },
+   {
+    "schema": 2,
+    "seq": 37025,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563560400,
+     "mono_ns": "15838400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563560400,
+       "mono_ns": "15838400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563500000,
+       "to_utc_ms": 1796563560000,
+       "drops": 5,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 4,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "1ac455abd208a6dc0e26d48d8be2f98c2c888f97a31fd0fc7418db6c47ca98c1",
+    "hash": "18adcc40ddc06bfc76d209aa52fe190363253af96571f6e3b82e335915897b44"
+   },
+   {
+    "schema": 2,
+    "seq": 36999,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563500400,
+     "mono_ns": "15778400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563500400,
+       "mono_ns": "15778400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563440000,
+       "to_utc_ms": 1796563500000,
+       "drops": 3,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 3,
+       "scan_prevention_drops": 3,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "b1ba55f3f8eed9c41c3022b2d05daaaad9639926578d1e2ca0e63b8cf976a9bb",
+    "hash": "1ac455abd208a6dc0e26d48d8be2f98c2c888f97a31fd0fc7418db6c47ca98c1"
+   },
+   {
+    "schema": 2,
+    "seq": 36974,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563440400,
+     "mono_ns": "15718400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563440400,
+       "mono_ns": "15718400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563380000,
+       "to_utc_ms": 1796563440000,
+       "drops": 5,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 5,
+       "scan_prevention_drops": 5,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "dee8debca3e7b6ade97354c08b40c7eedeb99ca85320154ce0d3cd09dfd58ac0",
+    "hash": "b1ba55f3f8eed9c41c3022b2d05daaaad9639926578d1e2ca0e63b8cf976a9bb"
+   },
+   {
+    "schema": 2,
+    "seq": 36949,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563380400,
+     "mono_ns": "15658400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563380400,
+       "mono_ns": "15658400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563320000,
+       "to_utc_ms": 1796563380000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "db97117714f1024eb317f843486034eb2ceea77de45aba9e638b12b4e3a38af7",
+    "hash": "dee8debca3e7b6ade97354c08b40c7eedeb99ca85320154ce0d3cd09dfd58ac0"
+   },
+   {
+    "schema": 2,
+    "seq": 36924,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563320400,
+     "mono_ns": "15598400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563320400,
+       "mono_ns": "15598400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563260000,
+       "to_utc_ms": 1796563320000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "1d10b0521bb0ef4dd7663df74cfe4e990de399e5c4ff7577d719ad5067473f3b",
+    "hash": "db97117714f1024eb317f843486034eb2ceea77de45aba9e638b12b4e3a38af7"
+   },
+   {
+    "schema": 2,
+    "seq": 36899,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563260400,
+     "mono_ns": "15538400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563260400,
+       "mono_ns": "15538400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563200000,
+       "to_utc_ms": 1796563260000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "208568f018e272614a8f7c07593f9aefff018a1e7fe1f86f88eae59457748d77",
+    "hash": "1d10b0521bb0ef4dd7663df74cfe4e990de399e5c4ff7577d719ad5067473f3b"
+   },
+   {
+    "schema": 2,
+    "seq": 36876,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563205600,
+     "mono_ns": "15483600000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563205600,
+       "mono_ns": "15483600000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "source_state_changed",
+       "source": "wfp_inbound",
+       "from": "partial",
+       "to": "working",
+       "reason": "ok"
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "9e6aed87f042b726160304554a5293c7d80082d37dc4cf8ec7f468b51414ef94",
+    "hash": "208568f018e272614a8f7c07593f9aefff018a1e7fe1f86f88eae59457748d77"
+   },
+   {
+    "schema": 2,
+    "seq": 36875,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563205000,
+     "mono_ns": "15483000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "system_setting_changed",
+     "setting": "wfp.net_event_keywords",
+     "before": "0x00000000",
+     "after": "0x00000020",
+     "by": {
+      "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+      "session": 1,
+      "elevated": true
+     }
+    },
+    "prev": "2956b35eb2ffb5dea9fa1a59cf99d40ac0c5327809326b69f28dfa54de0ad92b",
+    "hash": "9e6aed87f042b726160304554a5293c7d80082d37dc4cf8ec7f468b51414ef94"
+   },
+   {
+    "schema": 2,
+    "seq": 36848,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563140400,
+     "mono_ns": "15418400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563140400,
+       "mono_ns": "15418400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563080000,
+       "to_utc_ms": 1796563140000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 1
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "105bb97f93125ef08d048a4f27b3df12b09e6b757c521664169a7e037421efb0",
+    "hash": "2956b35eb2ffb5dea9fa1a59cf99d40ac0c5327809326b69f28dfa54de0ad92b"
+   },
+   {
+    "schema": 2,
+    "seq": 36823,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563080400,
+     "mono_ns": "15358400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563080400,
+       "mono_ns": "15358400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563020000,
+       "to_utc_ms": 1796563080000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "eb234f4c9a0e92f1b6bae081c3f7bf9912f85567f4738e0f32f290f6816cd9dd",
+    "hash": "105bb97f93125ef08d048a4f27b3df12b09e6b757c521664169a7e037421efb0"
+   },
+   {
+    "schema": 2,
+    "seq": 36798,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563020400,
+     "mono_ns": "15298400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563020400,
+       "mono_ns": "15298400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796562960000,
+       "to_utc_ms": 1796563020000,
+       "drops": 2,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0,
+       "reply_shaped_drops": 2
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "2d4ed04229458a52cc10aa0a96b5d36c73b39832b10cc27de33c57b5537bddfd",
+    "hash": "eb234f4c9a0e92f1b6bae081c3f7bf9912f85567f4738e0f32f290f6816cd9dd"
+   },
+   {
+    "schema": 2,
+    "seq": 36773,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796562960400,
+     "mono_ns": "15238400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796562960400,
+       "mono_ns": "15238400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796562900000,
+       "to_utc_ms": 1796562960000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "700f8ce950f3cae1ad91394ac147f8a3fce6a6a0ed0c3a16d16d8b887e50cc2b",
+    "hash": "2d4ed04229458a52cc10aa0a96b5d36c73b39832b10cc27de33c57b5537bddfd"
+   },
+   {
+    "schema": 2,
+    "seq": 36747,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796562900400,
+     "mono_ns": "15178400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796562900400,
+       "mono_ns": "15178400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796562840000,
+       "to_utc_ms": 1796562900000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 0,
+       "firewall_drops": 2,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "a1f39478110113042912f412cd77895e164cf9e9f4e6581f2b129bf1aa2e38ad",
+    "hash": "700f8ce950f3cae1ad91394ac147f8a3fce6a6a0ed0c3a16d16d8b887e50cc2b"
+   },
+   {
+    "schema": 2,
+    "seq": 30404,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796547792200,
+     "mono_ns": "70200000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796547792200,
+       "mono_ns": "70200000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "source_state_changed",
+       "source": "wfp_inbound",
+       "from": "unavailable",
+       "to": "partial",
+       "reason": "wfp.scan_events_off"
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "3e25c73658389e788d405e3df09ce989b6b768927608c97467cae340f2493f8f",
+    "hash": "a1f39478110113042912f412cd77895e164cf9e9f4e6581f2b129bf1aa2e38ad"
+   },
+   {
+    "schema": 2,
+    "seq": 30403,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796547791180,
+     "mono_ns": "69180000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796547791180,
+       "mono_ns": "69180000000"
+      },
+      "source": "kernel_process",
+      "evidence": "observed",
+      "kind": {
+       "type": "process_seen",
+       "process": {
+        "pid": 6120,
+        "created": "134410213640000000"
+       },
+       "parent": {
+        "pid": 5980,
+        "created": "134410213600000000"
+       },
+       "image": "C:\\Windows\\explorer.exe",
+       "session": 1
+      }
+     },
+     "app": null,
+     "session": 1,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "b5ae3713c90b963efa608b7cb0e1a4970fdd2e0495d35228e6ba39b7b8a4649c",
+    "hash": "3e25c73658389e788d405e3df09ce989b6b768927608c97467cae340f2493f8f"
+   },
+   {
+    "schema": 2,
+    "seq": 30402,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796547791000,
+     "mono_ns": "69000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "service_start",
+     "version": "0.1.0",
+     "previous_run_closed_cleanly": true,
+     "gap_from_utc_ms": null
+    },
+    "prev": "4193b012c1b0727ea6db243ed8b16c72e9d71b05b88edbb144c1a52824697b55",
+    "hash": "b5ae3713c90b963efa608b7cb0e1a4970fdd2e0495d35228e6ba39b7b8a4649c"
+   }
+  ],
+  "more": true
+ },
+ {
+  "type": "activity",
+  "request": 0,
+  "from_utc_ms": 1796562840000,
+  "bucket_ms": 60000,
+  "buckets": [
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 1
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   }
+  ],
+  "coverage": [
+   {
+    "source": "wfp_inbound",
+    "from_utc_ms": 1796562840000,
+    "to_utc_ms": 1796563205600,
+    "state": "partial"
+   }
+  ],
+  "journal_start": {
+   "seq": 1,
+   "utc_ms": 1793005391000
+  }
+ }
+]

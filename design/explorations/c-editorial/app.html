@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADAR-13 — Обзор</title>
+<link rel="preload" href="fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/martian-mono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+
+<!-- Значки: один набор, штрих 1.75 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-fact" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prevented" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 10h7" stroke-width="2.3"/></symbol>
+    <symbol id="i-guess" viewBox="0 0 20 20"><path d="M10 2.4 17.6 10 10 17.6 2.4 10Z" stroke-dasharray="2.7 2.2"/><circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-problem" viewBox="0 0 20 20"><path d="M14.5 4.64A7 7 0 1 0 16.93 9.03"/><path d="M10 6.3v4.3"/><path d="M10 13.5v.01" stroke-width="2.3"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" stroke-dasharray="0.01 3.66" stroke-width="2.2"/><circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-live" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-partial" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stale" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.6"/></symbol>
+    <symbol id="i-off" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M5.1 14.9 14.9 5.1"/></symbol>
+    <symbol id="i-integrity" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M8.1 8a1.9 1.9 0 1 1 2.9 1.6c-.6.4-1 .8-1 1.5"/><path d="M10 13.6v.01" stroke-width="2.1"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 20 20"><rect x="4.5" y="4" width="11" height="13" rx="1.6"/><path d="M7.5 4v-.8c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V4"/><path d="M7.5 9h5M7.5 12.5h3.2"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="10" rx="1.8"/><path d="M5.5 8.5h.01M8.5 8.5h.01M11.5 8.5h.01M14.5 8.5h.01M6.5 11.8h7"/></symbol>
+    <symbol id="i-net" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.2 2 3.2 4.3 3.2 7s-1 5-3.2 7M10 3C7.8 5 6.8 7.3 6.8 10s1 5 3.2 7"/></symbol>
+    <symbol id="i-remote" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.6"/><path d="M7 17h6M10 13.5V17M8 10.6l3.6-3.6M9.2 7h2.4v2.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 20 20"><path d="M3.5 10H16M11.5 5.5 16 10l-4.5 4.5"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6"/></symbol>
+    <symbol id="i-unsigned" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" stroke-dasharray="2.6 2.4"/><path d="M7 10h6"/></symbol>
+    <symbol id="i-nocloud" viewBox="0 0 20 20"><path d="M6 15.5h8.5a3 3 0 0 0 .4-5.98A4.5 4.5 0 0 0 6.3 8.3 3.6 3.6 0 0 0 6 15.5Z"/><path d="M3.5 3.5l13 13"/></symbol>
+    <symbol id="i-scope" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="M10 1.8v3M10 15.2v3M1.8 10h3M15.2 10h3"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">К содержимому</a>
+
+<!-- Корешок -->
+<aside class="spine on-peony" aria-label="RADAR-13">
+  <div class="spine__rot">
+    <a class="spine__word" href="#" aria-label="RADAR-13, обзор">RADAR<b>-13</b></a>
+    <span class="spine__meta">Локальный монитор · без облака · без сервера управления</span>
+    <span class="spine__ver">0.1 · фаза 0</span>
+  </div>
+</aside>
+
+<!-- Шапка -->
+<header class="masthead">
+  <nav class="nav" aria-label="Разделы">
+    <a class="nav__item is-active" href="#" aria-current="page"><span class="nav__n">01</span>Обзор</a>
+    <a class="nav__item" href="#"><span class="nav__n">02</span>Приложения и правила</a>
+    <a class="nav__item" href="#"><span class="nav__n">03</span>История</a>
+    <a class="nav__item" href="#"><span class="nav__n">04</span>Удалённый доступ и сеть</a>
+    <a class="nav__item" href="#"><span class="nav__n">05</span>Состояние защиты</a>
+  </nav>
+  <div class="masthead__meta">
+    <span class="local"><svg class="ico"><use href="#i-nocloud"/></svg>Локально, без облака</span>
+    <time class="clock" datetime="2026-12-06T14:13:02">вс 06.12<b>14:13:02</b></time>
+    <span class="iconbtns">
+      <button class="iconbtn" type="button" aria-label="Поиск по событиям"><svg class="ico ico--18"><use href="#i-search"/></svg></button>
+      <button class="iconbtn" type="button" aria-label="Настройки"><svg class="ico ico--18"><use href="#i-sliders"/></svg></button>
+    </span>
+  </div>
+</header>
+
+<main id="main" class="page">
+
+  <!-- Два независимых ответа -->
+  <section class="answers" aria-label="Два ответа">
+    <article class="answer answer--what" aria-labelledby="a-what">
+      <p class="answer__kicker kicker"><b>Ответ 1</b><span>Что произошло</span><span>13:13–14:13</span></p>
+      <div class="answer__body">
+        <p class="answer__num" aria-hidden="true">3</p>
+        <h2 class="answer__say" id="a-what"><span class="sr">3 </span>события требуют внимания за последний час</h2>
+      </div>
+      <ul class="answer__split">
+        <li><svg class="ico"><use href="#i-fact"/></svg><span><b>2</b> факта</span></li>
+        <li><svg class="ico"><use href="#i-guess"/></svg><span><b>1</b> подозрение</span></li>
+        <li class="is-aside"><svg class="ico"><use href="#i-prevented"/></svg><span>и ещё <b>1</b> предотвращено</span></li>
+      </ul>
+    </article>
+
+    <article class="answer answer--how on-cobalt" aria-labelledby="a-how">
+      <p class="answer__kicker kicker"><b>Ответ 2</b><span>Как мы наблюдаем</span><span>сейчас</span></p>
+      <div class="answer__body">
+        <p class="answer__num" aria-hidden="true">4<small>/6</small></p>
+        <h2 class="answer__say" id="a-how">Наблюдение частичное: 4&nbsp;из&nbsp;6 источников работают</h2>
+      </div>
+      <ul class="answer__split">
+        <li><svg class="ico"><use href="#i-live"/></svg><span><b>4</b> работают</span></li>
+        <li><svg class="ico"><use href="#i-partial"/></svg><span><b>1</b> частично</span></li>
+        <li><svg class="ico"><use href="#i-integrity"/></svg><span><b>1</b> не подтверждён</span></li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- График активности -->
+  <section class="block activity" aria-labelledby="h-act">
+    <header class="block__head">
+      <p class="block__tag kicker">График</p>
+      <h2 class="block__title" id="h-act">Активность<span>последние 60 минут</span></h2>
+      <ul class="legend" aria-label="Обозначения">
+        <li class="s-fact"><svg class="ico ico--14"><use href="#i-fact"/></svg>факт</li>
+        <li class="s-prevented"><svg class="ico ico--14"><use href="#i-prevented"/></svg>предотвращено</li>
+        <li class="s-attention"><svg class="ico ico--14"><use href="#i-guess"/></svg>подозрение</li>
+        <li class="is-opt"><span class="legend__gap" aria-hidden="true"></span>пропуск наблюдения</li>
+      </ul>
+    </header>
+
+    <figure class="chart">
+      <svg class="plot" width="100%" height="176" role="img" aria-labelledby="c-title c-desc">
+        <title id="c-title">Активность за последние 60 минут</title>
+        <desc id="c-desc">Событий в минуту с 13:13 до 14:13. Обычный уровень 13–22, всплеск до 102 в 13:55–14:00 во время опроса клавиш, сейчас 19. Отмечены: новый процесс 13:21, регистрация Raw Input 13:34, клавиатурный хук 13:48, опрос клавиш 13:55–14:00, заблокированное соединение 14:01, чтение буфера 14:02, пропуск наблюдения 14:10–14:12.</desc>
+        <defs>
+          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4B5CFF" stop-opacity=".36"/>
+            <stop offset="1" stop-color="#4B5CFF" stop-opacity=".05"/>
+          </linearGradient>
+          <pattern id="gapHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="hatch-bg" width="6" height="6"/><line class="hatch-ln" x1="1" y1="0" x2="1" y2="6"/>
+          </pattern>
+        </defs>
+
+        <!-- подписи осей в висячей колонке -->
+        <g text-anchor="end">
+          <text class="axis-title" x="-10" y="16">событий</text>
+          <text class="axis-title" x="-10" y="27">в минуту</text>
+          <text class="axis-title" x="-10" y="162">наблюдение</text>
+          <text x="-10" y="42">120</text><text x="-10" y="78">80</text><text x="-10" y="115">40</text><text x="-10" y="150">0</text>
+        </g>
+
+        <!-- сетка -->
+        <g class="grid">
+          <line x1="0" x2="100%" y1="38.5" y2="38.5"/><line x1="0" x2="100%" y1="74.5" y2="74.5"/><line x1="0" x2="100%" y1="111.5" y2="111.5"/>
+        </g>
+        <g class="vgrid">
+          <line x1="11.667%" x2="11.667%" y1="38" y2="148"/><line x1="28.333%" x2="28.333%" y1="38" y2="148"/><line x1="45%" x2="45%" y1="38" y2="148"/>
+          <line x1="61.667%" x2="61.667%" y1="38" y2="148"/><line x1="78.333%" x2="78.333%" y1="38" y2="148"/>
+        </g>
+
+        <!-- пропуск наблюдения 14:10–14:12 -->
+        <rect x="95%" y="38" width="3.333%" height="110" fill="url(#gapHatch)"/>
+
+        <!-- площадь и линия: 61 точка, шаг 1 минута -->
+        <svg x="0" y="38" width="100%" height="110" viewBox="0 0 600 110" preserveAspectRatio="none" overflow="visible">
+          <path class="area" d="M0,97.2L10,95.3L20,98.1L30,93.5L40,96.2L50,94.4L60,90.7L70,92.6L80,78.8L90,85.2L100,93.5L110,96.2L120,95.3L130,97.2L140,94.4L150,92.6L160,95.3L170,96.2L180,93.5L190,91.7L200,94.4L210,83.4L220,89.8L230,94.4L240,96.2L250,97.2L260,95.3L270,92.6L280,94.4L290,96.2L300,95.3L310,93.5L320,91.7L330,92.6L340,89.8L350,75.2L360,82.5L370,88L380,89.8L390,88.9L400,86.2L410,81.6L420,56.8L430,33L440,21.1L450,16.5L460,22.9L470,29.3L480,54.1L490,62.3L500,79.7L510,86.2L520,89.8L530,90.7L540,92.6L550,91.7L560,93.5L570,99L580,99.9L590,98.1L600,92.6L600,110L0,110Z"/>
+          <path class="line" vector-effect="non-scaling-stroke" d="M0,97.2L10,95.3L20,98.1L30,93.5L40,96.2L50,94.4L60,90.7L70,92.6L80,78.8L90,85.2L100,93.5L110,96.2L120,95.3L130,97.2L140,94.4L150,92.6L160,95.3L170,96.2L180,93.5L190,91.7L200,94.4L210,83.4L220,89.8L230,94.4L240,96.2L250,97.2L260,95.3L270,92.6L280,94.4L290,96.2L300,95.3L310,93.5L320,91.7L330,92.6L340,89.8L350,75.2L360,82.5L370,88L380,89.8L390,88.9L400,86.2L410,81.6L420,56.8L430,33L440,21.1L450,16.5L460,22.9L470,29.3L480,54.1L490,62.3L500,79.7L510,86.2L520,89.8L530,90.7L540,92.6L550,91.7L560,93.5L570,99"/>
+          <path class="line line--gap" vector-effect="non-scaling-stroke" d="M570,99L580,99.9L590,98.1"/>
+          <path class="line" vector-effect="non-scaling-stroke" d="M590,98.1L600,92.6"/>
+        </svg>
+        <g class="grid"><line class="base" x1="0" x2="100%" y1="148.5" y2="148.5"/></g>
+
+        <!-- дорожка наблюдения: сплошная = смотрим, штриховка = пропуск -->
+        <rect class="cov" x="0" y="155" width="95%" height="6"/>
+        <rect x="95%" y="155" width="3.333%" height="6" fill="url(#gapHatch)"/>
+        <rect class="cov" x="98.333%" y="155" width="1.667%" height="6"/>
+
+        <!-- ось времени -->
+        <text class="is-opt" x="0" y="174">13:13</text>
+        <g text-anchor="middle">
+          <text x="11.667%" y="174">13:20</text><text x="28.333%" y="174">13:30</text><text x="45%" y="174">13:40</text>
+          <text x="61.667%" y="174">13:50</text><text x="78.333%" y="174">14:00</text><text x="95%" y="174">14:10</text>
+        </g>
+
+        <!-- маркеры событий: форма = смысл -->
+        <svg class="mk s-fact" x="13.333%" overflow="visible">
+          <line class="stem" x1="0" x2="0" y1="15" y2="148"/><circle class="shape" cy="9" r="5"/><circle class="solid" cy="9" r="2"/>
+          <text x="10" y="13">новый процесс</text>
+        </svg>
+        <svg class="mk s-fact" x="35%" overflow="visible">
+          <line class="stem" x1="0" x2="0" y1="32" y2="148"/><circle class="shape" cy="26" r="5"/><circle class="solid" cy="26" r="2"/>
+          <text x="10" y="30">Raw Input</text>
+        </svg>
+        <svg class="mk s-fact" x="59.167%" overflow="visible">
+          <line class="stem" x1="0" x2="0" y1="15" y2="148"/><circle class="shape" cy="9" r="5"/><circle class="solid" cy="9" r="2"/>
+          <text class="is-opt" x="-10" y="13" text-anchor="end">клавиатурный хук</text>
+        </svg>
+        <svg class="mk s-attention" x="70%" overflow="visible">
+          <line class="stem" x1="0" x2="0" y1="33" y2="148"/><line class="stem" x1="8.333%" x2="8.333%" y1="27" y2="148"/>
+          <line class="range" x1="7" x2="8.333%" y1="26" y2="26"/>
+          <path class="shape dashed" d="M0 19.5 6.5 26 0 32.5 -6.5 26Z"/>
+          <text class="is-opt" x="-11" y="30" text-anchor="end">опрос клавиш</text>
+        </svg>
+        <svg class="mk s-prevented" x="81.3%" overflow="visible">
+          <line class="stem" x1="0" x2="0" y1="15" y2="148"/><rect class="solid" x="-5.5" y="3.5" width="11" height="11" rx="2"/><line class="bar" x1="-2.6" x2="2.6" y1="9" y2="9"/>
+          <text class="is-opt" x="-10" y="13" text-anchor="end">блок соединения</text>
+        </svg>
+        <svg class="mk s-fact" x="81.967%" overflow="visible">
+          <line class="stem" x1="0" x2="0" y1="32" y2="148"/><circle class="shape" cy="26" r="5"/><circle class="solid" cy="26" r="2"/>
+          <text class="is-opt" x="10" y="30">чтение буфера</text>
+        </svg>
+        <svg class="mk s-problem" x="96.667%" overflow="visible">
+          <line class="tick" x1="0" x2="0" y1="18" y2="36"/>
+          <text y="13" text-anchor="middle">пропуск</text>
+        </svg>
+
+        <!-- текущая точка -->
+        <svg x="100%" y="38" overflow="visible">
+          <circle class="now-ring" cy="92.6" r="11"/><circle class="now-dot" cy="92.6" r="5.5"/>
+        </svg>
+        <!-- прямая подпись пика -->
+        <text class="peak" x="75%" y="49" text-anchor="middle">102</text>
+      </svg>
+      <figcaption class="chart__now"><b>19</b><span>событий/мин</span><span>сейчас 14:13</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- Лента -->
+  <section class="block feed" aria-labelledby="h-feed">
+    <header class="block__head">
+      <p class="block__tag kicker">Лента</p>
+      <h2 class="block__title" id="h-feed">Последние значимые события</h2>
+      <a class="more" href="#">Вся история<svg class="ico ico--14"><use href="#i-arrow-r"/></svg></a>
+    </header>
+
+    <ol class="feed__list">
+      <li class="ev ev--gap s-problem">
+        <time class="ev__time">14:10–14:12</time>
+        <div class="ev__body">
+          <svg class="ico ico--18 ev__glyph"><use href="#i-problem"/></svg>
+          <p class="ev__say">Наблюдение за буфером было недоступно 14:10–14:12. Интервал отмечен как пропуск.</p>
+          <p class="ev__meta"><span class="ev__kind">Проблема защиты</span>источник недоступен 2 мин 04 с · что читалось в этот интервал — неизвестно</p>
+        </div>
+        <span class="ev__cat" title="буфер обмена"><svg class="ico ico--18" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="sr">Категория: буфер обмена</span></span>
+      </li>
+
+      <li class="ev ev--fact s-fact">
+        <time class="ev__time">14:02:11</time>
+        <div class="ev__body">
+          <svg class="ico ico--18 ev__glyph"><use href="#i-fact"/></svg>
+          <p class="ev__say">powershell.exe прочитала буфер обмена. Действие уже произошло.</p>
+          <p class="ev__meta"><span class="ev__kind">Факт</span>владелец буфера: chrome.exe · окно PowerShell скрыто · Win32k 463</p>
+        </div>
+        <span class="ev__cat" title="буфер обмена"><svg class="ico ico--18" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="sr">Категория: буфер обмена</span></span>
+      </li>
+
+      <li class="ev ev--prevented s-prevented">
+        <time class="ev__time">14:01:47</time>
+        <div class="ev__body">
+          <svg class="ico ico--18 ev__glyph"><use href="#i-prevented"/></svg>
+          <p class="ev__say">Notes.exe попыталась подключиться к example.net:443. Соединение заблокировано.</p>
+          <p class="ev__meta"><span class="ev__kind">Предотвращено</span>остановлено до отправки · правила для Notes.exe нет, действует запрет по умолчанию</p>
+        </div>
+        <span class="ev__cat" title="сеть"><svg class="ico ico--18" aria-hidden="true"><use href="#i-net"/></svg><span class="sr">Категория: сеть</span></span>
+      </li>
+
+      <li class="ev ev--guess s-attention">
+        <time class="ev__time">13:55–14:00</time>
+        <div class="ev__body">
+          <svg class="ico ico--18 ev__glyph"><use href="#i-guess"/></svg>
+          <p class="ev__say">Фоновая программа интенсивно опрашивает состояние клавиш.</p>
+          <p class="ev__meta"><span class="ev__kind">Подозрение, не факт</span><b>Причины:</b> нет своего окна · около 900 опросов в секунду · 5 минут подряд</p>
+          <p class="ev__meta"><b>Другие объяснения:</b> игра, менеджер горячих клавиш, экранная лупа.</p>
+        </div>
+        <span class="ev__cat" title="клавиатура"><svg class="ico ico--18" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="sr">Категория: клавиатура</span></span>
+      </li>
+
+      <li class="ev ev--fact s-fact">
+        <time class="ev__time">13:48:30</time>
+        <div class="ev__body">
+          <svg class="ico ico--18 ev__glyph"><use href="#i-fact"/></svg>
+          <p class="ev__say">updater_x64.exe установила низкоуровневый клавиатурный хук (WH_KEYBOARD_LL).</p>
+          <p class="ev__meta"><span class="ev__kind">Факт</span>без окна · не подписана · <code>C:\Users\user\AppData\Local\Temp\updater_x64.exe</code></p>
+        </div>
+        <span class="ev__cat" title="клавиатура"><svg class="ico ico--18" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="sr">Категория: клавиатура</span></span>
+      </li>
+
+      <li class="ev ev--unknown s-unknown">
+        <time class="ev__time">13:05:40</time>
+        <div class="ev__body">
+          <svg class="ico ico--18 ev__glyph"><use href="#i-unknown"/></svg>
+          <p class="ev__say">AnyDesk: агент установлен, соединён с сервером. Активная сессия не подтверждена.</p>
+          <p class="ev__meta"><span class="ev__kind">Удалённый доступ</span>установка и связь с сервером — факт · идёт ли сессия — неизвестно</p>
+        </div>
+        <span class="ev__cat" title="удалённый доступ"><svg class="ico ico--18" aria-hidden="true"><use href="#i-remote"/></svg><span class="sr">Категория: удалённый доступ</span></span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Источники наблюдения -->
+  <section class="coverage" aria-labelledby="h-cov">
+  <header class="cov__head">
+    <div>
+      <p class="block__tag kicker">Покрытие</p>
+      <h2 class="block__title" id="h-cov">Источники наблюдения</h2>
+      <p class="cov__sum"><b>4 из 6 работают.</b> Секторы — в порядке списка.</p>
+    </div>
+    <svg class="dial" viewBox="0 0 80 80" role="img" aria-label="Шесть источников: четыре работают, первый частично, шестой не подтверждён">
+      <defs>
+        <pattern id="dialHatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect class="hatch-bg" width="4.5" height="4.5"/><line class="hatch-ln" x1="1" y1="0" x2="1" y2="4.5"/>
+        </pattern>
+      </defs>
+      <circle class="sec sec--base" cx="40" cy="40" r="29" stroke-dasharray="27.38 154.83" transform="rotate(-87.05 40 40)"/>
+      <circle class="sec sec--half" cx="40" cy="40" r="25.75" stroke-dasharray="24.31 137.48" transform="rotate(-87.05 40 40)"/>
+      <circle class="sec sec--live" cx="40" cy="40" r="29" stroke-dasharray="27.38 154.83" transform="rotate(-27.05 40 40)"/>
+      <circle class="sec sec--live" cx="40" cy="40" r="29" stroke-dasharray="27.38 154.83" transform="rotate(32.95 40 40)"/>
+      <circle class="sec sec--live" cx="40" cy="40" r="29" stroke-dasharray="27.38 154.83" transform="rotate(92.95 40 40)"/>
+      <circle class="sec sec--live" cx="40" cy="40" r="29" stroke-dasharray="27.38 154.83" transform="rotate(152.95 40 40)"/>
+      <circle class="sec sec--broken" cx="40" cy="40" r="29" stroke-dasharray="27.38 154.83" transform="rotate(212.95 40 40)"/>
+      <text class="on-light" x="54.5" y="14.9">1</text><text x="69" y="40">2</text><text x="54.5" y="65.1">3</text>
+      <text x="25.5" y="65.1">4</text><text x="11" y="40">5</text><text class="on-light" x="25.5" y="14.9">6</text>
+      <text class="dial__mid" x="40" y="40.5">4/6</text>
+    </svg>
+  </header>
+
+  <ol class="cov__list">
+    <li class="src s-attention">
+      <span class="src__n">1</span><span class="src__name">Win32k: буфер обмена</span>
+      <span class="src__state"><svg class="ico"><use href="#i-partial"/></svg>частичное покрытие</span>
+      <span class="src__fresh">последнее событие 3 с назад · пропуск 14:10–14:12</span>
+    </li>
+    <li class="src s-live">
+      <span class="src__n">2</span><span class="src__name">Win32k: клавиатурные механизмы</span>
+      <span class="src__state"><svg class="ico"><use href="#i-live"/></svg>работает</span>
+      <span class="src__fresh">последнее событие 41 с назад</span>
+    </li>
+    <li class="src s-live">
+      <span class="src__n">3</span><span class="src__name">Процессы (Kernel-Process)</span>
+      <span class="src__state"><svg class="ico"><use href="#i-live"/></svg>работает</span>
+      <span class="src__fresh">последнее событие 1 с назад</span>
+    </li>
+    <li class="src s-live">
+      <span class="src__n">4</span><span class="src__name">Сеть (WFP)</span>
+      <span class="src__state"><svg class="ico"><use href="#i-live"/></svg>работает</span>
+      <span class="src__fresh">последнее событие 3 с назад · фильтры на месте</span>
+    </li>
+    <li class="src s-live">
+      <span class="src__n">5</span><span class="src__name">Удалённые сессии (WTS)</span>
+      <span class="src__state"><svg class="ico"><use href="#i-live"/></svg>работает</span>
+      <span class="src__fresh">опрос 5 с назад · активных сессий нет</span>
+    </li>
+    <li class="src s-problem">
+      <span class="src__n">6</span><span class="src__name">Журнал аудита</span>
+      <span class="src__state"><svg class="ico"><use href="#i-integrity"/></svg>целостность не подтверждена</span>
+      <span class="src__fresh">проверка целостности 12 с назад · цепочка хэшей не сошлась</span>
+    </li>
+  </ol>
+
+  <ul class="cov__key" aria-label="Другие возможные состояния">
+    <li>Ещё бывает:</li>
+    <li class="s-unknown"><svg class="ico ico--14"><use href="#i-stale"/></svg>данные устарели</li>
+    <li class="s-problem"><svg class="ico ico--14"><use href="#i-off"/></svg>источник недоступен</li>
+  </ul>
+  </section>
+</main>
+
+<!-- Всплывающие уведомления: поверх рабочего стола, справа внизу -->
+<div class="toasts" role="region" aria-label="Уведомления RADAR-13">
+
+  <article class="toast toast--before s-prevented" role="group" aria-labelledby="t1-title" aria-describedby="t1-text">
+    <header class="toast__bar">
+      <span class="toast__sem"><svg class="ico ico--14"><use href="#i-prevented"/></svg>До действия · предотвращено</span>
+      <span class="toast__src"><span class="is-opt">сеть (WFP) · </span>14:01:47</span>
+      <button class="toast__x" type="button" aria-label="Закрыть уведомление"><svg class="ico ico--14"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="toast__in">
+      <div class="toast__id">
+        <span class="appico" aria-hidden="true">N</span>
+        <div>
+          <h3 class="toast__title" id="t1-title">Notes.exe хочет подключиться к example.net</h3>
+          <p class="toast__who"><span class="sig sig--none"><svg class="ico ico--14"><use href="#i-unsigned"/></svg>не подписана</span><code class="path">C:\Users\user\AppData\Local\Notes\Notes.exe</code></p>
+        </div>
+      </div>
+      <p class="toast__text" id="t1-text"><b>Соединение заблокировано.</b> После разрешения программе может потребоваться повторить запрос.</p>
+      <p class="toast__scope"><svg class="ico ico--14"><use href="#i-scope"/></svg>Область: это приложение · исходящие · example.net:443</p>
+      <ul class="toast__why" aria-label="Почему показано">
+        <li>Первое обращение Notes.exe к этому адресу</li>
+        <li>Разрешающего правила нет — действует запрет по умолчанию</li>
+      </ul>
+      <div class="toast__actions">
+        <button class="btn btn--primary" type="button"><svg class="ico ico--14" aria-hidden="true"><use href="#i-prevented"/></svg>Оставить запрет</button>
+        <button class="btn" type="button">Разрешить на 10 минут</button>
+        <button class="btn btn--quiet" type="button">Разрешить всегда</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="toast toast--after s-fact" role="group" aria-labelledby="t2-title" aria-describedby="t2-text">
+    <header class="toast__bar">
+      <span class="toast__sem"><svg class="ico ico--14"><use href="#i-fact"/></svg>После действия · уже произошло</span>
+      <span class="toast__src"><span class="is-opt">Win32k 463 · </span>14:02:11</span>
+      <button class="toast__x" type="button" aria-label="Закрыть уведомление"><svg class="ico ico--14"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="toast__in">
+      <div class="toast__id">
+        <span class="appico" aria-hidden="true">PS</span>
+        <div>
+          <h3 class="toast__title" id="t2-title">powershell.exe прочитала буфер обмена</h3>
+          <p class="toast__who"><span class="sig sig--ok"><svg class="ico ico--14"><use href="#i-seal"/></svg>Microsoft Windows</span><code class="path" title="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe">C:\Windows\System32\…\v1.0\powershell.exe</code></p>
+        </div>
+      </div>
+      <p class="toast__text" id="t2-text"><b>Действие уже произошло.</b> Содержимое буфера RADAR-13 не читает и не хранит.</p>
+      <ul class="toast__why" aria-label="Почему показано">
+        <li>Данные в буфер положил chrome.exe</li>
+        <li>Окно PowerShell скрыто, запустил updater_x64.exe (не подписана)</li>
+      </ul>
+      <div class="toast__actions">
+        <button class="btn btn--primary" type="button">Ограничить сеть</button>
+        <button class="btn" type="button">Доверять этому действию</button>
+        <button class="btn btn--quiet" type="button">Подробнее</button>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1488 @@
+[
+ {
+  "type": "welcome",
+  "protocol": 1,
+  "service_version": "0.1.0",
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 2380,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38213,
+   "journal_head": "1901af0562f2d517228edd179c7a7ed124866e1ceb09a0b315426a0c5ec4f269",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796564202000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796564201000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796564201000,
+     "last_event_utc_ms": 1796565540400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "session": 1,
+  "dev_mode": true
+ },
+ {
+  "type": "status",
+  "request": 0,
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 2380,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38213,
+   "journal_head": "1901af0562f2d517228edd179c7a7ed124866e1ceb09a0b315426a0c5ec4f269",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796564202000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796564201000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796564201000,
+     "last_event_utc_ms": 1796565540400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796564200000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "digest_pending": 0,
+  "counters": {
+   "lost_records": 0,
+   "dossier_skipped": 0,
+   "prompts_refused": 0,
+   "digest_evicted": 0,
+   "processes_refused": 0
+  }
+ },
+ {
+  "type": "events",
+  "request": 0,
+  "records": [
+   {
+    "schema": 2,
+    "seq": 38200,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566360000,
+     "mono_ns": "18638000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566360000,
+       "mono_ns": "18638000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "self_test",
+       "source": "win32k_clipboard",
+       "passed": true
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "a1ff7bf7a274fed24fa9613c8a20b438f588ff7a5dce1db119a8cddbe9d99a7d",
+    "hash": "cd9f14af1b8e533c81adc296bd3669c37c616a23adc2f81796b306a3c33d1e59"
+   },
+   {
+    "schema": 2,
+    "seq": 38037,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565970000,
+     "mono_ns": "18248000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565970000,
+       "mono_ns": "18248000000000"
+      },
+      "source": "wfp",
+      "evidence": "observed",
+      "kind": {
+       "type": "network_attempt",
+       "process": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "image": "\\device\\harddiskvolume3\\program files\\meridian\\meridian.exe",
+       "direction": "outbound",
+       "protocol": 6,
+       "remote_address": "2001:db8:40::17",
+       "remote_port": 443,
+       "local_port": 52240,
+       "blocked": false,
+       "existing_connection": false
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\meridian\\meridian.exe",
+      "path": "C:\\Program Files\\Meridian\\meridian.exe",
+      "path_class": "program_files",
+      "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Meridian Software Ltd",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "128.0.4.2",
+      "md5": "941a4e51f93935e0a1eb32f6a026df28",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "allow",
+      "rule": 4,
+      "reason": "rule",
+      "enforcement": "prevent_before"
+     },
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "27db925c771ec36cf347a76f7c1cc8506d74e282c224fcffb25776a0b340d3b9",
+    "hash": "a1ff7bf7a274fed24fa9613c8a20b438f588ff7a5dce1db119a8cddbe9d99a7d"
+   },
+   {
+    "schema": 2,
+    "seq": 37856,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565540400,
+     "mono_ns": "17818400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565540400,
+       "mono_ns": "17818400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796565480000,
+       "to_utc_ms": 1796565540000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 1,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "42611a4eb391fc1d0fe2ef1c25eeff907a79eccac5931440b392508c19e5d24e",
+    "hash": "27db925c771ec36cf347a76f7c1cc8506d74e282c224fcffb25776a0b340d3b9"
+   },
+   {
+    "schema": 2,
+    "seq": 37295,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564200210,
+     "mono_ns": "16478210000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564200210,
+       "mono_ns": "16478210000000"
+      },
+      "source": "kernel_process",
+      "evidence": "observed",
+      "kind": {
+       "type": "process_seen",
+       "process": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "parent": {
+        "pid": 6120,
+        "created": "134410213640000000"
+       },
+       "image": "C:\\Program Files\\Meridian\\meridian.exe",
+       "session": 1
+      }
+     },
+     "app": null,
+     "session": 1,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "08b516d37b643ef6e261c511a452eb1a410cfd7aa4b0af3d57c007c981434146",
+    "hash": "42611a4eb391fc1d0fe2ef1c25eeff907a79eccac5931440b392508c19e5d24e"
+   },
+   {
+    "schema": 2,
+    "seq": 37294,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564200200,
+     "mono_ns": "16478200000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564200200,
+       "mono_ns": "16478200000000"
+      },
+      "source": "kernel_process",
+      "evidence": "observed",
+      "kind": {
+       "type": "process_seen",
+       "process": {
+        "pid": 6120,
+        "created": "134410213640000000"
+       },
+       "parent": {
+        "pid": 5980,
+        "created": "134410213600000000"
+       },
+       "image": "C:\\Windows\\explorer.exe",
+       "session": 1
+      }
+     },
+     "app": null,
+     "session": 1,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "ffb7537edcac7cbe5c1840b075f85eca1d3ae27252e856fd8c25452518e23608",
+    "hash": "08b516d37b643ef6e261c511a452eb1a410cfd7aa4b0af3d57c007c981434146"
+   },
+   {
+    "schema": 2,
+    "seq": 37293,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564200000,
+     "mono_ns": "16478000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "service_start",
+     "version": "0.1.0",
+     "previous_run_closed_cleanly": false,
+     "gap_from_utc_ms": 1796563812000,
+     "reason": "service.unclean_stop"
+    },
+    "prev": "36f95da563888ba19969946da7aacbaf3438d721c5bab57e907e2ebf51d74990",
+    "hash": "ffb7537edcac7cbe5c1840b075f85eca1d3ae27252e856fd8c25452518e23608"
+   },
+   {
+    "schema": 2,
+    "seq": 37130,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563812000,
+     "mono_ns": "16090000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563812000,
+       "mono_ns": "16090000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "clipboard_read",
+       "caller": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "owner": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "sequence": 7150,
+       "calls": 3
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\meridian\\meridian.exe",
+      "path": "C:\\Program Files\\Meridian\\meridian.exe",
+      "path_class": "program_files",
+      "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Meridian Software Ltd",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "128.0.4.2",
+      "md5": "941a4e51f93935e0a1eb32f6a026df28",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "clipboard_read_own_data",
+        "weight": 0
+       },
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "7afbb59834999feb48cc8d3be7faace8bd77e2af80cf8bcee360bd755b39073e",
+    "hash": "36f95da563888ba19969946da7aacbaf3438d721c5bab57e907e2ebf51d74990"
+   },
+   {
+    "schema": 2,
+    "seq": 37063,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563651000,
+     "mono_ns": "15929000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563651000,
+       "mono_ns": "15929000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "clipboard_write",
+       "writer": {
+        "pid": 26140,
+        "created": "134410285370000000"
+       },
+       "class": "write",
+       "calls": 3,
+       "rewrite": null
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\meridian\\meridian.exe",
+      "path": "C:\\Program Files\\Meridian\\meridian.exe",
+      "path_class": "program_files",
+      "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Meridian Software Ltd",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "128.0.4.2",
+      "md5": "941a4e51f93935e0a1eb32f6a026df28",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "clipboard_write",
+        "weight": 5
+       },
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": [
+       "any_copy_action"
+      ]
+     }
+    },
+    "prev": "83c8a6dcf05a4e71279369028febc998803e4c572f1182a8c1d0f01c32c2394e",
+    "hash": "7afbb59834999feb48cc8d3be7faace8bd77e2af80cf8bcee360bd755b39073e"
+   },
+   {
+    "schema": 2,
+    "seq": 36899,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563260400,
+     "mono_ns": "15538400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563260400,
+       "mono_ns": "15538400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796563200000,
+       "to_utc_ms": 1796563260000,
+       "drops": 1,
+       "remotes": 1,
+       "lan_drops": 0,
+       "internet_drops": 1,
+       "scan_prevention_drops": 1,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "3e25c73658389e788d405e3df09ce989b6b768927608c97467cae340f2493f8f",
+    "hash": "83c8a6dcf05a4e71279369028febc998803e4c572f1182a8c1d0f01c32c2394e"
+   },
+   {
+    "schema": 2,
+    "seq": 30403,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796547791180,
+     "mono_ns": "69180000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796547791180,
+       "mono_ns": "69180000000"
+      },
+      "source": "kernel_process",
+      "evidence": "observed",
+      "kind": {
+       "type": "process_seen",
+       "process": {
+        "pid": 6120,
+        "created": "134410213640000000"
+       },
+       "parent": {
+        "pid": 5980,
+        "created": "134410213600000000"
+       },
+       "image": "C:\\Windows\\explorer.exe",
+       "session": 1
+      }
+     },
+     "app": null,
+     "session": 1,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "b5ae3713c90b963efa608b7cb0e1a4970fdd2e0495d35228e6ba39b7b8a4649c",
+    "hash": "3e25c73658389e788d405e3df09ce989b6b768927608c97467cae340f2493f8f"
+   },
+   {
+    "schema": 2,
+    "seq": 30402,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796547791000,
+     "mono_ns": "69000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "service_start",
+     "version": "0.1.0",
+     "previous_run_closed_cleanly": true,
+     "gap_from_utc_ms": null
+    },
+    "prev": "4193b012c1b0727ea6db243ed8b16c72e9d71b05b88edbb144c1a52824697b55",
+    "hash": "b5ae3713c90b963efa608b7cb0e1a4970fdd2e0495d35228e6ba39b7b8a4649c"
+   }
+  ],
+  "more": true
+ },
+ {
+  "type": "activity",
+  "request": 0,
+  "from_utc_ms": 1796562840000,
+  "bucket_ms": 60000,
+  "buckets": [
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   }
+  ],
+  "coverage": [
+   {
+    "source": "win32k_clipboard",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   },
+   {
+    "source": "win32k_keyboard",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   },
+   {
+    "source": "kernel_process",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   },
+   {
+    "source": "wts",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   },
+   {
+    "source": "wfp",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   },
+   {
+    "source": "wfp_inbound",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   },
+   {
+    "source": "journal",
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "state": "unavailable"
+   }
+  ],
+  "journal_start": {
+   "seq": 1,
+   "utc_ms": 1793005391000
+  },
+  "downtime": [
+   {
+    "from_utc_ms": 1796563812000,
+    "to_utc_ms": 1796564200000,
+    "clean": false,
+    "reason": "service.unclean_stop"
+   }
+  ]
+ }
+]

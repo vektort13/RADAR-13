@@ -1,0 +1,71 @@
+name: Windows · release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and attach a release draft
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      R13_RELEASE_TAG: ${{ inputs.tag }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - name: Validate version
+        run: |
+          if ($env:R13_RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Expected a vX.Y.Z tag' }
+          $releaseCargo = Get-Content Cargo.toml -Raw
+          $releaseVersion = [regex]::Match($releaseCargo, '(?m)^version = "([^"]+)"').Groups[1].Value
+          if ($env:R13_RELEASE_TAG -ne "v$releaseVersion") { throw 'Tag and workspace version differ' }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Rust toolchain
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+      - name: Dependencies
+        run: npm ci --ignore-scripts
+      - name: Checks
+        run: |
+          npm run ui:test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run docs:check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --workspace --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tools/dev/audit-publication.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build package
+        run: |
+          npm run docs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run release:bundle
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releaseVersion = $env:R13_RELEASE_TAG.Substring(1)
+          & gh release create $env:R13_RELEASE_TAG "target/releases/RADAR-13-$releaseVersion-windows-x64.zip" target/releases/SHA256SUMS.txt --draft --verify-tag --title "RADAR-13 $releaseVersion" --notes-file "docs/releases/$releaseVersion.md"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

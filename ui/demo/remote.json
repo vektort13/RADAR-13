@@ -1,0 +1,44 @@
+[
+ {
+  "type": "sessions",
+  "request": 0,
+  "sessions": [
+   {
+    "session": 0,
+    "state": "disconnected",
+    "remote": false,
+    "station": "Services",
+    "user": null,
+    "client_name": null,
+    "client_address": null
+   },
+   {
+    "session": 1,
+    "state": "active",
+    "remote": false,
+    "station": "Console",
+    "user": "user",
+    "client_name": null,
+    "client_address": null
+   },
+   {
+    "session": 2,
+    "state": "disconnected",
+    "remote": true,
+    "station": "",
+    "user": "user",
+    "client_name": "NOTEBOOK-17",
+    "client_address": "198.51.100.17"
+   },
+   {
+    "session": 65536,
+    "state": "listening",
+    "remote": true,
+    "station": "RDP-Tcp",
+    "user": null,
+    "client_name": null,
+    "client_address": null
+   }
+  ]
+ }
+]

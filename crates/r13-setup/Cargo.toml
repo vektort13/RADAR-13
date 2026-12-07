@@ -1,0 +1,53 @@
+[package]
+name = "r13-setup"
+description = "RADAR-13 installer: installs, upgrades and removes the Windows service, the window host and their data folders"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "r13_setup"
+path = "src/lib.rs"
+
+[[bin]]
+name = "radar13-setup"
+path = "src/main.rs"
+# The program has no unit tests or benchmarks (the library and tests/ hold
+# the tests); a test or benchmark build of it would get the program's linker
+# arguments without its imports, and the linker would warn (LNK4199) about
+# every delay-loaded DLL. `cargo build --all-targets` builds the benchmark
+# unit of a binary unless `bench = false`.
+test = false
+bench = false
+
+[dependencies]
+# Only the pipe name of the installed service.
+r13-model.workspace = true
+# Only `purge` of the installed filtering-platform set (uninstall).
+r13-wfp.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_TaskScheduler",
+    "Win32_System_Variant",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_Services",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[lints]
+workspace = true

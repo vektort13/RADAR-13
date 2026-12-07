@@ -1,0 +1,134 @@
+/* RADAR-13 · общие примитивы для приложения и документации. Значения — только из tokens.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--fs-ui)/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { display: block; }
+code, kbd, time { font-family: var(--font-mono); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+
+/* ---------- Значки: один штрих 1.75, скруглённые концы ---------- */
+.ico {
+  width: 16px; height: 16px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ico--14 { width: 14px; height: 14px; }
+.ico--18 { width: 18px; height: 18px; }
+.ico--20 { width: 20px; height: 20px; }
+
+/* ---------- Состояния: класс задаёт тройку цветов, форму задаёт значок ---------- */
+.s-fact      { --s-text: var(--fact-text);      --s-mid: var(--fact-mid);      --s-tint: var(--fact-tint); }
+.s-prevented { --s-text: var(--prevented-text); --s-mid: var(--prevented-mid); --s-tint: var(--prevented-tint); }
+.s-attention { --s-text: var(--attention-text); --s-mid: var(--attention-mid); --s-tint: var(--attention-tint); }
+.s-problem   { --s-text: var(--problem-text);   --s-mid: var(--problem-mid);   --s-tint: var(--problem-tint); }
+.s-unknown   { --s-text: var(--unknown-text);   --s-mid: var(--unknown-mid);   --s-tint: var(--unknown-tint); }
+.s-live      { --s-text: var(--live-text);      --s-mid: var(--live-mid);      --s-tint: var(--live-tint); }
+
+/* ---------- Моноширинный кикер ---------- */
+.kicker {
+  font: 500 condensed var(--fs-micro)/1.2 var(--font-mono);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+/* ---------- Корешок: розовое поле во всю высоту, знак читается снизу вверх ---------- */
+.spine {
+  position: sticky; top: 0; align-self: start;
+  width: var(--spine-w); height: 100vh;
+  background: var(--peony);
+  overflow: hidden;
+  z-index: 30;
+}
+.spine__rot {
+  position: absolute; left: 0; top: 0;
+  width: 100vh; height: var(--spine-w);
+  transform-origin: 0 0;
+  transform: rotate(-90deg) translateX(-100%);
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between;
+  gap: var(--s-6);
+  padding: 0 14px 0 18px;
+  white-space: nowrap;
+}
+.spine__word {
+  font: 900 50px/1 var(--font-display);
+  letter-spacing: -.03em;
+  color: var(--ink);
+  padding-top: 2px;
+}
+.spine__word b { font-weight: 900; color: #fff; }
+.spine__meta, .spine__ver {
+  font: 600 condensed 10.5px/1 var(--font-mono);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink);
+}
+.spine__meta { margin-left: auto; margin-right: 6px; }
+.spine__ver { display: inline-flex; align-items: center; gap: 8px; }
+.spine__ver .ico { color: var(--ink); }
+@media (max-height: 820px) { .spine__meta { display: none; } }
+
+/* ---------- Кнопки ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border: 1.5px solid var(--cobalt); border-radius: var(--r-1);
+  background: var(--n-0); color: var(--cobalt-text);
+  font: 600 12.5px/1 var(--font-body);
+  white-space: nowrap;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.btn:hover { background: var(--cobalt-soft); }
+.btn--primary { background: var(--cobalt); color: #fff; }
+.btn--primary:hover { background: #5868FF; }
+.btn--quiet {
+  border-color: transparent; padding: 0 6px;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.btn--quiet:hover { background: transparent; color: var(--ink); }
+
+/* ---------- Чип ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px 0 8px;
+  border-radius: var(--r-1);
+  background: var(--n-0); color: var(--ink);
+  font: 600 12.5px/1 var(--font-body);
+  white-space: nowrap;
+}
+.chip .ico { color: var(--s-text, var(--ink)); }
+
+/* ---------- Доступность ---------- */
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip {
+  position: fixed; left: 76px; top: -60px; z-index: 100;
+  padding: 10px 14px; background: var(--lime); color: var(--ink);
+  font-weight: 700; border-radius: var(--r-1);
+}
+.skip:focus { top: 8px; }
+
+:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--r-1); }
+.on-cobalt :focus-visible, .on-cobalt:focus-visible, .on-peony :focus-visible { outline: var(--focus-ring-on-cobalt); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

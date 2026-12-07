@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Шесть видов отрезка, где наблюдение было неполным</title>
+  <desc id="d">Красная частая штриховка — не наблюдали, проблема защиты. Красная редкая — наблюдали не всё, потери или сбой. Серая — нет подтверждения. Кобальтовая — сужено настройкой или служба остановлена намеренно. Без штриховки — время до начала журнала. Сплошная красная линия без штриховки — целостность не проверена.</desc>
+  <defs>
+    <pattern id="hard" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="2" height="7" fill="#F0522B"/>
+    </pattern>
+    <pattern id="partial" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="1.5" height="9" fill="#F0522B"/>
+    </pattern>
+    <pattern id="quiet" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="1.5" height="6" fill="#AEB3D6"/>
+    </pattern>
+    <pattern id="narrowed" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="2" height="7" fill="#4B5CFF"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="300" fill="#FDFDFF"/>
+  <g font-family="Golos Text, Segoe UI, sans-serif" fill="#16184A">
+    <!-- row 1 -->
+    <g transform="translate(24 24)">
+      <rect width="208" height="56" fill="#FFE8E0"/>
+      <rect width="208" height="56" fill="url(#hard)" stroke="#F0522B" stroke-width="1"/>
+      <text x="0" y="80" font-size="14" font-weight="700">Не наблюдали</text>
+      <text x="0" y="100" font-size="13" fill="#40457A">проблема защиты</text>
+    </g>
+    <g transform="translate(256 24)">
+      <rect width="208" height="56" fill="#FFE8E0"/>
+      <rect width="208" height="56" fill="url(#partial)" stroke="#F0522B" stroke-width="1"/>
+      <text x="0" y="80" font-size="14" font-weight="700">Наблюдали не всё</text>
+      <text x="0" y="100" font-size="13" fill="#40457A">потери или сбой</text>
+    </g>
+    <g transform="translate(488 24)">
+      <rect width="208" height="56" fill="#F6F7FE"/>
+      <rect width="208" height="56" fill="url(#quiet)" stroke="#AEB3D6" stroke-width="1"/>
+      <text x="0" y="80" font-size="14" font-weight="700">Нет подтверждения</text>
+      <text x="0" y="100" font-size="13" fill="#40457A">источник или служба молчат</text>
+    </g>
+    <!-- row 2 -->
+    <g transform="translate(24 160)">
+      <rect width="208" height="56" fill="#E4E7FF"/>
+      <rect width="208" height="56" fill="url(#narrowed)" stroke="#4B5CFF" stroke-width="1"/>
+      <text x="0" y="80" font-size="14" font-weight="700">Сужено или остановлено</text>
+      <text x="0" y="100" font-size="13" fill="#40457A">известно и намеренно</text>
+    </g>
+    <g transform="translate(256 160)">
+      <rect width="208" height="56" fill="#FDFDFF" stroke="#CDD1EA" stroke-width="1"/>
+      <line x1="24" y1="0" x2="24" y2="56" stroke="#5E648F" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="32" y="33" font-size="12" fill="#40457A">журнал начинается</text>
+      <text x="0" y="80" font-size="14" font-weight="700">До начала журнала</text>
+      <text x="0" y="100" font-size="13" fill="#40457A">ничего не обещалось</text>
+    </g>
+    <g transform="translate(488 160)">
+      <rect width="208" height="56" fill="#FFE8E0"/>
+      <rect x="0" y="0" width="6" height="56" fill="#C2300F"/>
+      <text x="0" y="80" font-size="14" font-weight="700">Целостность не проверена</text>
+      <text x="0" y="100" font-size="13" fill="#40457A">наблюдали, но верить нельзя</text>
+    </g>
+  </g>
+</svg>

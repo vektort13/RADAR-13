@@ -1,0 +1,752 @@
+[
+ {
+  "type": "apps",
+  "request": 0,
+  "apps": [
+   {
+    "app": {
+     "key": "c:\\users\\user\\appdata\\roaming\\pastel\\pastel.exe",
+     "path": "C:\\Users\\user\\AppData\\Roaming\\Pastel\\pastel.exe",
+     "path_class": "user_profile",
+     "sha256": null,
+     "signature": "unknown",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": null,
+     "run_as": "LAB\\user",
+     "md5": "318675e049c6ce13c202638939bcdcb8"
+    },
+    "first_seen_utc_ms": 1796551900000,
+    "last_seen_utc_ms": 1796566100000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "net",
+      "count": 1,
+      "last_utc_ms": 1796551922000
+     },
+     {
+      "capability": "clip.read",
+      "count": 3,
+      "last_utc_ms": 1796566099000
+     },
+     {
+      "capability": "clip.write",
+      "count": 2,
+      "last_utc_ms": 1796566100000
+     }
+    ],
+    "risk": {
+     "score": 80,
+     "level": "suspicious",
+     "reasons": [
+      {
+       "code": "clipper_suspect",
+       "weight": 30
+      },
+      {
+       "code": "signature_unknown",
+       "weight": 20
+      },
+      {
+       "code": "no_visible_window",
+       "weight": 15
+      },
+      {
+       "code": "user_profile_path",
+       "weight": 10
+      },
+      {
+       "code": "clipboard_write_suspected_rewrite",
+       "weight": 5
+      }
+     ],
+     "alternatives": [
+      "clipboard_cleared_by_another_program",
+      "clipboard_manager",
+      "remote_desktop_client"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\users\\user\\appdata\\local\\notes\\notes.exe",
+     "path": "C:\\Users\\user\\AppData\\Local\\Notes\\Notes.exe",
+     "path_class": "user_profile",
+     "sha256": "9eaf351d1cf1091fbb851ab8a9e943fc6837f02d11412d566844bdec173b7326",
+     "signature": "unsigned",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": "2.4.0",
+     "md5": "c0fee764518f812753f4e5e269333248",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796565580000,
+    "last_seen_utc_ms": 1796565990000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "net",
+      "count": 5,
+      "last_utc_ms": 1796565990000
+     }
+    ],
+    "risk": {
+     "score": 30,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "unsigned",
+       "weight": 20
+      },
+      {
+       "code": "user_profile_path",
+       "weight": 10
+      }
+     ],
+     "alternatives": []
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe",
+     "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+     "path_class": "system",
+     "sha256": "7e4fd74f342c82843581fef7a6b82fbf6758c60af83a1673d30c659536b87c80",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Microsoft Windows",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "10.0.26100.5074",
+     "md5": "f5afbb35e040744b0116e7f9b255b696",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796561223000,
+    "last_seen_utc_ms": 1796565731000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "clip.read",
+      "count": 2,
+      "last_utc_ms": 1796565731000
+     }
+    ],
+    "risk": {
+     "score": 30,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "clipboard_read",
+       "weight": 10
+      },
+      {
+       "code": "no_visible_window",
+       "weight": 15
+      },
+      {
+       "code": "clipboard_to_shell",
+       "weight": 30
+      },
+      {
+       "code": "signature_trusted",
+       "weight": -15
+      },
+      {
+       "code": "signer_microsoft_windows",
+       "weight": -10
+      },
+      {
+       "code": "system_path",
+       "weight": -10
+      },
+      {
+       "code": "mitigation_cap",
+       "weight": 10
+      }
+     ],
+     "alternatives": [
+      "clipboard_manager",
+      "password_manager",
+      "remote_desktop_client",
+      "office_app",
+      "user_pasted_own_command"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\users\\user\\appdata\\roaming\\lumen\\lumen-helper.exe",
+     "path": "C:\\Users\\user\\AppData\\Roaming\\Lumen\\lumen-helper.exe",
+     "path_class": "user_profile",
+     "sha256": "68c5e4561b5ee7323db16088c3ea75c450c9cdd40874fe40247e482bf241b281",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Lumen Labs Oy",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "0.9.12",
+     "md5": "3419077629062af14c374f84f13a20e9",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796461112000,
+    "last_seen_utc_ms": 1796565430000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "clip.read",
+      "count": 7,
+      "last_utc_ms": 1796476558000
+     },
+     {
+      "capability": "kbd.poll",
+      "count": 14,
+      "last_utc_ms": 1796565430000
+     }
+    ],
+    "risk": {
+     "score": 45,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "key_state_polling",
+       "weight": 25
+      },
+      {
+       "code": "key_state_polling_heavy",
+       "weight": 10
+      },
+      {
+       "code": "no_visible_window",
+       "weight": 15
+      },
+      {
+       "code": "user_profile_path",
+       "weight": 10
+      },
+      {
+       "code": "signature_trusted",
+       "weight": -15
+      }
+     ],
+     "alternatives": [
+      "game",
+      "hotkey_utility"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\quickkeys\\quickkeys.exe",
+     "path": "C:\\Program Files\\QuickKeys\\quickkeys.exe",
+     "path_class": "program_files",
+     "sha256": "67e3ab6755d9a1042b5f12c3227060a49c786a8fe3b50acd0e38d0f61fc0e6eb",
+     "signature": "unsigned",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": "3.1.7",
+     "md5": "78380d29953e7e65be9824401a7600da",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796461110000,
+    "last_seen_utc_ms": 1796564910000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "kbd.hook",
+      "count": 6,
+      "last_utc_ms": 1796564910000
+     }
+    ],
+    "risk": {
+     "score": 45,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "kbd_hook_low_level",
+       "weight": 30
+      },
+      {
+       "code": "unsigned",
+       "weight": 20
+      },
+      {
+       "code": "program_files_path",
+       "weight": -5
+      }
+     ],
+     "alternatives": [
+      "hotkey_utility",
+      "accessibility_tool",
+      "game_overlay",
+      "keyboard_layout_switcher"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\meridian\\meridian.exe",
+     "path": "C:\\Program Files\\Meridian\\meridian.exe",
+     "path_class": "program_files",
+     "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Meridian Software Ltd",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "128.0.4.2",
+     "md5": "941a4e51f93935e0a1eb32f6a026df28",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796461272000,
+    "last_seen_utc_ms": 1796565880000,
+    "running_instances": 4,
+    "activity": [
+     {
+      "capability": "net",
+      "count": 3,
+      "last_utc_ms": 1796564412000
+     },
+     {
+      "capability": "clip.read",
+      "count": 41,
+      "last_utc_ms": 1796565731000
+     },
+     {
+      "capability": "clip.write",
+      "count": 57,
+      "last_utc_ms": 1796565880000
+     },
+     {
+      "capability": "kbd.hook",
+      "count": 2,
+      "last_utc_ms": 1796559761000
+     }
+    ],
+    "risk": {
+     "score": 10,
+     "level": "info",
+     "reasons": [
+      {
+       "code": "kbd_hook_low_level",
+       "weight": 30
+      },
+      {
+       "code": "signature_trusted",
+       "weight": -15
+      },
+      {
+       "code": "program_files_path",
+       "weight": -5
+      }
+     ],
+     "alternatives": [
+      "hotkey_utility",
+      "media_keys_handler"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\tabula\\tabula.exe",
+     "path": "C:\\Program Files\\Tabula\\tabula.exe",
+     "path_class": "program_files",
+     "sha256": "8d6f7df7f449b16ba3f9b1e5dcc351a51c71c8be61c63491af3d24786111e16c",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Tabula Office GmbH",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "7.2.1",
+     "md5": "ec55c0a09ba8f1da0d440c2fd5d2ecbf",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796465091000,
+    "last_seen_utc_ms": 1796565881000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "clip.read",
+      "count": 23,
+      "last_utc_ms": 1796560749000
+     }
+    ],
+    "risk": null,
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\orbit arena\\orbit.exe",
+     "path": "C:\\Program Files\\Orbit Arena\\orbit.exe",
+     "path_class": "program_files",
+     "sha256": "206abe94704b480636c53d112697b21e0b4dd05f29a78b46fbc41fd01aa3de90",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Orbit Games Ltd",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "1.18.0",
+     "md5": "42c219d0d090a7b08873f10d39c13844",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796499680000,
+    "last_seen_utc_ms": 1796563285000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "kbd.raw",
+      "count": 3,
+      "last_utc_ms": 1796563284000
+     }
+    ],
+    "risk": {
+     "score": 0,
+     "level": "info",
+     "reasons": [
+      {
+       "code": "signature_trusted",
+       "weight": -15
+      },
+      {
+       "code": "program_files_path",
+       "weight": -5
+      }
+     ],
+     "alternatives": [
+      "game"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\windows\\system32\\svchost.exe",
+     "path": "C:\\Windows\\System32\\svchost.exe",
+     "path_class": "system",
+     "sha256": "744660b356403a3b744174fe45aa938ef616b31d0ffd370f9bfa57686ac42759",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Microsoft Windows",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": "Dnscache",
+     "file_version": "10.0.26100.1882",
+     "md5": "04289e7176fbadee915dae8dca806ba1",
+     "run_as": "NT AUTHORITY\\SYSTEM"
+    },
+    "first_seen_utc_ms": 1796461061000,
+    "last_seen_utc_ms": 1796462381000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "net",
+      "count": 2,
+      "last_utc_ms": 1796462381000
+     }
+    ],
+    "risk": null,
+    "running_users": [
+     "NT AUTHORITY\\SYSTEM"
+    ]
+   },
+   {
+    "app": {
+     "key": "d:\\portableapps\\editor\\editor.exe",
+     "path": "D:\\PortableApps\\Editor\\Editor.exe",
+     "path_class": "other",
+     "sha256": "e03952a032cb1086ddb94f2eaab8e531b07e938bee22567f492c7bbe86ad44a8",
+     "md5": "3e06d29656fd2e23461dda96b0f2da96",
+     "signature": "unsigned",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": "1.0.0.0",
+     "category": "portable",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796566000000,
+    "last_seen_utc_ms": 1796566300000,
+    "running_instances": 1,
+    "running_users": [
+     "LAB\\user"
+    ],
+    "activity": [],
+    "risk": null
+   },
+   {
+    "app": {
+     "key": "c:\\windows\\system32\\drivers\\example-net.sys",
+     "path": "C:\\Windows\\System32\\drivers\\example-net.sys",
+     "path_class": "system",
+     "sha256": "b85166ec068b99b44757932cb2569737009d9cb8531d227950aec75e8b45a6b7",
+     "md5": "70fdf750be5a5a010fa5e988b32f9816",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Example Network",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": "ExampleNet",
+     "file_version": "1.0.0.0",
+     "category": "driver",
+     "component_running": true
+    },
+    "first_seen_utc_ms": 1796566000000,
+    "last_seen_utc_ms": 1796566300000,
+    "running_instances": 0,
+    "activity": [],
+    "risk": null
+   }
+  ],
+  "total": 11
+ },
+ {
+  "type": "rules",
+  "request": 0,
+  "policy_version": 17,
+  "mode": "ask",
+  "rules": [
+   {
+    "id": 16,
+    "subject": {
+     "app": "c:\\users\\user\\appdata\\roaming\\lumen\\lumen-helper.exe",
+     "sha256": "68c5e4561b5ee7323db16088c3ea75c450c9cdd40874fe40247e482bf241b281",
+     "signer": null,
+     "service": null
+    },
+    "capability": "clip.read",
+    "decision": "deny",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796476591000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 41801,
+    "note": null,
+    "scope": "user"
+   },
+   {
+    "id": 15,
+    "subject": {
+     "app": "c:\\users\\user\\appdata\\roaming\\pastel\\pastel.exe",
+     "sha256": null,
+     "signer": null,
+     "service": null
+    },
+    "capability": "screen",
+    "decision": "deny",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796560860000,
+    "created_by": {
+     "sid": "another_user",
+     "session": 1,
+     "elevated": true
+    },
+    "origin_seq": null,
+    "note": "\u0437\u0430\u0440\u0430\u043d\u0435\u0435, \u043f\u043e\u043a\u0430 \u0437\u0430 \u044d\u043a\u0440\u0430\u043d\u043e\u043c \u043d\u0435 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u044e\u0442"
+   },
+   {
+    "id": 14,
+    "subject": {
+     "app": "c:\\users\\user\\downloads\\setup-helper.exe",
+     "sha256": null,
+     "signer": null,
+     "service": null
+    },
+    "capability": "net",
+    "decision": "deny",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796554970000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 45634,
+    "note": null,
+    "scope": "user"
+   },
+   {
+    "id": 13,
+    "subject": {
+     "app": "c:\\program files\\meridian\\meridian.exe",
+     "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+     "signer": null,
+     "service": null
+    },
+    "capability": "kbd.hook",
+    "decision": "allow",
+    "term": {
+     "type": "until",
+     "utc_ms": 1796566980000
+    },
+    "created_utc_ms": 1796559780000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 45883,
+    "note": null,
+    "scope": "user"
+   },
+   {
+    "id": 12,
+    "subject": {
+     "app": "c:\\users\\user\\appdata\\roaming\\pastel\\pastel.exe",
+     "sha256": null,
+     "signer": null,
+     "service": null
+    },
+    "capability": "net",
+    "decision": "deny",
+    "term": {
+     "type": "until_reboot",
+     "boot": "boot-5f1c9a3e7d204b68"
+    },
+    "created_utc_ms": 1796551950000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 45476,
+    "note": null,
+    "scope": "user"
+   },
+   {
+    "id": 8,
+    "subject": {
+     "app": "c:\\program files\\tabula\\tabula.exe",
+     "sha256": null,
+     "signer": "Tabula Office GmbH",
+     "service": null
+    },
+    "capability": "net",
+    "decision": "ask",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796465170000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": null,
+    "note": null
+   },
+   {
+    "id": 7,
+    "subject": {
+     "app": "c:\\program files\\tabula\\tabula.exe",
+     "sha256": null,
+     "signer": "Tabula Office GmbH",
+     "service": null
+    },
+    "capability": "clip.read",
+    "decision": "allow",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796465144000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 41225,
+    "note": null
+   },
+   {
+    "id": 4,
+    "subject": {
+     "app": "c:\\program files\\meridian\\meridian.exe",
+     "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+     "signer": null,
+     "service": null
+    },
+    "capability": "net",
+    "decision": "allow",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796462658000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 41097,
+    "note": null
+   },
+   {
+    "id": 3,
+    "subject": {
+     "app": "c:\\windows\\system32\\svchost.exe",
+     "sha256": null,
+     "signer": "Microsoft Windows",
+     "service": "Dnscache"
+    },
+    "capability": "net",
+    "decision": "allow",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796462440000,
+    "created_by": {
+     "sid": "another_user",
+     "session": 1,
+     "elevated": true
+    },
+    "origin_seq": 41081,
+    "note": "DNS-\u043a\u043b\u0438\u0435\u043d\u0442 Windows"
+   }
+  ],
+  "more": false
+ }
+]

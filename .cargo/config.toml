@@ -1,0 +1,4 @@
+# Emit both CFG checks and target metadata for the product and Rust dependencies.
+# The shipped standard library and prebuilt native libraries are not rebuilt here.
+[target.'cfg(all(target_os = "windows", target_env = "msvc"))']
+rustflags = ["-C", "control-flow-guard=yes"]

@@ -1,0 +1,31 @@
+Bundled fonts for the RADAR-13 "Daylight" exploration
+=====================================================
+
+All files are variable-weight WOFF2 subsets (cyrillic, cyrillic-ext, latin, latin-ext)
+taken from Google Fonts (fonts.gstatic.com) and served locally. Nothing is loaded from
+the network at run time.
+
+1. Unbounded  (display: wordmark, large numerals, page titles)
+   Files:    Unbounded-cyrillic.woff2, Unbounded-cyrillic-ext.woff2, Unbounded-latin.woff2
+   Weights:  200-900 (variable)
+   Licence:  SIL Open Font License, Version 1.1
+   Notice:   Copyright 2022 The Unbounded Project Authors
+             (https://github.com/w3f/unbounded)
+
+2. Onest  (body: all interface and running text)
+   Files:    Onest-cyrillic.woff2, Onest-cyrillic-ext.woff2, Onest-latin.woff2, Onest-latin-ext.woff2
+   Weights:  100-900 (variable)
+   Licence:  SIL Open Font License, Version 1.1
+   Notice:   Copyright 2021 The Onest Project Authors
+             (https://github.com/simpals/onest)
+
+3. JetBrains Mono  (monospace: time stamps, paths, identifiers, code)
+   Files:    JetBrainsMono-cyrillic.woff2, JetBrainsMono-cyrillic-ext.woff2,
+             JetBrainsMono-latin.woff2, JetBrainsMono-latin-ext.woff2
+   Weights:  100-800 (variable)
+   Licence:  SIL Open Font License, Version 1.1
+   Notice:   Copyright 2020 The JetBrains Mono Project Authors
+             (https://github.com/JetBrains/JetBrainsMono)
+
+The full text of the SIL Open Font License 1.1 is available at https://openfontlicense.org
+and must accompany the fonts when the product is distributed.

@@ -1,0 +1,15 @@
+# Changelog
+
+## [0.1.0](https://github.com/vektort13/RADAR-13/releases/tag/v0.1.0) · 2026-12-07
+
+First public release of RADAR-13 by **Vektor T13**.
+
+- Local monitoring of clipboard access, keyboard activity, processes, network restrictions and Windows remote sessions.
+- Activity graphs, event history, application details and access rules.
+- Color-coded groups for system components, installed applications, services, portable programs and drivers.
+- Program identity with file paths, execution account, MD5 fingerprints and trust indicators.
+- Light and Space themes, Russian and English interfaces, responsive layouts and interruptible animations.
+- Native threat alert sound, sound preview and a persistent mute setting.
+- Elevated application, LocalSystem service, protected service and process access, and verified local IPC.
+- Hash-chained journal, source health, loss counters and recovery diagnostics.
+- Windows x64 installer with package checksums, in-place upgrades and elevated logon startup.

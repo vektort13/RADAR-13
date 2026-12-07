@@ -1,0 +1,63 @@
+{
+  "b_port_scanning_bit_set": {
+    "passive": {
+      "by_origin_direction": {
+        "other_filter/inbound": 10,
+        "port_scan_prevention/inbound": 100,
+        "port_scan_prevention/outbound": 5
+      },
+      "delivery_latency": {
+        "count": 115,
+        "max_ms": 1000,
+        "mean_ms": 500,
+        "min_ms": 1
+      },
+      "drops": 115
+    }
+  },
+  "checks": [
+    { "check": "A.no_radar13_objects_before", "pass": true },
+    { "check": "A.no_radar13_objects_after", "pass": true },
+    { "check": "B.no_radar13_objects_before", "pass": true },
+    { "check": "B.no_radar13_objects_after", "pass": true },
+    { "check": "C.no_radar13_objects_before", "pass": true },
+    { "check": "C.no_radar13_objects_after", "pass": true },
+    { "check": "A.net_events_collected", "pass": true },
+    { "check": "A.builtin_layer_ids_match_engine", "pass": true },
+    { "check": "A.port_scanning_prevention_filters_found", "pass": true },
+    { "check": "A.keywords_unchanged_during_phase", "pass": true },
+    { "check": "B.started_from_the_value_of_phase_a", "pass": true },
+    { "check": "B.bit_set_other_bits_preserved_read_back", "pass": true },
+    { "check": "B.fresh_session_reads_the_bit", "pass": true },
+    { "check": "B.keywords_unchanged_during_phase", "pass": true },
+    { "check": "B.every_event_is_a_classify_drop", "pass": true },
+    { "check": "C.bit_still_set_in_a_new_process", "pass": true },
+    { "check": "C.restored_exactly", "pass": true },
+    { "check": "A.no_lookup_errors", "pass": true },
+    { "check": "A.no_events_lost_after_delivery", "pass": true },
+    { "check": "A.no_own_filter_drops", "pass": true },
+    { "check": "B.no_lookup_errors", "pass": true },
+    { "check": "B.no_events_lost_after_delivery", "pass": true },
+    { "check": "B.no_own_filter_drops", "pass": true },
+    { "check": "A.every_event_is_a_classify_drop", "pass": true },
+    { "check": "A.no_inbound_port_scanning_drops_with_the_bit_clear", "pass": true },
+    { "check": "B.inbound_port_scanning_drops_reported_with_the_bit_set", "pass": true },
+    { "check": "A.local_probes_cause_no_port_scanning_drops", "pass": true },
+    { "check": "B.local_probes_cause_no_port_scanning_drops", "pass": true },
+    { "check": "A_repeat.keywords_as_found_throughout", "pass": true },
+    { "check": "A_repeat.no_inbound_port_scanning_drops_with_the_bit_clear", "pass": true },
+    { "check": "B_repeat.bit_already_set_nothing_written", "pass": true },
+    { "check": "B_repeat.inbound_port_scanning_drops_reported_with_the_bit_set", "pass": true },
+    { "check": "B_repeat.no_lookup_errors_no_events_lost", "pass": true },
+    { "check": "B_repeat.local_probes_cause_no_port_scanning_drops", "pass": true }
+  ],
+  "scan_detector": {
+    "alerts_by_scope_kind": {
+      "internet/port_sweep": 1,
+      "internet/scanner": 2
+    }
+  },
+  "schema": "radar13.lab.wfp_inbound_watch",
+  "verdict": "pass",
+  "version": 1
+}

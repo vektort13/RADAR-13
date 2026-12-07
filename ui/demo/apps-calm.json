@@ -1,0 +1,189 @@
+[
+ {
+  "type": "apps",
+  "request": 0,
+  "apps": [
+   {
+    "app": {
+     "key": "c:\\program files\\meridian\\meridian.exe",
+     "path": "C:\\Program Files\\Meridian\\meridian.exe",
+     "path_class": "program_files",
+     "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Meridian Software Ltd",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "128.0.4.2",
+     "md5": "941a4e51f93935e0a1eb32f6a026df28",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796547920000,
+    "last_seen_utc_ms": 1796565970000,
+    "running_instances": 3,
+    "activity": [
+     {
+      "capability": "net",
+      "count": 1,
+      "last_utc_ms": 1796565970000
+     },
+     {
+      "capability": "clip.read",
+      "count": 12,
+      "last_utc_ms": 1796563653000
+     },
+     {
+      "capability": "clip.write",
+      "count": 19,
+      "last_utc_ms": 1796563651000
+     }
+    ],
+    "risk": {
+     "score": 0,
+     "level": "info",
+     "reasons": [],
+     "alternatives": []
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\tabula\\tabula.exe",
+     "path": "C:\\Program Files\\Tabula\\tabula.exe",
+     "path_class": "program_files",
+     "sha256": "8d6f7df7f449b16ba3f9b1e5dcc351a51c71c8be61c63491af3d24786111e16c",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Tabula Office GmbH",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "7.2.1",
+     "md5": "ec55c0a09ba8f1da0d440c2fd5d2ecbf",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796465091000,
+    "last_seen_utc_ms": 1796565164000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "clip.read",
+      "count": 4,
+      "last_utc_ms": 1796555560000
+     }
+    ],
+    "risk": null,
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\orbit arena\\orbit.exe",
+     "path": "C:\\Program Files\\Orbit Arena\\orbit.exe",
+     "path_class": "program_files",
+     "sha256": "206abe94704b480636c53d112697b21e0b4dd05f29a78b46fbc41fd01aa3de90",
+     "signature": "trusted",
+     "signer": {
+      "subject": "Orbit Games Ltd",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "1.18.0",
+     "md5": "42c219d0d090a7b08873f10d39c13844",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796499680000,
+    "last_seen_utc_ms": 1796564480000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "kbd.raw",
+      "count": 2,
+      "last_utc_ms": 1796563284000
+     }
+    ],
+    "risk": {
+     "score": 0,
+     "level": "info",
+     "reasons": [
+      {
+       "code": "signature_trusted",
+       "weight": -15
+      },
+      {
+       "code": "program_files_path",
+       "weight": -5
+      }
+     ],
+     "alternatives": [
+      "game"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   }
+  ],
+  "total": 3
+ },
+ {
+  "type": "rules",
+  "request": 0,
+  "policy_version": 17,
+  "mode": "ask",
+  "rules": [
+   {
+    "id": 7,
+    "subject": {
+     "app": "c:\\program files\\tabula\\tabula.exe",
+     "sha256": null,
+     "signer": "Tabula Office GmbH",
+     "service": null
+    },
+    "capability": "clip.read",
+    "decision": "allow",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796465144000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": null,
+    "note": null
+   },
+   {
+    "id": 4,
+    "subject": {
+     "app": "c:\\program files\\meridian\\meridian.exe",
+     "sha256": "238f49561973acaf705f85b8bccf3e39d1cead2117803a35f1c80d76b358777a",
+     "signer": null,
+     "service": null
+    },
+    "capability": "net",
+    "decision": "allow",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796557205000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 31877,
+    "note": null
+   }
+  ],
+  "more": false
+ }
+]

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алгоритм: чтение буфера обмена — документация RADAR-13</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="docs">
+
+<!-- Same icon language as the application: 1.5 px stroke, square caps, mitred joins; state marks carry meaning by shape. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M3.5 10h12M11.5 5.75 15.75 10 11.5 14.25"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M16.5 10h-12M8.5 5.75 4.25 10l4.25 4.25"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5 8.25 14.25 15.5 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.75" cy="8.75" r="5.5"/><path d="M12.9 12.9 17 17"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><rect x="6.75" y="6.75" width="9.5" height="9.5"/><path d="M13.25 6.75v-3h-9.5v9.5h3"/></symbol>
+  <symbol id="i-source" viewBox="0 0 20 20"><rect x="5.75" y="5.75" width="8.5" height="8.5"/><path d="M8 3v2.75M12 3v2.75M8 14.25V17M12 14.25V17M3 8h2.75M3 12h2.75M14.25 8H17M14.25 12H17"/></symbol>
+  <symbol id="m-fact" viewBox="0 0 14 14"><circle fill="currentColor" stroke="none" cx="7" cy="7" r="4.75"/></symbol>
+  <symbol id="m-att" viewBox="0 0 14 14"><path d="M7 1.4 12.6 7 7 12.6 1.4 7Z"/><circle fill="currentColor" stroke="none" cx="7" cy="7" r="1.3"/></symbol>
+  <symbol id="m-prob" viewBox="0 0 14 14"><rect x="1.75" y="1.75" width="10.5" height="10.5"/><path d="M1.75 8.75l7-7M5.25 12.25l7-7M1.75 4.9l3.15-3.15M9.1 12.25l3.15-3.15"/></symbol>
+  <symbol id="m-stale" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25" stroke-dasharray="2.3 2.1"/></symbol>
+  <symbol id="m-works" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25"/><circle fill="currentColor" stroke="none" cx="7" cy="7" r="2.6"/></symbol>
+  <symbol id="m-partial" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25"/><path fill="currentColor" stroke="none" d="M7 1.75a5.25 5.25 0 0 0 0 10.5Z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="app.html" aria-label="RADAR-13 — открыть приложение">
+    <svg class="brand__mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="15" cy="15" r="13.25"/><circle cx="15" cy="15" r="7.25"/>
+      <path d="M15 15 24.4 5.6M15 .5v3.25M15 26.25v3.25M.5 15h3.25M26.25 15h3.25"/>
+      <circle cx="20.75" cy="18.5" r="2" fill="currentColor" stroke="none"/>
+    </svg>
+    <span class="brand__name">RADAR<b>-13</b></span>
+  </a>
+  <p class="topbar__title cap">Документация</p>
+  <p class="chip mono" title="Версия продукта">0.1 · фаза 0</p>
+  <div class="search" role="search">
+    <svg class="ico ico--s" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="search" name="q" placeholder="Поиск по документации" aria-label="Поиск по документации" autocomplete="off">
+    <kbd class="mono">Ctrl K</kbd>
+  </div>
+  <div class="seg" role="group" aria-label="Язык документации">
+    <button class="seg__b is-on" type="button" aria-pressed="true" lang="ru">RU</button>
+    <button class="seg__b" type="button" aria-pressed="false" lang="en">EN</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ============ Left: contents ============ -->
+  <nav class="toc" aria-label="Содержание документации">
+    <ol class="toc__groups">
+      <li class="toc__group toc__group--solo"><a class="toc__head" href="#"><span class="mono">01</span>Обзор</a></li>
+      <li class="toc__group">
+        <p class="toc__head"><span class="mono">02</span>Свойства</p>
+        <ul>
+          <li><a href="#">Возможности и границы</a></li>
+          <li><a href="#">Модель угроз</a></li>
+          <li><a href="#">Состояния наблюдения</a></li>
+        </ul>
+      </li>
+      <li class="toc__group">
+        <p class="toc__head"><span class="mono">03</span>Алгоритмы</p>
+        <ul>
+          <li><a class="is-active" href="#" aria-current="page">Буфер обмена<span class="vh"> — реализуется</span><svg class="mark" aria-hidden="true"><use href="#m-partial"/></svg></a></li>
+          <li><a href="#">Клавиатурные механизмы<span class="vh"> — реализуется</span><svg class="mark" aria-hidden="true"><use href="#m-partial"/></svg></a></li>
+          <li><a href="#">Правила и решения<span class="vh"> — запланирован</span><svg class="mark" aria-hidden="true"><use href="#m-stale"/></svg></a></li>
+          <li><a href="#">Оценка риска<span class="vh"> — запланирован</span><svg class="mark" aria-hidden="true"><use href="#m-stale"/></svg></a></li>
+          <li><a href="#">Журнал и целостность<span class="vh"> — реализуется</span><svg class="mark" aria-hidden="true"><use href="#m-partial"/></svg></a></li>
+          <li><a href="#">Свежесть статуса<span class="vh"> — запланирован</span><svg class="mark" aria-hidden="true"><use href="#m-stale"/></svg></a></li>
+        </ul>
+      </li>
+      <li class="toc__group">
+        <p class="toc__head"><span class="mono">04</span>Лаборатория</p>
+        <ul>
+          <li><a href="#">Матрица покрытия</a></li>
+          <li><a href="#"><span>Сборка <span class="mono">26200.9974</span></span></a></li>
+        </ul>
+      </li>
+      <li class="toc__group toc__group--solo"><a class="toc__head" href="#"><span class="mono">05</span>Решения (ADR)</a></li>
+    </ol>
+
+    <div class="toc__key">
+      <p class="cap">Статус алгоритма</p>
+      <ul>
+        <li><svg class="mark is-live"><use href="#m-works"/></svg>проверен в лаборатории</li>
+        <li><svg class="mark is-live"><use href="#m-partial"/></svg>реализуется</li>
+        <li><svg class="mark is-stale"><use href="#m-stale"/></svg>запланирован</li>
+      </ul>
+      <p class="toc__note">Документация поставляется вместе с программой и открывается без сети.</p>
+    </div>
+  </nav>
+
+  <!-- ============ Centre: the article ============ -->
+  <main class="doc" id="main">
+    <article class="article">
+      <nav class="crumbs" aria-label="Путь">
+        <a href="#">Документация</a><span aria-hidden="true">/</span><a href="#">Алгоритмы</a><span aria-hidden="true">/</span><span aria-current="page">Буфер обмена</span>
+      </nav>
+
+      <h1>Алгоритм: чтение буфера обмена</h1>
+      <p class="lead"><span class="nb">RADAR-13</span> узнаёт о чтении буфера из события ядра Win32k — уже после того, как оно состоялось. Что мы видим, как находим программу и почему не можем помешать.</p>
+
+      <ul class="badges" aria-label="Статус страницы">
+        <li class="badge badge--ok"><span class="badge__k"><svg class="ico ico--s" aria-hidden="true"><use href="#i-check"/></svg>Проверено</span><span class="badge__v">на <span class="mono">26200.9974</span></span></li>
+        <li class="badge"><span class="badge__k"><svg class="ico ico--s" aria-hidden="true"><use href="#i-source"/></svg>Источник</span><span class="badge__v">Win32k <span class="mono">463</span></span></li>
+        <li class="badge badge--fact"><span class="badge__k">Предотвращение</span><span class="badge__v"><svg class="mark" aria-hidden="true"><use href="#m-fact"/></svg>нет</span></li>
+        <li class="badge badge--wip"><span class="badge__k">Статус</span><span class="badge__v"><svg class="mark" aria-hidden="true"><use href="#m-partial"/></svg>реализуется</span></li>
+      </ul>
+
+      <!-- 1 -->
+      <section class="sec" id="props" aria-labelledby="h-props">
+        <h2 id="h-props"><span class="tag" aria-hidden="true">1</span>Свойства<a class="sec__anchor mono" href="#props" aria-label="Ссылка на раздел «Свойства»">#props</a></h2>
+        <table class="props">
+          <tbody>
+            <tr><th scope="row">Источник</th><td>Провайдер ETW <code>Microsoft-Windows-Win32k</code> <code>{8C416C79-D49B-4F01-A467-E56D3AA8234C}</code>, сеанс реального времени, читает служба <code>r13-service</code>.</td></tr>
+            <tr><th scope="row">Событие</th><td><code>463</code> ReadClipboard · ключевое слово <code>0x80000000000</code></td></tr>
+            <tr><th scope="row">Поля</th><td class="props__fields"><code>CallerPid</code> <code>CallerProcessCreateTime</code> <code>OwnerPid</code> <code>OwnerProcessCreateTime</code> <code>ClipboardSequenceNumber</code></td></tr>
+            <tr><th scope="row">Атрибуция</th><td>По паре «PID + время создания процесса». Образ, путь, подпись и наличие окна берутся из таблицы процессов (источник Kernel-Process).</td></tr>
+            <tr><th scope="row">Предотвращение</th><td><span class="verdict is-fact"><svg class="mark" aria-hidden="true"><use href="#m-fact"/></svg>Нет.</span> Событие приходит после вызова: чтение уже произошло.</td></tr>
+            <tr><th scope="row">Граница</th><td><span class="verdict is-prob"><svg class="mark" aria-hidden="true"><use href="#m-prob"/></svg>Не видим</span> содержимое и формат прочитанного, а также чтения, сделанные до запуска службы или во время пропуска наблюдения.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 2 -->
+      <section class="sec" id="flow" aria-labelledby="h-flow">
+        <h2 id="h-flow"><span class="tag" aria-hidden="true">2</span>Поток обработки<a class="sec__anchor mono" href="#flow" aria-label="Ссылка на раздел «Поток обработки»">#flow</a></h2>
+        <figure class="flow" aria-label="Пять шагов обработки: событие ETW, нормализация, атрибуция процесса, правило и риск, журнал и уведомление. Все шаги идут после того, как чтение состоялось.">
+          <p class="flow__time" aria-hidden="true"><span class="flow__t0"><i class="pin">t0</i>чтение уже состоялось</span><span class="flow__axis"></span><span class="flow__t1">уведомление: обычно через <b class="mono">3–40 мс</b></span></p>
+          <ol class="flow__steps">
+            <li><span class="flow__n mono">01</span><b>Событие ETW</b><small>Win32k · <span class="mono">463</span></small></li>
+            <li><span class="flow__n mono">02</span><b>Нормализация</b><small>схема <span class="mono">r13.event/1</span></small></li>
+            <li><span class="flow__n mono">03</span><b>Атрибуция процесса</b><small>PID + время создания</small></li>
+            <li><span class="flow__n mono">04</span><b>Правило и риск</b><small>доверие, причины</small></li>
+            <li><span class="flow__n mono">05</span><b>Журнал и уведомление</b><small>хеш-цепочка, «уже произошло»</small></li>
+          </ol>
+          <figcaption>Ни один шаг не стоит перед чтением: поток начинается с факта и заканчивается записью о нём.</figcaption>
+        </figure>
+      </section>
+
+      <!-- 3 -->
+      <section class="sec" id="algo" aria-labelledby="h-algo">
+        <h2 id="h-algo"><span class="tag" aria-hidden="true">3</span>Алгоритм по шагам<a class="sec__anchor mono" href="#algo" aria-label="Ссылка на раздел «Алгоритм по шагам»">#algo</a></h2>
+        <ol class="steps">
+          <li><p><b>Подписка.</b> Служба открывает сеанс ETW реального времени и включает провайдер Win32k с ключевым словом <code>0x80000000000</code>. Если сеанс не открылся, источник помечается «источник недоступен».</p></li>
+          <li><p><b>Событие 463.</b> Из записи берутся идентификаторы и время создания читающего процесса и владельца буфера, а также номер последовательности буфера. Содержимого в событии нет.</p></li>
+          <li><p><b>Нормализация.</b> Запись приводится к схеме <code>r13.event/1</code>. Процесс — это пара «PID + время создания»: повторно выданный PID не припишет чтение другой программе.</p></li>
+          <li><p><b>Атрибуция.</b> По паре находятся образ, путь, подпись и наличие окна. Если процесс уже завершился, поля остаются пустыми с пометкой «атрибуция неполная» — догадки не подставляются.</p></li>
+          <li><p><b>Правило и риск.</b> Сначала применяются правила пользователя, затем собираются причины риска: нет окна, нет подписи, владелец буфера — браузер или менеджер паролей, первое чтение за 30 дней.</p></li>
+          <li><p><b>Журнал и уведомление.</b> Запись уходит в журнал с хеш-цепочкой. Уведомление «уже произошло» показывается, если риск выше порога и для этой программы нет правила доверия.</p></li>
+        </ol>
+      </section>
+
+      <!-- 4 -->
+      <section class="sec" id="limits" aria-labelledby="h-limits">
+        <h2 id="h-limits"><span class="tag" aria-hidden="true">4</span>Границы и проверки<a class="sec__anchor mono" href="#limits" aria-label="Ссылка на раздел «Границы и проверки»">#limits</a></h2>
+
+        <aside class="note note--limit" aria-labelledby="n-limit">
+          <p class="note__k is-prob" id="n-limit"><svg class="mark" aria-hidden="true"><use href="#m-prob"/></svg><span class="cap">Граница</span><small>чего мы не можем</small></p>
+          <div class="note__b">
+            <p><b>Данные могли быть прочитаны до уведомления. Приостановка процесса не отменяет чтение.</b> Закрыть программе сеть можно, вернуть прочитанное — нет.</p>
+          </div>
+        </aside>
+
+        <aside class="note note--proof" aria-labelledby="n-proof">
+          <p class="note__k is-fact" id="n-proof"><svg class="mark" aria-hidden="true"><use href="#m-fact"/></svg><span class="cap">Проверено</span><small>измерено в лаборатории</small></p>
+          <div class="note__b">
+            <p><b>500 чтений — 500 событий 463, пропусков нет.</b> Процессы x64 и x86, вызов <code>GetClipboardData</code>; задержка p50 <span class="mono">3 мс</span>, p99 <span class="mono">41 мс</span>. Протокол: <code>lab/results/26200.9974</code>.</p>
+          </div>
+        </aside>
+
+        <aside class="note note--guess" aria-labelledby="n-guess">
+          <p class="note__k is-att" id="n-guess"><svg class="mark" aria-hidden="true"><use href="#m-att"/></svg><span class="cap">Гипотеза</span><small>не проверено</small></p>
+          <div class="note__b">
+            <p><b>Чтение через OLE (<span class="nb">OleGetClipboard</span>) порождает то же событие 463.</b> Ожидаем, что да; до измерения такие чтения считаются возможным пропуском.</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 5 -->
+      <section class="sec" id="sample" aria-labelledby="h-sample">
+        <h2 id="h-sample"><span class="tag" aria-hidden="true">5</span>Пример события<a class="sec__anchor mono" href="#sample" aria-label="Ссылка на раздел «Пример события»">#sample</a></h2>
+        <figure class="code">
+          <figcaption><span class="cap">Запись в журнале</span><span class="code__lang mono">r13.event/1 · JSON</span><button class="code__copy" type="button"><svg class="ico ico--s" aria-hidden="true"><use href="#i-copy"/></svg>Копировать</button></figcaption>
+<pre class="mono" tabindex="0"><code><span class="l"><span class="p">{</span></span>
+<span class="l">  <span class="k">"schema"</span><span class="p">:</span> <span class="s">"r13.event/1"</span><span class="p">,</span></span>
+<span class="l">  <span class="k">"time"</span><span class="p">:</span> <span class="s">"2026-12-06T14:02:11.482+03:00"</span><span class="p">,</span></span>
+<span class="l">  <span class="k">"kind"</span><span class="p">:</span> <span class="s">"clipboard.read"</span><span class="p">,</span></span>
+<span class="l">  <span class="k">"certainty"</span><span class="p">:</span> <span class="s">"fact"</span><span class="p">,</span></span>
+<span class="l l--mark">  <span class="k">"prevented"</span><span class="p">:</span> <span class="b">false</span><span class="p">,</span><i class="anno">действие уже произошло</i></span>
+<span class="l">  <span class="k">"source"</span><span class="p">: {</span> <span class="k">"provider"</span><span class="p">:</span> <span class="s">"Microsoft-Windows-Win32k"</span><span class="p">,</span> <span class="k">"event"</span><span class="p">:</span> <span class="n">463</span> <span class="p">},</span></span>
+<span class="l">  <span class="k">"caller"</span><span class="p">: {</span> <span class="k">"pid"</span><span class="p">:</span> <span class="n">9124</span><span class="p">,</span> <span class="k">"created"</span><span class="p">:</span> <span class="s">"14:02:09.031"</span><span class="p">,</span> <span class="k">"image"</span><span class="p">:</span> <span class="s">"powershell.exe"</span><span class="p">,</span></span>
+<span class="l">              <span class="k">"signer"</span><span class="p">:</span> <span class="s">"Microsoft Windows"</span><span class="p">,</span> <span class="k">"window"</span><span class="p">:</span> <span class="b">false</span> <span class="p">},</span></span>
+<span class="l">  <span class="k">"owner"</span><span class="p">: {</span> <span class="k">"pid"</span><span class="p">:</span> <span class="n">5312</span><span class="p">,</span> <span class="k">"created"</span><span class="p">:</span> <span class="s">"09:41:27.905"</span><span class="p">,</span> <span class="k">"image"</span><span class="p">:</span> <span class="s">"chrome.exe"</span> <span class="p">},</span></span>
+<span class="l">  <span class="k">"clipboard_sequence"</span><span class="p">:</span> <span class="n">1187</span><span class="p">,</span></span>
+<span class="l">  <span class="k">"risk"</span><span class="p">: {</span> <span class="k">"level"</span><span class="p">:</span> <span class="s">"attention"</span><span class="p">,</span> <span class="k">"reasons"</span><span class="p">: [</span><span class="s">"no_window"</span><span class="p">,</span> <span class="s">"owner_is_browser"</span><span class="p">,</span> <span class="s">"first_read_30d"</span><span class="p">] },</span></span>
+<span class="l l--mark">  <span class="k">"content"</span><span class="p">:</span> <span class="b">null</span><span class="p">,</span><i class="anno">содержимое не читаем и не храним</i></span>
+<span class="l">  <span class="k">"chain"</span><span class="p">: {</span> <span class="k">"seq"</span><span class="p">:</span> <span class="n">20418</span><span class="p">,</span> <span class="k">"prev"</span><span class="p">:</span> <span class="s">"9f2c…a71e"</span> <span class="p">}</span></span>
+<span class="l"><span class="p">}</span></span></code></pre>
+        </figure>
+      </section>
+
+      <nav class="pager" aria-label="Соседние страницы">
+        <a class="pager__a pager__a--prev" href="#"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span><small>Назад · Свойства</small><b>Состояния наблюдения</b></span></a>
+        <a class="pager__a pager__a--next" href="#"><span><small>Далее · Алгоритмы</small><b>Клавиатурные механизмы</b></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </nav>
+    </article>
+  </main>
+
+  <!-- ============ Right: on this page ============ -->
+  <aside class="onpage" aria-label="На этой странице">
+    <h2 class="cap">На этой странице</h2>
+    <ol class="onpage__list">
+      <li><a class="is-here" href="#props"><span class="mono">1</span>Свойства</a></li>
+      <li><a href="#flow"><span class="mono">2</span>Поток обработки</a></li>
+      <li><a href="#algo"><span class="mono">3</span>Алгоритм по шагам</a></li>
+      <li><a href="#limits"><span class="mono">4</span>Границы и проверки</a></li>
+      <li><a href="#sample"><span class="mono">5</span>Пример события</a></li>
+    </ol>
+
+    <h2 class="cap">Как читать утверждения</h2>
+    <dl class="onpage__key">
+      <div class="is-fact"><dt><svg class="mark" aria-hidden="true"><use href="#m-fact"/></svg>Проверено</dt><dd>измерено в лаборатории, есть протокол</dd></div>
+      <div class="is-att"><dt><svg class="mark" aria-hidden="true"><use href="#m-att"/></svg>Гипотеза</dt><dd>ожидаем, но ещё не измерили</dd></div>
+      <div class="is-prob"><dt><svg class="mark" aria-hidden="true"><use href="#m-prob"/></svg>Граница</dt><dd>этого программа не может</dd></div>
+    </dl>
+
+    <h2 class="cap">Страница</h2>
+    <dl class="onpage__meta">
+      <div><dt>обновлена</dt><dd class="mono">04.12.2026</dd></div>
+      <div><dt>сборка ОС</dt><dd class="mono">26200.9974</dd></div>
+      <div><dt>модуль</dt><dd class="mono">r13-etw</dd></div>
+    </dl>
+  </aside>
+</div>
+</body>
+</html>

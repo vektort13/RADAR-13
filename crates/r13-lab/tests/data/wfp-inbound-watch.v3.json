@@ -1,0 +1,82 @@
+{
+  "b_port_scanning_bit_set": {
+    "passive": {
+      "by_origin_direction": {
+        "other_filter/inbound": 4,
+        "port_scan_prevention/inbound": 90,
+        "port_scan_prevention/outbound": 6
+      },
+      "delivery_latency": {
+        "count": 100,
+        "max_ms": 1000,
+        "mean_ms": 800,
+        "min_ms": 30
+      },
+      "drops": 100,
+      "scan_prevention_port_fields": {
+        "icmp/local_unreported/remote_unreported": 6,
+        "tcp/local_registered/remote_256_or_more": 78,
+        "udp/local_dynamic/remote_53": 12
+      }
+    },
+    "reply_shaped_drops": 15,
+    "run_utc": "2026-01-01T00:00:00Z"
+  },
+  "checks": [
+    { "check": "B.no_radar13_objects_before", "pass": true },
+    { "check": "B.no_radar13_objects_after", "pass": true },
+    { "check": "B.net_events_collected", "pass": true },
+    { "check": "B.builtin_layer_ids_match_engine", "pass": true },
+    { "check": "B.port_scanning_prevention_filters_found", "pass": true },
+    { "check": "B.bit_set_as_found_and_never_written", "pass": true },
+    { "check": "B.every_event_is_a_classify_drop", "pass": true },
+    { "check": "B.no_lookup_errors", "pass": true },
+    { "check": "B.no_events_lost_after_delivery", "pass": true },
+    { "check": "B.no_own_filter_drops", "pass": true },
+    { "check": "B.inbound_port_scanning_drops_reported_with_the_bit_set", "pass": true },
+    { "check": "B.local_probes_cause_no_port_scanning_drops", "pass": true },
+    { "check": "B.per_remote_tally_not_saturated", "pass": true },
+    { "check": "A.bit_off_measurement_kept", "pass": true },
+    { "check": "A_repeat.bit_off_measurement_kept", "pass": true }
+  ],
+  "counts": {
+    "alerts_with_reply_rule": { "internet/scanner": 2 },
+    "alerts_without_reply_rule": { "internet/port_sweep": 1, "internet/scanner": 3 },
+    "drops": 100,
+    "inbound_port_scanning_drops": 90,
+    "reply_shaped_drops": 15
+  },
+  "earlier_bit_on_runs": [
+    {
+      "drops": 200,
+      "inbound_port_scanning_drops": 180,
+      "measured_utc": "2025-12-31T00:00:00Z",
+      "reply_shaped_drops": null,
+      "scan_prevention_by_protocol_and_remote_port": { "tcp/remote_256_or_more": 170, "udp/remote_53": 10 }
+    }
+  ],
+  "internal_consistency": [
+    { "check": "reply_rule_counts_add_up", "pass": true },
+    { "check": "no_alert_with_the_rule_from_a_remote_whose_eligible_drops_were_all_reply_shaped", "pass": true }
+  ],
+  "scan_detector": {
+    "alerts_by_scope_kind": { "internet/scanner": 2 },
+    "fed_attempts": 79,
+    "reply_shape_rule": {
+      "eligible_attempts": 94,
+      "reply_shaped_by_protocol_and_remote_port": { "udp/53": 15 },
+      "reply_shaped_drops": 15
+    },
+    "with_reply_rule": {
+      "alerts_by_scope_kind": { "internet/scanner": 2 },
+      "attempts_fed": 79
+    },
+    "without_reply_rule": {
+      "alerts_by_scope_kind": { "internet/port_sweep": 1, "internet/scanner": 3 },
+      "attempts_fed": 94
+    }
+  },
+  "schema": "radar13.lab.wfp_inbound_watch",
+  "verdict": "pass",
+  "version": 3
+}

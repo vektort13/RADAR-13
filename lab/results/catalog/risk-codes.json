@@ -1,0 +1,569 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "level": "info",
+      "min_score": 0
+    },
+    {
+      "level": "attention",
+      "min_score": 30
+    },
+    {
+      "level": "suspicious",
+      "min_score": 60
+    }
+  ],
+  "mitigation_cap": 25,
+  "groups": [
+    {
+      "code": "identity",
+      "explanation": "Who signed the program file, that nobody did, or that this could not be established."
+    },
+    {
+      "code": "location",
+      "explanation": "Where the program file is and how old it is."
+    },
+    {
+      "code": "context",
+      "explanation": "The situation of the process at the time of the action."
+    },
+    {
+      "code": "action",
+      "explanation": "The observed call itself."
+    },
+    {
+      "code": "pattern",
+      "explanation": "A correlation with the application's earlier behaviour. A hypothesis, never a proven fact."
+    },
+    {
+      "code": "finding",
+      "explanation": "A finding about network traffic that reached this computer, not about one of its programs."
+    },
+    {
+      "code": "limit",
+      "explanation": "An adjustment made by the scoring rules themselves."
+    }
+  ],
+  "reasons": [
+    {
+      "code": "unsigned",
+      "weight": 20,
+      "group": "identity",
+      "explanation": "The signature check completed: the file carries no embedded signature and no catalog lists it."
+    },
+    {
+      "code": "signature_untrusted",
+      "weight": 25,
+      "group": "identity",
+      "explanation": "The file is signed, but its certificate chain did not validate to a trusted root."
+    },
+    {
+      "code": "signature_trusted",
+      "weight": -15,
+      "group": "identity",
+      "explanation": "The file is signed and the chain validated to a trusted root. A signature is one input to trust, not trust itself."
+    },
+    {
+      "code": "signer_microsoft_windows",
+      "weight": -10,
+      "group": "identity",
+      "explanation": "The trusted signature belongs to a Windows component certificate (\"Microsoft Windows\" or \"Microsoft Windows Publisher\")."
+    },
+    {
+      "code": "signature_unknown",
+      "weight": 20,
+      "group": "identity",
+      "explanation": "The signature could not be established: it was not checked or the check failed, for example because the file could not be read. Unknown is not the same as unsigned and is not treated as benign."
+    },
+    {
+      "code": "temp_path",
+      "weight": 25,
+      "group": "location",
+      "explanation": "The program runs from a temporary directory."
+    },
+    {
+      "code": "user_profile_path",
+      "weight": 10,
+      "group": "location",
+      "explanation": "The program runs from a user profile, where files can be replaced without elevation."
+    },
+    {
+      "code": "program_data_path",
+      "weight": 10,
+      "group": "location",
+      "explanation": "The program runs from ProgramData."
+    },
+    {
+      "code": "other_path",
+      "weight": 5,
+      "group": "location",
+      "explanation": "The program runs from a location outside the standard installation directories."
+    },
+    {
+      "code": "unknown_path",
+      "weight": 5,
+      "group": "location",
+      "explanation": "The location of the program could not be classified."
+    },
+    {
+      "code": "program_files_path",
+      "weight": -5,
+      "group": "location",
+      "explanation": "The program is installed under Program Files."
+    },
+    {
+      "code": "system_path",
+      "weight": -10,
+      "group": "location",
+      "explanation": "The program is located under the Windows directory."
+    },
+    {
+      "code": "file_age_under_1_day",
+      "weight": 15,
+      "group": "location",
+      "explanation": "The program file is less than one day old."
+    },
+    {
+      "code": "file_age_under_7_days",
+      "weight": 8,
+      "group": "location",
+      "explanation": "The program file is less than seven days old."
+    },
+    {
+      "code": "no_visible_window",
+      "weight": 15,
+      "group": "context",
+      "explanation": "The process had no visible window when it used the clipboard or the keyboard."
+    },
+    {
+      "code": "session_zero",
+      "weight": 0,
+      "group": "context",
+      "explanation": "The process runs in session 0, where no program has a window on the user's desktop; window visibility was not evaluated."
+    },
+    {
+      "code": "kbd_hook_low_level",
+      "weight": 30,
+      "group": "action",
+      "explanation": "Installed a low-level keyboard hook (WH_KEYBOARD_LL), which receives every keystroke of the session."
+    },
+    {
+      "code": "kbd_hook_low_level_failed",
+      "weight": 15,
+      "group": "action",
+      "explanation": "Tried to install a low-level keyboard hook (WH_KEYBOARD_LL); the call failed."
+    },
+    {
+      "code": "kbd_hook_journal_record",
+      "weight": 30,
+      "group": "action",
+      "explanation": "Installed a journal record hook (WH_JOURNALRECORD), which receives every input message of the session."
+    },
+    {
+      "code": "kbd_hook_journal_record_failed",
+      "weight": 15,
+      "group": "action",
+      "explanation": "Tried to install a journal record hook (WH_JOURNALRECORD); the call failed. Windows 11 no longer supports journal hooks."
+    },
+    {
+      "code": "kbd_hook_keyboard",
+      "weight": 20,
+      "group": "action",
+      "explanation": "Installed a keyboard hook (WH_KEYBOARD)."
+    },
+    {
+      "code": "kbd_hook_keyboard_failed",
+      "weight": 10,
+      "group": "action",
+      "explanation": "Tried to install a keyboard hook (WH_KEYBOARD); the call failed."
+    },
+    {
+      "code": "kbd_hook_getmessage",
+      "weight": 10,
+      "group": "action",
+      "explanation": "Installed a message hook (WH_GETMESSAGE), which sees posted messages, keystrokes included."
+    },
+    {
+      "code": "kbd_hook_getmessage_failed",
+      "weight": 5,
+      "group": "action",
+      "explanation": "Tried to install a message hook (WH_GETMESSAGE); the call failed."
+    },
+    {
+      "code": "kbd_hook_message_filter",
+      "weight": 10,
+      "group": "action",
+      "explanation": "Installed a WH_CBT, WH_MSGFILTER, WH_SYSMSGFILTER or WH_DEBUG hook from a module outside Windows: it is handed the key messages of the threads its module is loaded into."
+    },
+    {
+      "code": "kbd_hook_message_filter_failed",
+      "weight": 5,
+      "group": "action",
+      "explanation": "Tried to install a WH_CBT, WH_MSGFILTER, WH_SYSMSGFILTER or WH_DEBUG hook from a module outside Windows; the call failed."
+    },
+    {
+      "code": "windows_hook_other",
+      "weight": 0,
+      "group": "action",
+      "explanation": "Called SetWindowsHookEx in a way that cannot see keystrokes. Information only."
+    },
+    {
+      "code": "raw_input_sink_hidden",
+      "weight": 30,
+      "group": "action",
+      "explanation": "Registered for raw keyboard input delivered in the background (RIDEV_INPUTSINK or RIDEV_EXINPUTSINK) from a thread with no visible window."
+    },
+    {
+      "code": "raw_input_sink_hidden_failed",
+      "weight": 15,
+      "group": "action",
+      "explanation": "Tried to register for background raw keyboard input from a thread with no visible window; the call failed."
+    },
+    {
+      "code": "raw_input_sink_visible",
+      "weight": 12,
+      "group": "action",
+      "explanation": "Registered for raw keyboard input delivered in the background from a thread that has a visible window."
+    },
+    {
+      "code": "raw_input_sink_visible_failed",
+      "weight": 6,
+      "group": "action",
+      "explanation": "Tried to register for background raw keyboard input from a thread that has a visible window; the call failed."
+    },
+    {
+      "code": "raw_input_foreground",
+      "weight": 5,
+      "group": "action",
+      "explanation": "Registered for raw keyboard input delivered only while the program is in the foreground."
+    },
+    {
+      "code": "raw_input_foreground_failed",
+      "weight": 2,
+      "group": "action",
+      "explanation": "Tried to register for foreground raw keyboard input; the call failed."
+    },
+    {
+      "code": "raw_input_remove",
+      "weight": 0,
+      "group": "action",
+      "explanation": "Withdrew a raw keyboard input registration (RIDEV_REMOVE)."
+    },
+    {
+      "code": "raw_input_other_device",
+      "weight": 0,
+      "group": "action",
+      "explanation": "Registered for raw input from a device class that does not include keyboards."
+    },
+    {
+      "code": "key_state_polling",
+      "weight": 25,
+      "group": "action",
+      "explanation": "Polls key state while in the background."
+    },
+    {
+      "code": "key_state_polling_heavy",
+      "weight": 10,
+      "group": "action",
+      "explanation": "The provider counted at least 1000 background key-state calls in one report."
+    },
+    {
+      "code": "clipboard_read",
+      "weight": 10,
+      "group": "action",
+      "explanation": "Asked for clipboard data. The request has already been made; what was requested and whether data came back is not known."
+    },
+    {
+      "code": "clipboard_read_repeated",
+      "weight": 10,
+      "group": "action",
+      "explanation": "The same application read the clipboard on at least 3 earlier occasions within the last hour."
+    },
+    {
+      "code": "clipboard_read_many_calls",
+      "weight": 10,
+      "group": "action",
+      "explanation": "Asked for the same clipboard content at least 100 times in one record. One paste is a handful of requests."
+    },
+    {
+      "code": "clipboard_read_own_data",
+      "weight": 0,
+      "group": "action",
+      "explanation": "Read clipboard data that the same process had placed there."
+    },
+    {
+      "code": "clipboard_write",
+      "weight": 5,
+      "group": "action",
+      "explanation": "Put data, or a promise to supply data later, on the clipboard."
+    },
+    {
+      "code": "clipboard_write_suspected_rewrite",
+      "weight": 5,
+      "group": "action",
+      "explanation": "A call first taken for Windows converting a text format for this reader now looks like a write of its own: the clipboard changed afterwards and no other program was seen writing. A hypothesis."
+    },
+    {
+      "code": "clipboard_write_render",
+      "weight": 0,
+      "group": "action",
+      "explanation": "Supplied clipboard data it had promised earlier because another program asked for it. Part of its earlier copy, not a new write."
+    },
+    {
+      "code": "clipboard_write_denied",
+      "weight": 0,
+      "group": "action",
+      "explanation": "Tried to write the clipboard; a job restriction refused the call. Information only."
+    },
+    {
+      "code": "net_existing_connection_cut",
+      "weight": 0,
+      "group": "action",
+      "explanation": "A connection that already existed was cut by a restriction installed afterwards. A consequence of the restriction, not a new connection attempt."
+    },
+    {
+      "code": "first_network_after_collection",
+      "weight": 25,
+      "group": "pattern",
+      "explanation": "First outbound network attempt after a quiet period, made after the application used the clipboard or the keyboard. A correlation, not proof of what was sent."
+    },
+    {
+      "code": "clipboard_to_shell",
+      "weight": 30,
+      "group": "pattern",
+      "explanation": "A shell or script host read the clipboard shortly after a browser wrote it (the paste-and-run lure pattern)."
+    },
+    {
+      "code": "clipper_suspect",
+      "weight": 30,
+      "group": "pattern",
+      "explanation": "The clipboard appears to have been replaced by this application right after it read it, or the application repeatedly wrote the clipboard right after another one did. The content is never seen, so this is a hypothesis."
+    },
+    {
+      "code": "repeated_background_read",
+      "weight": 10,
+      "group": "pattern",
+      "explanation": "Read the clipboard on at least 5 separate occasions within 10 minutes."
+    },
+    {
+      "code": "net.scan_lan",
+      "weight": 60,
+      "group": "finding",
+      "explanation": "An address on the local network sent packets to several ports of this computer and Windows refused them. Unusual on a home network and worth a look; not proof of an attack."
+    },
+    {
+      "code": "net.scan_internet",
+      "weight": 0,
+      "group": "finding",
+      "explanation": "An address on the internet sent packets to several ports of this computer and Windows refused them. Public addresses are scanned all the time, so this is kept in the history only."
+    },
+    {
+      "code": "mitigation_cap",
+      "weight": null,
+      "group": "limit",
+      "explanation": "Mitigating facts such as a trusted signature may lower a score by at most 25 points and never offset a pattern; the excess was given back."
+    }
+  ],
+  "patterns": [
+    {
+      "code": "first_network_after_collection",
+      "weight": 25,
+      "evidence": "hypothesis",
+      "explanation": "First outbound network attempt after a quiet period, made after the application used the clipboard or the keyboard. A correlation, not proof of what was sent.",
+      "alternatives": [
+        "update_check",
+        "cloud_sync",
+        "unrelated_network_activity"
+      ]
+    },
+    {
+      "code": "clipboard_to_shell",
+      "weight": 30,
+      "evidence": "hypothesis",
+      "explanation": "A shell or script host read the clipboard shortly after a browser wrote it (the paste-and-run lure pattern).",
+      "alternatives": [
+        "user_pasted_own_command"
+      ]
+    },
+    {
+      "code": "clipper_suspect",
+      "weight": 30,
+      "evidence": "hypothesis",
+      "explanation": "The clipboard appears to have been replaced by this application right after it read it, or the application repeatedly wrote the clipboard right after another one did. The content is never seen, so this is a hypothesis.",
+      "alternatives": [
+        "clipboard_cleared_by_another_program",
+        "clipboard_manager",
+        "remote_desktop_client"
+      ]
+    },
+    {
+      "code": "repeated_background_read",
+      "weight": 10,
+      "evidence": "hypothesis",
+      "explanation": "Read the clipboard on at least 5 separate occasions within 10 minutes.",
+      "alternatives": [
+        "clipboard_manager",
+        "remote_desktop_client"
+      ]
+    }
+  ],
+  "clipper_bases": [
+    {
+      "code": "read_then_rewrite",
+      "explanation": "The clipboard changed right after the application read it, and no other program's write explains the change. Clearing the clipboard is invisible to the sensor, so another program may have changed it."
+    },
+    {
+      "code": "follow_up_write",
+      "explanation": "The application wrote the clipboard at most 1500 ms after another application did, and it was at least the second such input within an hour."
+    }
+  ],
+  "alternatives": [
+    {
+      "code": "hotkey_utility",
+      "explanation": "A hotkey or macro utility that waits for key combinations.",
+      "triggers": [
+        "kbd.hook",
+        "kbd.poll"
+      ]
+    },
+    {
+      "code": "accessibility_tool",
+      "explanation": "An accessibility tool such as a screen reader or an on-screen keyboard.",
+      "triggers": [
+        "kbd.hook"
+      ]
+    },
+    {
+      "code": "game_overlay",
+      "explanation": "A game overlay or launcher that waits for its shortcut.",
+      "triggers": [
+        "kbd.hook"
+      ]
+    },
+    {
+      "code": "keyboard_layout_switcher",
+      "explanation": "A keyboard layout or input method switcher.",
+      "triggers": [
+        "kbd.hook"
+      ]
+    },
+    {
+      "code": "game",
+      "explanation": "A game or another program that reads the keyboard directly for its controls.",
+      "triggers": [
+        "kbd.raw",
+        "kbd.poll"
+      ]
+    },
+    {
+      "code": "media_keys_handler",
+      "explanation": "A program that handles media keys.",
+      "triggers": [
+        "kbd.raw"
+      ]
+    },
+    {
+      "code": "clipboard_manager",
+      "explanation": "A clipboard manager, which reads every copy and can put earlier entries back.",
+      "triggers": [
+        "clip.read",
+        "clipper_suspect",
+        "repeated_background_read"
+      ]
+    },
+    {
+      "code": "password_manager",
+      "explanation": "A password manager that fills or clears the clipboard.",
+      "triggers": [
+        "clip.read"
+      ]
+    },
+    {
+      "code": "remote_desktop_client",
+      "explanation": "A remote desktop program that synchronises the clipboard between two computers.",
+      "triggers": [
+        "clip.read",
+        "clipper_suspect",
+        "repeated_background_read"
+      ]
+    },
+    {
+      "code": "office_app",
+      "explanation": "An office application that looks at the clipboard to offer paste options.",
+      "triggers": [
+        "clip.read"
+      ]
+    },
+    {
+      "code": "any_copy_action",
+      "explanation": "An ordinary copy made in the program by the user.",
+      "triggers": [
+        "clip.write"
+      ]
+    },
+    {
+      "code": "update_check",
+      "explanation": "A periodic update check.",
+      "triggers": [
+        "first_network_after_collection"
+      ]
+    },
+    {
+      "code": "cloud_sync",
+      "explanation": "Synchronisation with a cloud service.",
+      "triggers": [
+        "first_network_after_collection"
+      ]
+    },
+    {
+      "code": "unrelated_network_activity",
+      "explanation": "Network activity of the program that has nothing to do with what it read.",
+      "triggers": [
+        "first_network_after_collection"
+      ]
+    },
+    {
+      "code": "user_pasted_own_command",
+      "explanation": "The user copied a command on purpose and pasted it into the shell.",
+      "triggers": [
+        "clipboard_to_shell"
+      ]
+    },
+    {
+      "code": "clipboard_cleared_by_another_program",
+      "explanation": "Another program cleared or changed the clipboard; clearing the clipboard is invisible to the sensor.",
+      "triggers": [
+        "clipper_suspect"
+      ]
+    },
+    {
+      "code": "device_discovery",
+      "explanation": "A printer, media device, game console or another computer looking for services on the local network.",
+      "triggers": [
+        "net.scan_lan"
+      ]
+    },
+    {
+      "code": "network_monitoring_tool",
+      "explanation": "A network inventory or monitoring tool, for example one the administrator of the network runs.",
+      "triggers": [
+        "net.scan_lan"
+      ]
+    },
+    {
+      "code": "owner_security_scan",
+      "explanation": "A port or vulnerability scan run on purpose by the owner or administrator of the network.",
+      "triggers": [
+        "net.scan_lan"
+      ]
+    },
+    {
+      "code": "internet_background_scanning",
+      "explanation": "Research projects, search engines and botnets scan every public address continuously; the scan was not necessarily aimed at this computer.",
+      "triggers": [
+        "net.scan_internet"
+      ]
+    }
+  ]
+}

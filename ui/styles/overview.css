@@ -1,0 +1,333 @@
+/* RADAR-13 · view 01 «Обзор».
+ *
+ * The top band answers two questions that are never merged into one score:
+ *   citron  — what happened (records of the last 60 minutes that need attention)
+ *   cobalt  — how we observe (how many sources work right now)
+ * and, next to the cobalt field, the numbered list of those sources.
+ * Below: the activity of the last 60 minutes and the feed of significant events,
+ * across the whole sheet. While a prompt card is open (body.has-prompts) the
+ * blocks keep clear of the right column the card floats in (shell.css).
+ *
+ * Paper covers at least two thirds of every screen, the first one included: the
+ * fields are as tall as their content (the giant numeral scales with the window
+ * height) and no wider than --field-max; the sources list is kept compact so it
+ * never makes the band taller than the two answers.
+ */
+
+/* ---------- Top band ---------- */
+.ov__top {
+  display: grid;
+  grid-template-columns: minmax(0, var(--field-max)) minmax(0, var(--field-max)) minmax(var(--side-fluid), 1fr);
+  align-items: stretch;
+}
+.ov__top > :last-child { max-width: calc(var(--side-w) + 200px); }
+.ov__main { min-width: 0; padding-bottom: var(--s-16); }
+.ov__slot { display: grid; min-width: 0; }
+.ov__block .block__head { align-items: center; }
+.ov__block .block__title { align-self: baseline; }
+@media (max-width: 1439px) { .ov__block .block__sub { display: block; margin: 4px 0 0; white-space: normal; } }
+
+/* what RADAR-13 knows about the network: shown next to network records (decision 0010) */
+.ov__net:empty { display: none; }
+.ovnet { margin: var(--s-4) var(--s-6) 0 var(--gutter-w); max-width: 76ch; }
+.ovnet__title { display: flex; align-items: center; gap: var(--s-2); color: var(--cobalt-text); font-weight: 700; }
+.ovnet .honest { margin-top: var(--s-2); }
+.feed__stale { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--unknown-text); font-weight: 600; }
+
+/* ---------- An answer field ---------- */
+.ans {
+  position: relative; container-type: inline-size;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: min(300px, 36vh);
+}
+.ans--what { background: var(--citron); color: var(--ink); }
+.ans--how { background: var(--cobalt); color: #fff; }
+.ans__head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) 0 var(--s-6);
+}
+.ans__head .kicker { font-weight: 700; }
+.ans__win { font: 500 condensed var(--fs-tiny)/1.2 var(--font-mono); letter-spacing: .04em; white-space: nowrap; }
+/* Both fields hang their content from the same line under the kicker: the numerals and the headings of the
+ * two answers share their tops whatever the length of the text or the height of the foot (rule 2: a pair). */
+.ans__main { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-5) var(--s-4) var(--s-6); min-width: 0; }
+.ans__num {
+  display: flex; align-items: baseline; gap: var(--s-2);
+  font: 900 min(var(--fs-giant), 14vh)/.82 var(--font-display); letter-spacing: -.05em;
+  margin-left: -.045em; white-space: nowrap;
+}
+.ans__num small { font: 800 clamp(22px, 9cqw, 34px)/1 var(--font-display); letter-spacing: -.02em; }
+.ans__num .ans__ge { font: 800 clamp(22px, 9cqw, 34px)/1 var(--font-display); letter-spacing: 0; align-self: center; margin-right: -2px; }
+/* A figure fits its field: the room of the line (the field less its padding, less «≥» or «из 7» beside the
+ * figure; beside the text in a wide field, under half of it) divided by the figure's width in digits
+ * (--fig-ch, dom.js figure()); never larger than the giant size. A digit of Unbounded Black is about .8 em. */
+.ans__num { --fig-room: calc(100cqw - var(--s-6) - var(--s-5)); }
+.ans__num:has(.ans__ge) { --fig-room: calc(100cqw - var(--s-6) - var(--s-5) - clamp(22px, 9cqw, 34px) - var(--s-2)); }
+.ans__num:has(small) { --fig-room: calc(100cqw - var(--s-6) - var(--s-5) - 3 * clamp(22px, 9cqw, 34px) - var(--s-2)); }
+.ans__num .fig { font-size: min(1em, calc(var(--fig-room) / (var(--fig-ch, 1) * .8))); }
+.ans__say { font: 700 var(--fs-lead)/1.25 var(--font-body); letter-spacing: -.008em; text-wrap: balance; max-width: 22em; }
+.ans__note { margin-top: var(--s-2); font: 400 var(--fs-small)/1.45 var(--font-body); max-width: 40em; text-wrap: pretty; }
+.ans--what .ans__note { color: var(--ink); }
+/* suspicious incidents still waiting for a question (model v5): one line, set apart by a rule and weight */
+.ans__note.ans__digest { margin-top: var(--s-1); padding-top: var(--s-1); border-top: 1px solid var(--ink); font-weight: 600; cursor: help; }
+/* the short form of the facts that qualify a number, for a low window only (there the full note steps aside) */
+.ans__note.ans__fact { display: none; }
+.ans--how .ans__note { color: #fff; }
+@container (min-width: 600px) {
+  .ans__main { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: var(--s-6); }
+  .ans__main > .ans__text { padding-top: var(--s-2); }
+  .ans__text { max-width: 30em; }
+  /* the figure shares the line with the text: it keeps to under half of the field */
+  .ans__main > .ans__num { --fig-room: 44cqw; }
+  .ans__main > .ans__num:has(.ans__ge, small) { --fig-room: calc(44cqw - 3 * clamp(22px, 9cqw, 34px)); }
+}
+@container (max-width: 339px) {
+  .ans__say { font-size: 17px; }
+  .ans__head { padding-left: var(--s-4); padding-right: var(--s-4); }
+  .ans__main { padding-left: var(--s-4); padding-right: var(--s-4); }
+}
+
+/* the foot of the citron field: what the number is made of */
+.ans__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-5) var(--s-4) var(--s-6); min-height: 44px; align-content: flex-end; }
+.ans__chips .chip { background: var(--n-0); }
+.ans__chips .chip .mark { color: var(--s-text); }
+.ans__chips .chip.is-zero { background: transparent; box-shadow: inset 0 0 0 1px var(--citron-edge); color: var(--ink); font-weight: 500; }
+.ans__chips .chip.is-zero .mark { color: var(--ink); }
+@container (max-width: 339px) { .ans__chips { padding-left: var(--s-4); padding-right: var(--s-4); } .ans__chips .chip { padding: 0 var(--s-2) 0 6px; } }
+
+/* the foot of the cobalt field: one segment per source; a source that does not work is cut out of the field and hatched */
+.ans__segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 44px; border-top: 1px solid var(--line-on-cobalt); }
+.seg-src { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--s-1); min-width: 0; color: #fff; }
+.seg-src + .seg-src { border-left: 1px solid var(--line-on-cobalt); }
+.seg-src__n { font: 700 condensed 12px/1 var(--font-mono); }
+.seg-src .mark { color: currentColor; }
+.seg-src.is-problem { background: var(--hatch), var(--problem-tint); color: var(--problem-text); }
+/* with losses: half the segment still cobalt, the rest cut out and hatched; the gradient is laid from the border box so no hatch shows at its edge */
+.seg-src.is-partial { background: linear-gradient(135deg, var(--cobalt) 0 50%, transparent 50%), var(--hatch), var(--problem-tint); background-origin: border-box; color: var(--problem-text); }
+.seg-src.is-unknown { background: var(--hatch-quiet), var(--unknown-tint); color: var(--unknown-text); }
+/* narrowed by a setting (a quiet partial): half still cobalt, the rest under the cobalt hatch — not everything is seen, no problem */
+.seg-src.is-narrowed { background: linear-gradient(135deg, var(--cobalt) 0 50%, transparent 50%), var(--hatch-narrowed), var(--cobalt-soft); background-origin: border-box; color: var(--cobalt-text); }
+/* integrity not verified: the source still observes, so no hatch — the problem tint, its mark and a solid problem line */
+.seg-src.is-integrity { background: var(--problem-tint); box-shadow: inset 0 -4px 0 var(--problem-mid); color: var(--problem-text); }
+/* on a cut-out segment the numeral and the mark sit on one white plate: legible over any part of the hatch */
+.seg-src.is-problem, .seg-src.is-unknown, .seg-src.is-partial, .seg-src.is-narrowed, .seg-src.is-integrity { gap: 0; }
+.seg-src__plate { display: inline-flex; align-items: center; gap: var(--s-1); }
+.seg-src.is-problem .seg-src__plate, .seg-src.is-unknown .seg-src__plate, .seg-src.is-partial .seg-src__plate, .seg-src.is-narrowed .seg-src__plate, .seg-src.is-integrity .seg-src__plate {
+  padding: 2px 4px; background: var(--n-0); border-radius: 3px;
+}
+@container (max-width: 239px) { .seg-src .mark { display: none; } }
+
+/* the unknown presentation: both fields, whenever the status is not fresh */
+.ans--unknown { background: var(--unknown-tint); color: var(--ink); outline: 2px dotted var(--unknown-mid); outline-offset: -2px; }
+.ans--unknown .ans__num { color: var(--unknown-text); }
+.ans--unknown .ans__note { color: var(--n-700); }
+.ans--unknown .ans__head { color: var(--unknown-text); }
+.ans--unknown .ans__segs { border-top: 2px dotted var(--unknown-mid); margin: 0 2px 2px; }
+.ans--unknown .seg-src { color: var(--unknown-text); background: none; }
+.ans--unknown .seg-src + .seg-src { border-left: 2px dotted var(--unknown-mid); }
+.ans--unknown .ans__chips .chip { background: var(--n-0); outline: 1.5px dotted var(--unknown-mid); outline-offset: -1.5px; color: var(--n-700); }
+.ans__aged { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); font: 600 condensed var(--fs-tiny)/1.3 var(--font-mono); letter-spacing: .03em; color: var(--unknown-text); }
+
+/* ---------- Sources: the seven numbered lines behind the cobalt answer ----------
+ * Seven sources since model v4 (wfp_inbound): the lines are tight so that the list does not make the
+ * band taller than the two answers (paper keeps its two thirds of the first screen). */
+.srcs { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; padding: var(--s-3) var(--s-5) var(--s-2) var(--s-5); border-bottom: var(--rule-hair); }
+.srcs__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); color: var(--n-700); }
+.srcs__head .kicker { font-weight: 700; color: var(--ink); }
+.srcs__list { display: flex; flex-direction: column; flex: 1; justify-content: flex-start; }
+/* one line per source: n · mark · name · (age) state word; the reason (when there is one) under the name */
+.src {
+  display: grid; grid-template-columns: 16px 20px max-content minmax(0, 1fr); column-gap: var(--s-2); align-items: baseline;
+  position: relative; padding: 4px 0; border-top: var(--rule-hair);
+}
+.src > * { grid-row: 1; }
+.src__n { grid-column: 1; font: 600 condensed 12px/20px var(--font-mono); color: var(--n-600); text-align: right; }
+.src > .mark { grid-column: 2; align-self: start; margin-top: 2px; }
+.src__name { grid-column: 3; font: 600 var(--fs-ui)/20px var(--font-body); min-width: 0; }
+.src__side { grid-column: 4; display: flex; flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 0 var(--s-2); min-width: 0; }
+.src__side .sword { white-space: nowrap; }
+.src__age { font: 500 condensed 12px/20px var(--font-mono); color: var(--n-600); white-space: nowrap; }
+.src > .src__why { grid-row: 2; grid-column: 3 / -1; margin-top: 0; font: 400 var(--fs-small)/1.32 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+/* a narrow column: the age is still read, not printed (the Health view shows it) */
+@container (max-width: 419px) {
+  .src__age { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.src.s-problem .src__name, .src.s-unknown .src__name { font-weight: 700; }
+.srcs__foot { margin-top: var(--s-2); padding-top: var(--s-2); border-top: var(--rule-hair); font: 400 var(--fs-small)/1.4 var(--font-body); color: var(--n-700); display: flex; justify-content: space-between; gap: var(--s-3); align-items: baseline; }
+
+/* ---------- Activity chart ---------- */
+.act { position: relative; }
+.act__legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-6) 0 var(--gutter-w); font: 400 var(--fs-small)/1.3 var(--font-body); color: var(--n-700); }
+.act__key { display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+.act__sum { margin-left: auto; font: 600 condensed var(--fs-tiny)/1.2 var(--font-mono); letter-spacing: .03em; color: var(--ink); white-space: nowrap; }
+.act__sw { width: 18px; height: 10px; flex: none; }
+.act__sw--bar { background: var(--cobalt); }
+.act__sw--hard { background: var(--hatch), var(--problem-tint); outline: 1px solid var(--problem-mid); outline-offset: -1px; }
+.act__sw--partial { background: var(--hatch-partial), var(--problem-tint); outline: 1px solid var(--problem-mid); outline-offset: -1px; }
+.act__sw--soft { background: var(--hatch-quiet), var(--n-50); outline: 1px solid var(--n-400); outline-offset: -1px; }
+.act__sw--narrowed { background: var(--hatch-narrowed), var(--cobalt-soft); outline: 1px solid var(--cobalt); outline-offset: -1px; }
+.act__sw--now { width: 10px; height: 10px; border-radius: 50%; background: var(--citron); outline: 1.5px solid var(--ink); }
+.act__plot { position: relative; margin-top: var(--s-2); outline: none; }
+.act__plot:focus-visible { outline: none; }
+.act__plot:focus-visible .act__frame { stroke: var(--peony); stroke-width: 3; }
+.act__svg { display: block; width: 100%; overflow: visible; }
+.act__hint { padding: var(--s-2) var(--s-6) 0 var(--gutter-w); font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); }
+.act__hint b { font-weight: 600; color: var(--ink); }
+.act__hint kbd { font-size: 11px; padding: 1px 4px; border: 1px solid var(--n-300); border-radius: 4px; background: var(--n-0); color: var(--ink); }
+.act__foot { display: flex; flex-wrap: wrap; gap: 4px var(--s-4); padding: var(--s-2) var(--s-6) 0 var(--gutter-w); font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); }
+.act__tablewrap { margin: var(--s-3) var(--s-6) 0 var(--gutter-w); --tbl-max: 372px; }
+
+/* svg parts */
+.c-grid { stroke: var(--n-300); stroke-width: 1; shape-rendering: crispEdges; }
+.c-base { stroke: var(--n-500); stroke-width: 1; shape-rendering: crispEdges; }
+.c-tick { font: 500 11px/1 var(--font-mono); font-stretch: 75%; fill: var(--n-600); font-variant-numeric: tabular-nums; }
+.c-tick--x { text-anchor: middle; }
+.c-tick--y { text-anchor: end; }
+.c-ytitle { font: 500 11px/1 var(--font-mono); font-stretch: 75%; fill: var(--n-600); letter-spacing: .08em; text-transform: uppercase; }
+.c-bar { fill: var(--cobalt); }
+.c-bar--open { fill: var(--cobalt-soft); stroke: var(--cobalt); stroke-width: 1.5; shape-rendering: auto; }
+.c-gap--hard { fill: url(#r13-hatch); }
+.c-gap--partial { fill: url(#r13-hatch-partial); }
+.c-gap--soft { fill: url(#r13-hatch-quiet); }
+.c-gap--narrowed { fill: url(#r13-hatch-narrowed); }
+/* the hatch lines alone, laid over the cells of a stretch that was not fully observed: a count never hides its gap */
+.c-gap-over--hard { fill: url(#r13-hatch-lines); pointer-events: none; }
+.c-gap-over--partial { fill: url(#r13-hatch-partial-lines); pointer-events: none; }
+.c-gap-over--soft { fill: url(#r13-hatch-quiet-lines); pointer-events: none; }
+.c-gap-over--narrowed { fill: url(#r13-hatch-narrowed-lines); pointer-events: none; }
+/* the service stopped on purpose (model v5): not observed, known and deliberate — the quiet cobalt hatch of «narrowed» */
+.c-gap--stopped { fill: url(#r13-hatch-narrowed); }
+.c-gap-over--stopped { fill: url(#r13-hatch-narrowed-lines); pointer-events: none; }
+/* before the journal's first record: no hatch, the lane gives way to the paper (nothing was promised there) */
+.c-before { fill: var(--paper); shape-rendering: crispEdges; }
+/* where the journal begins: a neutral dashed line and its words */
+.c-jstart { stroke: var(--n-600); stroke-width: 1; stroke-dasharray: 4 3; shape-rendering: crispEdges; }
+.c-jstart__label { font: 500 11px/1 var(--font-mono); font-stretch: 75%; fill: var(--n-700); letter-spacing: .04em; }
+.c-jstart__label--left { text-anchor: end; }
+.c-gapline { stroke: var(--problem-mid); stroke-width: 2; shape-rendering: crispEdges; }
+.c-lane { fill: var(--n-100); shape-rendering: crispEdges; }
+.c-cell { shape-rendering: crispEdges; }
+.c-cell--1 { fill: var(--cobalt-haze); }
+.c-cell--2 { fill: var(--cobalt-mid); }
+.c-cell--3 { fill: var(--cobalt); }
+.c-lanelabel { font: 500 12px/1 var(--font-body); fill: var(--ink); }
+.c-lanelabel--off { fill: var(--n-600); }
+/* the inbound-drops lane (model v4): packets Windows dropped, outside the column totals — the violet of observed facts */
+.c-lanelabel--in { fill: var(--fact-text); }
+/* steps 1 and 2 carry a violet edge (fact-mid, 3.4:1 on the lane): the tint alone is 1.04:1 and would read as empty */
+.c-cell--in1 { fill: var(--fact-tint); stroke: var(--fact-mid); stroke-width: 1; }
+.c-cell--in2 { fill: var(--fact-soft); stroke: var(--fact-mid); stroke-width: 1; }
+.c-cell--in3 { fill: var(--fact-mid); }
+.c-cell--unknown { fill: none; stroke: var(--unknown-mid); stroke-width: 1; stroke-dasharray: 1 2; }
+.c-insep { stroke: var(--n-300); stroke-width: 1; stroke-dasharray: 2 3; shape-rendering: crispEdges; }
+.c-lanetag { font: 500 12px/1 var(--font-mono); font-stretch: 75%; fill: var(--n-600); }
+.c-cover { fill: var(--cobalt-haze); shape-rendering: crispEdges; }
+.c-cover--unknown { fill: none; stroke: var(--unknown-mid); stroke-width: 1.5; stroke-dasharray: .01 4; stroke-linecap: round; }
+.c-now-line { stroke: var(--ink); stroke-width: 1.25; shape-rendering: crispEdges; }
+.c-now-dot { fill: var(--citron); stroke: var(--ink); stroke-width: 1.75; }
+.c-now-dot--unknown { fill: var(--n-0); stroke: var(--unknown-mid); stroke-dasharray: .01 3.2; stroke-linecap: round; stroke-width: 2; }
+.c-now-label { font: 700 11px/1 var(--font-mono); font-stretch: 75%; fill: var(--ink); letter-spacing: .06em; text-transform: uppercase; }
+.c-peak { font: 600 11px/1 var(--font-mono); font-stretch: 75%; fill: var(--ink); text-anchor: middle; }
+.c-cross { stroke: var(--ink); stroke-width: 1; shape-rendering: crispEdges; pointer-events: none; }
+.c-crossband { fill: var(--cobalt); opacity: .09; pointer-events: none; }
+.c-frame { fill: none; stroke: transparent; }
+.c-hit { fill: transparent; cursor: crosshair; }
+.c-stem { stroke: var(--s-mid, var(--n-500)); stroke-width: 1.5; fill: none; }
+.s-prevented .c-stem { stroke-width: 1; }
+.s-attention .c-stem { stroke-dasharray: 3 2.5; }
+.s-unknown .c-stem { stroke-dasharray: .01 3.4; stroke-linecap: round; stroke-width: 2; }
+.c-pin { cursor: pointer; outline: none; }
+.c-pin__box { fill: var(--n-0); stroke: var(--ink); stroke-width: 1.5; }
+.c-pin__n { font: 700 12px/1 var(--font-mono); font-stretch: 75%; fill: var(--ink); text-anchor: middle; }
+.c-pin:hover .c-pin__box, .c-pin.is-lit .c-pin__box { fill: var(--citron); }
+.c-pin:focus-visible .c-pin__box { stroke: var(--peony); stroke-width: 3; }
+.c-lanemark { color: var(--s-text); }
+.c-lanemark__bg { fill: var(--n-0); }
+.s-live .c-lanemark { color: var(--live-mid); }
+
+/* ---------- Feed of significant events ---------- */
+.feed { padding-right: var(--s-6); }
+.ev {
+  display: grid; grid-template-columns: var(--gutter-w) minmax(0, 1fr);
+  border-bottom: var(--rule-hair);
+  scroll-margin-top: calc(var(--mast-h) + var(--s-4));
+}
+.ev:last-child { border-bottom: 0; }
+.ev__when { display: grid; justify-items: start; align-content: start; row-gap: var(--s-2); padding: var(--s-4) 0 0 var(--s-6); }
+/* a range ("14:10–14:12") breaks after the dash rather than running into the row */
+.ev__time { font: 700 condensed var(--fs-small)/1.2 var(--font-mono); color: var(--ink); }
+.ev__time small { display: block; margin-top: var(--s-1); font: 500 condensed var(--fs-tiny)/1.2 var(--font-mono); color: var(--n-600); }
+.pin {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px;
+  border: 1.5px solid var(--ink); border-radius: 5px; background: var(--n-0);
+  font: 700 condensed 12px/1 var(--font-mono); color: var(--ink);
+}
+a.pin:hover, .ev.is-lit .pin { background: var(--citron); }
+.ev__body { --sline-pad: 16px; padding: var(--s-2) 0 var(--s-3) var(--sline-pad); margin: 0; min-width: 0; }
+.ev.s-problem .ev__body { background: linear-gradient(90deg, var(--problem-tint), transparent 62%); }
+.ev.is-lit .ev__body { background: var(--citron-soft); }
+.ev__top { display: flex; align-items: center; gap: var(--s-2); min-height: 20px; }
+.ev__count { font: 700 condensed var(--fs-micro)/1 var(--font-mono); color: var(--ink); padding: var(--s-1); background: var(--mist); border-radius: 4px; }
+.ev__cap { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s-1); font: 500 var(--fs-small)/1 var(--font-body); color: var(--n-600); white-space: nowrap; }
+.ev__say {
+  display: block; width: 100%; margin-top: var(--s-1); text-align: left;
+  font: 500 var(--fs-body)/1.42 var(--font-body); color: var(--ink); text-wrap: pretty;
+  border-radius: 4px;
+}
+.ev__say:hover { text-decoration: underline; text-decoration-color: var(--cobalt); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ev__say .ext { font-weight: 600; }
+.ev__meta { margin-top: 4px; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.ev__meta .sep { color: var(--n-400); padding: 0 var(--s-1); }
+.ev__why {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-2) var(--s-6);
+  margin-top: var(--s-3); padding: var(--s-3);
+  background: var(--attention-tint); border: 1.5px dashed var(--attention-mid); border-radius: var(--r-touch);
+}
+.ev__why h4 { font: 700 condensed var(--fs-micro)/1.2 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--attention-text); margin-bottom: var(--s-1); }
+.ev__why ul { display: grid; row-gap: 2px; font: 400 var(--fs-small)/1.42 var(--font-body); color: var(--ink); }
+.ev__why li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--s-2); }
+.ev__why li.is-plain { grid-template-columns: minmax(0, 1fr); }
+.ev__w { font: 700 condensed 12px/1.55 var(--font-mono); color: var(--attention-text); text-align: right; font-variant-numeric: tabular-nums; }
+.ev__why .ev__score { grid-column: 1 / -1; font: 400 var(--fs-small)/1.4 var(--font-body); color: var(--n-700); }
+.feed__empty { padding: var(--s-4) var(--s-6) var(--s-6) var(--gutter-w); }
+.feed__empty b { display: block; font: 700 var(--fs-h3)/1.3 var(--font-body); }
+.feed__empty p { margin-top: 4px; max-width: 60ch; font: 400 var(--fs-ui)/1.5 var(--font-body); color: var(--n-700); }
+.feed__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) var(--s-6) 0 var(--gutter-w); font: 400 var(--fs-small)/1.4 var(--font-body); color: var(--n-700); }
+
+/* ---------- Low window (a laptop at 125 %, a window of 640 px): the band keeps to its answers ----------
+ * Paper keeps its two thirds of the first screen: the explanatory notes of the fields and the reasons of
+ * the sources step aside (the list beside the cobalt field still names the state of every source, the
+ * reasons stay in the hints of the cobalt strip and in «Состояние защиты»). The note of an unknown field
+ * (how old the data is) never goes. */
+@media (max-height: 760px) {
+  .ans__head { padding-top: var(--s-3); }
+  .ans__main { padding-top: var(--s-2); padding-bottom: var(--s-3); }
+  /* the line about questions still waiting (model v5) stays: it is a fact about now, not an explanation
+     (the reason is in its hint); so does the short line that qualifies the number (ans__fact: a lower
+     bound, a journal that began inside the period) */
+  .ans:not(.ans--unknown) .ans__note:not(.ans__digest):not(.ans__fact) { display: none; }
+  .ans:not(.ans--unknown) .ans__note.ans__fact { display: block; margin-top: var(--s-1); }
+  .ans__chips { padding-bottom: var(--s-3); row-gap: var(--s-1); }
+  .srcs { padding-top: var(--s-3); padding-bottom: var(--s-2); }
+  .src > .src__why, .srcs__foot { display: none; }
+  /* the paper column beside the fields is as tall as they are; what does not fit scrolls, under a fade */
+  .ov__top > :last-child { contain: size; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size scroll-state; }
+  .ov__top > :last-child::after {
+    content: ""; position: sticky; bottom: 0; display: block; height: 0; pointer-events: none;
+  }
+  @container scroll-state(scrollable: bottom) {
+    .ov__top > :last-child::after { height: 28px; margin-top: -28px; background: linear-gradient(to bottom, rgba(253, 253, 255, 0), var(--paper)); }
+  }
+}
+
+/* ---------- Narrow window ---------- */
+@media (max-width: 1239px) {
+  .ans__head { padding: var(--s-4) var(--s-4) 0 var(--s-4); }
+  .ans__main { padding: var(--s-2) var(--s-4) var(--s-3); }
+  .ans__chips { padding: 0 var(--s-4) var(--s-3); }
+  .ans__say { font-size: 17px; }
+  .srcs { padding: var(--s-3) var(--s-4) var(--s-2); }
+  .src { column-gap: var(--s-2); grid-template-columns: 12px 20px max-content minmax(0, 1fr); }
+  .ev__when { padding-left: var(--s-4); }
+  .feed { padding-right: var(--s-4); }
+}

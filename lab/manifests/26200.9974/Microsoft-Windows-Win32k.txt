@@ -1,0 +1,4954 @@
+﻿name: Microsoft-Windows-Win32k
+guid: 8c416c79-d49b-4f01-a467-e56d3aa8234c
+helpLink: 
+resourceFileName: %SystemRoot%\system32\win32kbase.sys
+messageFileName: %SystemRoot%\system32\win32kbase.sys
+message: 
+channels:
+  channel:
+    name: Microsoft-Windows-Win32k/Tracing
+    id: 16
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/UIPI
+    id: 17
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/Power
+    id: 18
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/Concurrency
+    id: 19
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/Render
+    id: 20
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/Messages
+    id: 21
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/Contention
+    id: 22
+    flags: 0
+    message: 
+  channel:
+    name: Microsoft-Windows-Win32k/Operational
+    id: 23
+    flags: 0
+    message: 
+levels:
+  level:
+    name: win:Error
+    value: 2
+    message: Error
+  level:
+    name: win:Informational
+    value: 4
+    message: Information
+  level:
+    name: win:Verbose
+    value: 5
+    message: Verbose
+opcodes:
+  opcode:
+    name: win:Info
+    value: 0
+      task: 0
+      opcode: 0
+    message: Info
+  opcode:
+    name: win:Start
+    value: 65536
+      task: 0
+      opcode: 1
+    message: Start
+  opcode:
+    name: win:Stop
+    value: 131072
+      task: 0
+      opcode: 2
+    message: Stop
+  opcode:
+    name: OldToNewRendering
+    value: 655360
+      task: 0
+      opcode: 10
+    message: 
+  opcode:
+    name: NewRendering
+    value: 720896
+      task: 0
+      opcode: 11
+    message: 
+  opcode:
+    name: AppRenderingUpdate
+    value: 786432
+      task: 0
+      opcode: 12
+    message: 
+  opcode:
+    name: AppRenderingTightUpdate
+    value: 851968
+      task: 0
+      opcode: 13
+    message: 
+  opcode:
+    name: DirtyUpdate
+    value: 917504
+      task: 0
+      opcode: 14
+    message: 
+  opcode:
+    name: AccumulatedDirtyUpdate
+    value: 983040
+      task: 0
+      opcode: 15
+    message: 
+  opcode:
+    name: DWMPickedUpDitryUpdate
+    value: 1048576
+      task: 0
+      opcode: 16
+    message: 
+  opcode:
+    name: ValidateWindow
+    value: 1114112
+      task: 0
+      opcode: 17
+    message: 
+  opcode:
+    name: InvalidateWindow
+    value: 1179648
+      task: 0
+      opcode: 18
+    message: 
+  opcode:
+    name: PostGestureInputMessage
+    value: 1245184
+      task: 0
+      opcode: 19
+    message: 
+  opcode:
+    name: PostGestureMessage
+    value: 1310720
+      task: 0
+      opcode: 20
+    message: 
+  opcode:
+    name: TranslationUpdate
+    value: 1376256
+      task: 0
+      opcode: 21
+    message: 
+  opcode:
+    name: TranslationUpdateOffset
+    value: 1441792
+      task: 0
+      opcode: 22
+    message: 
+  opcode:
+    name: TranslationUpdateRectClip
+    value: 1507328
+      task: 0
+      opcode: 23
+    message: 
+  opcode:
+    name: UpdateDxAccumFromGDI
+    value: 1572864
+      task: 0
+      opcode: 24
+    message: 
+  opcode:
+    name: UpdateDxAccumFromDX
+    value: 1638400
+      task: 0
+      opcode: 25
+    message: 
+  opcode:
+    name: GetDxAccum
+    value: 1703936
+      task: 0
+      opcode: 26
+    message: 
+  opcode:
+    name: InjectTouchEvent
+    value: 1769472
+      task: 0
+      opcode: 27
+    message: 
+  opcode:
+    name: CreateHandle
+    value: 1835008
+      task: 0
+      opcode: 28
+    message: 
+  opcode:
+    name: DestroyHandle
+    value: 1900544
+      task: 0
+      opcode: 29
+    message: 
+  opcode:
+    name: UpdateHandleOwner
+    value: 1966080
+      task: 0
+      opcode: 30
+    message: 
+  opcode:
+    name: TransformHandle
+    value: 2031616
+      task: 0
+      opcode: 31
+    message: 
+tasks:
+  task:
+    name: WindowUpdate
+    value: 1
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FocusChange
+    value: 2
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPIMsgError
+    value: 3
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPIHookError
+    value: 4
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPIEventHookError
+    value: 5
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPIHandleValError
+    value: 6
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPIInputError
+    value: 7
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPIClipboardError
+    value: 8
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UIPISystemError
+    value: 9
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PowerDisplayChange
+    value: 10
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: IdleActionExpiration
+    value: 11
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DisplayReqChange
+    value: 12
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DisplayTimeoutReset
+    value: 13
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LockAcquireExclusive
+    value: 14
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LockAcquireShared
+    value: 15
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LockAcquireSharedStarveExclusive
+    value: 16
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LockRelease
+    value: 17
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainBind
+    value: 18
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainSetStats
+    value: 19
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainUnBind
+    value: 20
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: IdleStatusTracing
+    value: 21
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ScreenSaverProcess
+    value: 22
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WinlogonSleepStart
+    value: 23
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WinlogonSleepEnd
+    value: 24
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UserActive
+    value: 25
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FocusedProcessChange
+    value: 26
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmSpriteCreate
+    value: 27
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmSpriteDestroy
+    value: 28
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfCreate
+    value: 29
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfDestroy
+    value: 30
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfPhysSurfBind
+    value: 31
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfPhysSurfUnbind
+    value: 32
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: GdiSysMemToken
+    value: 33
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WatermarkChange
+    value: 34
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WaitCursor
+    value: 35
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ThreadInfoRundown
+    value: 36
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputProcessDelay
+    value: 37
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: MessageCheckDelay
+    value: 38
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: Rendering
+    value: 39
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ThreadExit
+    value: 45
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: BindLogicalSurface
+    value: 46
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UnBindLogicalSurface
+    value: 47
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: BindLogicalSurfaceRH
+    value: 48
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmSpriteLogicalSurfBind
+    value: 49
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmSpriteLogicalSurfUnBind
+    value: 50
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfEnableDirtyNotification
+    value: 51
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PhysicalSurfCreate
+    value: 52
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ModifyRgn
+    value: 53
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainGetStats
+    value: 54
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainBindingOpen
+    value: 55
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainBindingRelease
+    value: 56
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SwapChainBindingStatus
+    value: 57
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DesktopResolutionFailure
+    value: 58
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: QueuePostMessage
+    value: 59
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SendMessage
+    value: 60
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WakePump
+    value: 61
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputQueueLocked
+    value: 62
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputQueueUnLocked
+    value: 63
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UserCallback
+    value: 64
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RetrievePostMessage
+    value: 65
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RetrieveSendMessage
+    value: 66
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RetrieveInputMessage
+    value: 67
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RetrievePseudoMessage
+    value: 68
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: AppMessagePump
+    value: 69
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputDeviceRead
+    value: 70
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: MessageInjection
+    value: 71
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WakeRIT
+    value: 72
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerMotion
+    value: 73
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InjectMouse
+    value: 74
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: MessagePumpInputMessage
+    value: 75
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: GUIProcess
+    value: 76
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: GUIThread
+    value: 77
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SendMessageTimeOutToBlocking
+    value: 78
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: QueueInputMessage
+    value: 79
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TranslateMessage
+    value: 80
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DispatchMessage
+    value: 81
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchTargetingSpeedHitTest
+    value: 82
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchTargetingWindowHitTest
+    value: 83
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchTargetingPointerTarget
+    value: 84
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PseudoDevCreation
+    value: 85
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ContactVisualization
+    value: 86
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchTargetingOffset
+    value: 87
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchTargetingPointerEvent
+    value: 88
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerDeviceRead
+    value: 89
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerDeviceMessage
+    value: 90
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerDeviceTransformation
+    value: 91
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ModifyDxAccumRgn
+    value: 92
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfRemovedTranslationFromDirty
+    value: 93
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerDeviceDiscovery
+    value: 94
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchInjectionEvent
+    value: 95
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerFrameCreation
+    value: 96
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerFrameBuildPartial
+    value: 97
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerFrameCommit
+    value: 98
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerFrameCoalesce
+    value: 99
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerMessageGeneration
+    value: 100
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerMessageRetrieve
+    value: 101
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerUpdateMessageRetrieve
+    value: 102
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerSetTargetWindows
+    value: 103
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerUpdateSetTargetWindows
+    value: 104
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputQueueNoRemoveLocker
+    value: 105
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputQueueLockedPeekRecursion
+    value: 106
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompCommitBatch
+    value: 107
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DelegateInputUserCallback
+    value: 108
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DelegatedInputWorker
+    value: 109
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SmoothRotation
+    value: 110
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompGetBatch
+    value: 111
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerFrameMessageGeneration
+    value: 112
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ExclusiveUserCrit
+    value: 113
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SharedUserCrit
+    value: 114
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ReleaseUserCrit
+    value: 115
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SleepInputIdle
+    value: 116
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WakeInputIdle
+    value: 117
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: EdgyDetection
+    value: 118
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ImmersiveInputProcessDelay
+    value: 119
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ImmersiveMessageCheckDelay
+    value: 120
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: THQAEvent
+    value: 121
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PointerPrediction
+    value: 122
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: MoveRgn
+    value: 123
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DirtyRgn
+    value: 124
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LogicalSurfRemovedTranslationFromMove
+    value: 125
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmGetRgn
+    value: 126
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DirtyRectUpdate
+    value: 127
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TranslationUpdateOffset
+    value: 128
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TranslationUpdateOffsetDWM
+    value: 129
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InternalSetTimerCoalescing
+    value: 130
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InternalSetTimerNoCoalescing
+    value: 131
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: KillTimer
+    value: 132
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ProcTimerCoalescing
+    value: 133
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ProcTimerNoCoalescing
+    value: 134
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DrvChangeDisplaySettings
+    value: 135
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ChangeDisplayMode
+    value: 136
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchHWTimeStamp
+    value: 137
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TokenCompositionSurfaceObject
+    value: 138
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: CompositionSurfaceObjectUpdate
+    value: 139
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: QueueEventMessage
+    value: 140
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RetrieveQueueEventMessage
+    value: 141
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ForegroundWindowFullScreen
+    value: 208
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ChangeDisplayModeBroadcast
+    value: 209
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ChangeDisplayModeDeferral
+    value: 210
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ConvertibleState
+    value: 211
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DockState
+    value: 212
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadHWTimeStamp
+    value: 213
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WakeMIT
+    value: 214
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ArmDitMouseFlush
+    value: 215
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ProcessQueuedMouseEvents
+    value: 216
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DITSpeedHitTestFailedRevalidation
+    value: 217
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TransformAgeDecay
+    value: 218
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: InputRedirection
+    value: 219
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: OnInputXformUpdate
+    value: 220
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DitWaitForRitDisEngagement
+    value: 221
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RitDisEngaged
+    value: 222
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DitEngaged
+    value: 223
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: RitReEngaged
+    value: 224
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DitDisEngaged
+    value: 225
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DitTerminated
+    value: 226
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DitShutdown
+    value: 227
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadAAP
+    value: 228
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadTypeDiscovered
+    value: 229
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadEnabledStatusChange
+    value: 230
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: MouseInputApc
+    value: 231
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: MouseInputCoalesced
+    value: 232
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PTPReadThresholds
+    value: 233
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadConfidenceCleared
+    value: 234
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadConfidenceUpped
+    value: 235
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PTPElasticDragMode
+    value: 236
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LegacyTouchPadDetection
+    value: 237
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadCurtainState
+    value: 238
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadCurtainSize
+    value: 239
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchpadStopInertia
+    value: 240
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: CursorSize
+    value: 241
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TrappedAppContainerRender
+    value: 242
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FocusedProcessChangeGained
+    value: 258
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FocusedProcessChangeLost
+    value: 259
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FontLoadAttempt
+    value: 260
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TokenStateChanged
+    value: 301
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompDeferBatch
+    value: 400
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadHIDProcessing
+    value: 401
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadWMPointerProcessing
+    value: 402
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DitMmcssWork
+    value: 403
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TouchPadGesture
+    value: 404
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: CopyPointerInputFrame
+    value: 405
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WindowLayoutChange
+    value: 10001
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: LatencyModeProcessing
+    value: 410
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompBeginFrame
+    value: 412
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TokenIndependentFlipSkipComplete
+    value: 413
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmManipulationFrameStart
+    value: 414
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmManipulationFrameRouted
+    value: 415
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ExclusiveUserCritTelemetry
+    value: 416
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SharedUserCritTelemetry
+    value: 417
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: QueueNullPostMessage
+    value: 426
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SyscallFilterMessage
+    value: 427
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SPIBlockedByFiltering
+    value: 428
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PowerWatchdog
+    value: 429
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: PowerRequest
+    value: 430
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompResourceMapping
+    value: 431
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompResourcePropertyUpdate
+    value: 432
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompCommandType
+    value: 433
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompCommandsInBatch
+    value: 434
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompVisualSetInteraction
+    value: 438
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompCreateImplicitInteraction
+    value: 439
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerCompleteToken
+    value: 440
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerTokenReleaseToFrame
+    value: 441
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: GdiHandleOperation
+    value: 442
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: UserHandleOperation
+    value: 443
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmVisRgnUpdate
+    value: 444
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DwmVisRgnDirty
+    value: 445
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: WriteClipboard
+    value: 446
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: ReadClipboard
+    value: 447
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentConfirmed
+    value: 448
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentSignaled
+    value: 449
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentPosted
+    value: 450
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerProducerSetContent
+    value: 451
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerBufferAvailable
+    value: 452
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerAddBuffer
+    value: 453
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerRemoveBuffer
+    value: 454
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerContentRebind
+    value: 455
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentProcessed
+    value: 456
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentDeferred
+    value: 457
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentCanceled
+    value: 458
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentIFlipSubmitted
+    value: 459
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentIFlipCompleted
+    value: 460
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentQueueDepth
+    value: 461
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerBinding
+    value: 462
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerAddContent
+    value: 463
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerContentFlip
+    value: 464
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerNoOpPresent
+    value: 465
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerCancelPosted
+    value: 466
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerContentUnbind
+    value: 467
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerCreate
+    value: 468
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerDestroy
+    value: 469
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: TokenManagerDisableScanoutToken
+    value: 470
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerLost
+    value: 471
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerCanceledPresentShown
+    value: 472
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerUpdateExpectedConsumerPresentId
+    value: 473
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentSkipped
+    value: 474
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerRemoveContent
+    value: 475
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerPresentIFlipPurgePreviousPresents
+    value: 476
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerDiscardPresentAfterDestroy
+    value: 477
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerWaitForFrameRenderingComplete
+    value: 478
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerWaitForFrameFlipAway
+    value: 479
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerFlipAwayFenceCreate
+    value: 480
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: FlipManagerFlipAwayFenceDestroy
+    value: 481
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoCommit
+    value: 482
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoReferenceBatch
+    value: 483
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoDereferenceBatch
+    value: 484
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoReferenceToken
+    value: 485
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoDereferenceToken
+    value: 486
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: CompositionTargetGlitch
+    value: 487
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoBeginDwmLayout
+    value: 488
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompSyncInfoEndDwmLayout
+    value: 489
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompLayoutSyncOpen
+    value: 490
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompLayoutSyncClose
+    value: 491
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompLayoutSyncInitialize
+    value: 492
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: DCompLayoutSyncDestroy
+    value: 493
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+  task:
+    name: SmoothResizeTimeout
+    value: 494
+    eventGUID: 00000000-0000-0000-0000-000000000000
+    message: 
+keywords:
+  keyword:
+    name: AuditApiCalls
+    mask: 400
+    message: 
+  keyword:
+    name: CompatImpact
+    mask: 800
+    message: 
+  keyword:
+    name: Updates
+    mask: 1000
+    message: 
+  keyword:
+    name: Focus
+    mask: 2000
+    message: 
+  keyword:
+    name: UIPI
+    mask: 4000
+    message: 
+  keyword:
+    name: win32Power
+    mask: 8000
+    message: 
+  keyword:
+    name: Concurrency
+    mask: 10000
+    message: 
+  keyword:
+    name: UserActivity
+    mask: 20000
+    message: 
+  keyword:
+    name: UIUnresponsiveness
+    mask: 40000
+    message: 
+  keyword:
+    name: ThreadRundown
+    mask: 80000
+    message: 
+  keyword:
+    name: Rendering
+    mask: 100000
+    message: 
+  keyword:
+    name: ThreadInfo
+    mask: 200000
+    message: 
+  keyword:
+    name: MessagePump
+    mask: 400000
+    message: 
+  keyword:
+    name: MessagePumpInternalAndInput
+    mask: 800000
+    message: 
+  keyword:
+    name: TouchInput
+    mask: 1000000
+    message: 
+  keyword:
+    name: PointerInput
+    mask: 4000000
+    message: 
+  keyword:
+    name: AutoRotation
+    mask: 8000000
+    message: 
+  keyword:
+    name: Contention
+    mask: 10000000
+    message: 
+  keyword:
+    name: TimerInfo
+    mask: 20000000
+    message: 
+  keyword:
+    name: ComponentHosting
+    mask: 40000000
+    message: 
+  keyword:
+    name: TrappedACRendering
+    mask: 80000000
+    message: 
+  keyword:
+    name: Fonts
+    mask: 100000000
+    message: 
+  keyword:
+    name: NullMessages
+    mask: 200000000
+    message: 
+  keyword:
+    name: Visualization
+    mask: 400000000
+    message: 
+  keyword:
+    name: DCompDetails
+    mask: 800000000
+    message: 
+  keyword:
+    name: PrecisionTouchpad
+    mask: 1000000000
+    message: 
+  keyword:
+    name: ContentionTelemetry
+    mask: 2000000000
+    message: 
+  keyword:
+    name: ProcessInfo
+    mask: 4000000000
+    message: 
+  keyword:
+    name: DCompInput
+    mask: 8000000000
+    message: 
+  keyword:
+    name: GdiHandleOperation
+    mask: 10000000000
+    message: 
+  keyword:
+    name: UserHandleOperation
+    mask: 20000000000
+    message: 
+  keyword:
+    name: WriteClipboard
+    mask: 40000000000
+    message: 
+  keyword:
+    name: ReadClipboard
+    mask: 80000000000
+    message: 
+  keyword:
+    name: Composition
+    mask: 100000000000
+    message: 
+  keyword:
+    name: win:ResponseTime
+    mask: 1000000000000
+    message: Response Time
+events:
+  event:
+    value: 1
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 1
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 2
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 2
+    keywords: 0x8000000000002000
+    message: 
+  event:
+    value: 3
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 3
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 4
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 4
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 5
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 5
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 6
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 6
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 7
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 7
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 8
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 8
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 9
+    version: 0
+    opcode: 0
+    channel: 17
+    level: 4
+    task: 9
+    keywords: 0x4000000000004000
+    message: 
+  event:
+    value: 10
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 11
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 11
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 12
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 12
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 13
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 13
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 14
+    version: 0
+    opcode: 0
+    channel: 19
+    level: 4
+    task: 14
+    keywords: 0x1000000000010000
+    message: 
+  event:
+    value: 15
+    version: 0
+    opcode: 0
+    channel: 19
+    level: 4
+    task: 15
+    keywords: 0x1000000000010000
+    message: 
+  event:
+    value: 16
+    version: 0
+    opcode: 0
+    channel: 19
+    level: 4
+    task: 16
+    keywords: 0x1000000000010000
+    message: 
+  event:
+    value: 17
+    version: 0
+    opcode: 0
+    channel: 19
+    level: 4
+    task: 17
+    keywords: 0x1000000000010000
+    message: 
+  event:
+    value: 18
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 18
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 19
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 20
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 20
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 21
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 21
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 19
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 22
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 22
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 23
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 23
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 24
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 24
+    keywords: 0x2000000000008000
+    message: 
+  event:
+    value: 25
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 25
+    keywords: 0x8000000000020000
+    message: 
+  event:
+    value: 26
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 26
+    keywords: 0x8000000000020000
+    message: 
+  event:
+    value: 27
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 27
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 28
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 28
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 29
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 29
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 30
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 30
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 31
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 31
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 32
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 32
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 33
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 33
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 35
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 35
+    keywords: 0x8000000000040000
+    message: 
+  event:
+    value: 36
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 36
+    keywords: 0x8000000000080000
+    message: 
+  event:
+    value: 37
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 37
+    keywords: 0x8001000000040000
+    message: 
+  event:
+    value: 38
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 38
+    keywords: 0x8001000000040000
+    message: 
+  event:
+    value: 39
+    version: 0
+    opcode: 11
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 40
+    version: 0
+    opcode: 10
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 41
+    version: 0
+    opcode: 12
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 42
+    version: 0
+    opcode: 13
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 43
+    version: 0
+    opcode: 17
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 44
+    version: 0
+    opcode: 18
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 45
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 45
+    keywords: 0x8000000000200000
+    message: 
+  event:
+    value: 46
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 46
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 47
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 47
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 48
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 48
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 49
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 49
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 50
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 50
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 51
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 51
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 52
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 52
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 53
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 53
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 54
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 54
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 55
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 55
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 56
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 56
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 57
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 57
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 58
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 58
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 59
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 59
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 60
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 60
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 61
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 65
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 62
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 66
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 63
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 67
+    keywords: 0x400000040400000
+    message: 
+  event:
+    value: 64
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 0
+    task: 68
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 65
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 61
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 66
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 62
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 67
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 62
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 68
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 64
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 69
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 64
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 70
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 60
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 71
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 78
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 72
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 70
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 73
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 70
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 74
+    version: 0
+    opcode: 19
+    channel: 21
+    level: 4
+    task: 71
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 75
+    version: 0
+    opcode: 20
+    channel: 21
+    level: 4
+    task: 71
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 76
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 69
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 77
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 69
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 78
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 72
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 79
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 73
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 80
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 73
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 81
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 74
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 82
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 74
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 83
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 66
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 84
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 76
+    keywords: 0x400000000200000
+    message: 
+  event:
+    value: 85
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 76
+    keywords: 0x400000000200000
+    message: 
+  event:
+    value: 86
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 77
+    keywords: 0x400000000200000
+    message: 
+  event:
+    value: 87
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 77
+    keywords: 0x400000000200000
+    message: 
+  event:
+    value: 88
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 79
+    keywords: 0x400000040400000
+    message: 
+  event:
+    value: 89
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 80
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 91
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 80
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 92
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 81
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 93
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 81
+    keywords: 0x400000000400000
+    message: 
+  event:
+    value: 94
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 82
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 95
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 82
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 96
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 83
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 97
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 83
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 98
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 84
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 99
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 84
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 100
+    version: 0
+    opcode: 27
+    channel: 21
+    level: 4
+    task: 71
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 104
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 86
+    keywords: 0x8000000000120000
+    message: 
+  event:
+    value: 105
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 86
+    keywords: 0x8000000000120000
+    message: 
+  event:
+    value: 106
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 87
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 107
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 88
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 108
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 5
+    task: 88
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 109
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 89
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 110
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 89
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 111
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 112
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 113
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 114
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 115
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 91
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 116
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 91
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 117
+    version: 0
+    opcode: 21
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 118
+    version: 0
+    opcode: 0
+    channel: 20
+    level: 4
+    task: 128
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 119
+    version: 0
+    opcode: 23
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 120
+    version: 0
+    opcode: 24
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 121
+    version: 0
+    opcode: 25
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 122
+    version: 0
+    opcode: 26
+    channel: 20
+    level: 4
+    task: 39
+    keywords: 0x800000000100000
+    message: 
+  event:
+    value: 123
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 92
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 124
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 93
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 125
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 94
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 126
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 94
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 127
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 128
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 129
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 95
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 130
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 95
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 131
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 96
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 132
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 96
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 133
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 97
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 134
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 97
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 135
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 98
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 136
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 98
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 137
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 138
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 139
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 112
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 140
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 112
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 141
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 101
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 142
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 101
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 143
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 5
+    task: 102
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 144
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 5
+    task: 102
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 145
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 103
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 146
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 103
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 147
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 5
+    task: 104
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 148
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 5
+    task: 104
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 149
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 105
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 150
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 106
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 151
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 107
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 152
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 108
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 153
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 108
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 154
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 109
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 155
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 109
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 156
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 90
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 157
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 100
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 158
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 100
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 159
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 160
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 110
+    keywords: 0x8001000008040000
+    message: 
+  event:
+    value: 161
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 110
+    keywords: 0x8001000008040000
+    message: 
+  event:
+    value: 162
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 111
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 163
+    version: 0
+    opcode: 0
+    channel: 22
+    level: 4
+    task: 113
+    keywords: 0x200000010000000
+    message: 
+  event:
+    value: 164
+    version: 0
+    opcode: 0
+    channel: 22
+    level: 4
+    task: 113
+    keywords: 0x200000010000000
+    message: 
+  event:
+    value: 165
+    version: 0
+    opcode: 0
+    channel: 22
+    level: 4
+    task: 114
+    keywords: 0x200000010000000
+    message: 
+  event:
+    value: 166
+    version: 0
+    opcode: 0
+    channel: 22
+    level: 4
+    task: 114
+    keywords: 0x200000010000000
+    message: 
+  event:
+    value: 167
+    version: 0
+    opcode: 0
+    channel: 22
+    level: 4
+    task: 115
+    keywords: 0x200000010000000
+    message: 
+  event:
+    value: 168
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 116
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 169
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 117
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 170
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 118
+    keywords: 0x8000000004020000
+    message: 
+  event:
+    value: 171
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 118
+    keywords: 0x8000000004020000
+    message: 
+  event:
+    value: 172
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 119
+    keywords: 0x8001000000040000
+    message: 
+  event:
+    value: 173
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 120
+    keywords: 0x8001000000040000
+    message: 
+  event:
+    value: 174
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 121
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 175
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 121
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 176
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 122
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 177
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 122
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 178
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 123
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 179
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 124
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 180
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 125
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 181
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 127
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 182
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 129
+    keywords: 0x8000000000100000
+    message: 
+  event:
+    value: 183
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 126
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 184
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 185
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 186
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 187
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 130
+    keywords: 0x8000000020000000
+    message: 
+  event:
+    value: 188
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 131
+    keywords: 0x8000000020000000
+    message: 
+  event:
+    value: 189
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 132
+    keywords: 0x8000000020000000
+    message: 
+  event:
+    value: 190
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 133
+    keywords: 0x8000000020000000
+    message: 
+  event:
+    value: 191
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 134
+    keywords: 0x8000000020000000
+    message: 
+  event:
+    value: 192
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 135
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 193
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 135
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 194
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 136
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 195
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 136
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 196
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 85
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 197
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 85
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 198
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 137
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 199
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 200
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 99
+    keywords: 0x400000004000000
+    message: 
+  event:
+    value: 201
+    version: 1
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 138
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 202
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 139
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 203
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 140
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 204
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 141
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 205
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 208
+    keywords: 0x8001000008040000
+    message: 
+  event:
+    value: 206
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 208
+    keywords: 0x8001000008040000
+    message: 
+  event:
+    value: 207
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 209
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 213
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 86
+    keywords: 0x8000000000120000
+    message: 
+  event:
+    value: 214
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 210
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 215
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 211
+    keywords: 0x8000000000020000
+    message: 
+  event:
+    value: 216
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 212
+    keywords: 0x8000000000020000
+    message: 
+  event:
+    value: 217
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 213
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 218
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 218
+    keywords: 0x8000000000000000
+    message: 
+  event:
+    value: 219
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 214
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 220
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 215
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 221
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 216
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 222
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 216
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 223
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 217
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 224
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 219
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 225
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 220
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 226
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 221
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 227
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 222
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 228
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 223
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 229
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 224
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 230
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 225
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 231
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 226
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 232
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 227
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 233
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 228
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 234
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 231
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 235
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 232
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 236
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 229
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 237
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 230
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 238
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 230
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 239
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 233
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 240
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 233
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 241
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 234
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 242
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 235
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 243
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 236
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 244
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 236
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 245
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 237
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 246
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 237
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 247
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 237
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 248
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 237
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 249
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 238
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 250
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 239
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 251
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 240
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 252
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 240
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 253
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 240
+    keywords: 0x8000000001000000
+    message: 
+  event:
+    value: 254
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 2
+    task: 242
+    keywords: 0x8000000080000000
+    message: 
+  event:
+    value: 255
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 241
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 256
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 403
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 257
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 403
+    keywords: 0x400000040800000
+    message: 
+  event:
+    value: 258
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 258
+    keywords: 0x8000000000020000
+    message: 
+  event:
+    value: 259
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 259
+    keywords: 0x8000000000020000
+    message: 
+  event:
+    value: 260
+    version: 0
+    opcode: 0
+    channel: 23
+    level: 4
+    task: 260
+    keywords: 0x100000100000000
+    message: %1 attempted loading a font that is restricted by font loading policy.
+FontType: %2
+FontPath: %3
+Blocked: %4
+  event:
+    value: 301
+    version: 1
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 301
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 400
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 400
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 401
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 401
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 402
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 401
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 403
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 402
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 404
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 402
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 405
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 404
+    keywords: 0x400000000800000
+    message: 
+  event:
+    value: 406
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 405
+    keywords: 0x8000000000800000
+    message: 
+  event:
+    value: 407
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 405
+    keywords: 0x8000000000800000
+    message: 
+  event:
+    value: 410
+    version: 0
+    opcode: 1
+    channel: 21
+    level: 4
+    task: 410
+    keywords: 0x400000000000000
+    message: 
+  event:
+    value: 411
+    version: 0
+    opcode: 2
+    channel: 21
+    level: 4
+    task: 410
+    keywords: 0x400000000000000
+    message: 
+  event:
+    value: 412
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 412
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 413
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 413
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 414
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 414
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 415
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 415
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 416
+    version: 1
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 416
+    keywords: 0x8000002010000000
+    message: 
+  event:
+    value: 417
+    version: 1
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 417
+    keywords: 0x8000002010000000
+    message: 
+  event:
+    value: 418
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: PowerOnGdi
+  event:
+    value: 419
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: PowerOnGdi
+  event:
+    value: 420
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: UserResetDisplayDevice
+  event:
+    value: 421
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: UserResetDisplayDevice
+  event:
+    value: 422
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: PowerOnMonitor
+  event:
+    value: 423
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: PowerOnMonitor
+  event:
+    value: 424
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: DwmSyncFlushForceRenderAndWaitForBatch
+  event:
+    value: 425
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 10
+    keywords: 0x2000000000008000
+    message: DwmSyncFlushForceRenderAndWaitForBatch
+  event:
+    value: 426
+    version: 0
+    opcode: 0
+    channel: 21
+    level: 4
+    task: 426
+    keywords: 0x400000200400000
+    message: 
+  event:
+    value: 427
+    version: 0
+    opcode: 0
+    channel: 23
+    level: 4
+    task: 427
+    keywords: 0x100000000000000
+    message: The following win32k syscall is blocked by Win32k Syscall Filter: %1
+Process Command Line: %3
+  event:
+    value: 428
+    version: 0
+    opcode: 0
+    channel: 23
+    level: 4
+    task: 428
+    keywords: 0x100000000000000
+    message: The following SystemParametersInfo action was blocked by Win32k Syscall Filter: %1
+  event:
+    value: 429
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 429
+    keywords: 0x2000000000008000
+    message: PowerWatchdog
+  event:
+    value: 430
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 429
+    keywords: 0x2000000000008000
+    message: PowerWatchdog
+  event:
+    value: 431
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: VideoPortCalloutThread
+  event:
+    value: 432
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: VideoPortCalloutThread
+  event:
+    value: 433
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: PowerStateCalloutWorker
+  event:
+    value: 434
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: PowerStateCalloutWorker
+  event:
+    value: 435
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: PowerEventCalloutWorker
+  event:
+    value: 436
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: PowerEventCalloutWorker
+  event:
+    value: 437
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: Insert
+  event:
+    value: 438
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: Remove
+  event:
+    value: 439
+    version: 0
+    opcode: 0
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: Canceled
+  event:
+    value: 440
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: Completed
+  event:
+    value: 441
+    version: 0
+    opcode: 1
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: WaitForVideoPortCalloutReady
+  event:
+    value: 442
+    version: 0
+    opcode: 2
+    channel: 18
+    level: 4
+    task: 430
+    keywords: 0x2000000000008000
+    message: WaitForVideoPortCalloutReady
+  event:
+    value: 443
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 431
+    keywords: 0x8000008800000000
+    message: 
+  event:
+    value: 444
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 432
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 445
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 433
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 446
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 434
+    keywords: 0x8000000400001000
+    message: 
+  event:
+    value: 450
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 439
+    keywords: 0x8000008000000000
+    message: 
+  event:
+    value: 451
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 438
+    keywords: 0x8000008000000000
+    message: 
+  event:
+    value: 452
+    version: 0
+    opcode: 28
+    channel: 16
+    level: 4
+    task: 443
+    keywords: 0x8000020000000000
+    message: 
+  event:
+    value: 453
+    version: 0
+    opcode: 29
+    channel: 16
+    level: 4
+    task: 443
+    keywords: 0x8000020000000000
+    message: 
+  event:
+    value: 454
+    version: 0
+    opcode: 30
+    channel: 16
+    level: 4
+    task: 443
+    keywords: 0x8000020000000000
+    message: 
+  event:
+    value: 455
+    version: 0
+    opcode: 28
+    channel: 16
+    level: 4
+    task: 442
+    keywords: 0x8000010000000000
+    message: 
+  event:
+    value: 456
+    version: 0
+    opcode: 29
+    channel: 16
+    level: 4
+    task: 442
+    keywords: 0x8000010000000000
+    message: 
+  event:
+    value: 457
+    version: 0
+    opcode: 30
+    channel: 16
+    level: 4
+    task: 442
+    keywords: 0x8000010000000000
+    message: 
+  event:
+    value: 458
+    version: 0
+    opcode: 31
+    channel: 16
+    level: 4
+    task: 442
+    keywords: 0x8000010000000000
+    message: 
+  event:
+    value: 459
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 446
+    keywords: 0x8000040000000000
+    message: 
+  event:
+    value: 460
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 446
+    keywords: 0x8000040000000000
+    message: 
+  event:
+    value: 461
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 444
+    keywords: 0x8000000000100000
+    message: 
+  event:
+    value: 462
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 445
+    keywords: 0x8000000000100000
+    message: 
+  event:
+    value: 463
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 447
+    keywords: 0x8000080000000000
+    message: 
+  event:
+    value: 487
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 487
+    keywords: 0x8001100000040000
+    message: 
+  event:
+    value: 500
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 440
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 501
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 440
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 502
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 441
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 503
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 441
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 504
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 448
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 505
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 449
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 506
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 450
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 507
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 451
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 508
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 452
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 509
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 453
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 510
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 454
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 511
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 455
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 512
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 456
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 513
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 457
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 514
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 458
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 515
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 459
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 516
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 460
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 517
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 461
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 518
+    version: 0
+    opcode: 1
+    channel: 16
+    level: 4
+    task: 462
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 519
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 462
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 520
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 462
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 521
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 463
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 522
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 464
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 523
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 465
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 524
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 466
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 525
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 467
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 526
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 468
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 527
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 469
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 528
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 470
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 529
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 471
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 530
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 472
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 531
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 473
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 532
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 474
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 533
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 475
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 534
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 476
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 535
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 477
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 536
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 478
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 537
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 479
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 538
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 480
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 539
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 481
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 540
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 482
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 541
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 483
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 542
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 484
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 543
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 485
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 544
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 486
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 545
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 488
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 546
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 489
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 547
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 490
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 548
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 491
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 549
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 492
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 550
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 493
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 551
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 494
+    keywords: 0x8000000000001000
+    message: 
+  event:
+    value: 1000
+    version: 0
+    opcode: 0
+    channel: 0
+    level: 4
+    task: 0
+    keywords: 0x400
+    message: 
+  event:
+    value: 1001
+    version: 0
+    opcode: 0
+    channel: 0
+    level: 4
+    task: 0
+    keywords: 0x400
+    message: 
+  event:
+    value: 1002
+    version: 0
+    opcode: 0
+    channel: 0
+    level: 4
+    task: 0
+    keywords: 0x400
+    message: 
+  event:
+    value: 1003
+    version: 0
+    opcode: 0
+    channel: 0
+    level: 4
+    task: 0
+    keywords: 0x400
+    message: 
+  event:
+    value: 2000
+    version: 0
+    opcode: 0
+    channel: 0
+    level: 4
+    task: 0
+    keywords: 0x4000000000
+    message: 
+  event:
+    value: 10002
+    version: 0
+    opcode: 2
+    channel: 16
+    level: 4
+    task: 10001
+    keywords: 0x8001000000000000
+    message: 

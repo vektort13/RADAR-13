@@ -1,0 +1,16 @@
+[package]
+name = "r13-policy"
+description = "RADAR-13 policy engine: rule store and evaluation, IPC framing, command validation, prompt issuing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+r13-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,43 @@
+[package]
+name = "r13-lab"
+description = "RADAR-13 laboratory: capability probe and coverage matrix runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "r13_lab"
+path = "src/lib.rs"
+
+[[bin]]
+name = "r13-probe"
+path = "src/main.rs"
+
+[dependencies]
+r13-model.workspace = true
+r13-etw.workspace = true
+# Only for the layer constants a WFP result is compared with (network rows are
+# merged from the WFP experiments' result files, not measured by the probe).
+r13-wfp.workspace = true
+# Ground truth: the simulator's report types. The simulator binary itself is
+# started as a child process; nothing of it runs inside the probe.
+r13-sim = { path = "../r13-sim" }
+serde.workspace = true
+serde_json.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Threading",
+    "Win32_System_SystemInformation",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    # SYSTEM_CODEINTEGRITY_INFORMATION and the CODEINTEGRITY_OPTION_* bits.
+    "Win32_System_WindowsProgramming",
+    # NtQuerySystemInformation(SystemCodeIntegrityInformation).
+    "Wdk_System_SystemInformation",
+] }
+
+[lints]
+workspace = true

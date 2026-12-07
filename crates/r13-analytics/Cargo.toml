@@ -1,0 +1,20 @@
+[package]
+name = "r13-analytics"
+description = "RADAR-13 explainable analytics: risk scoring, application dossier and correlation, port-scan detection, notification grouping"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+r13-model.workspace = true
+serde.workspace = true
+
+# The library itself performs no serialisation; JSON is used only by tests that
+# pin the wire shape of the public types.
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

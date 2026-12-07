@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>RADAR-13</title>
+<link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+<link rel="preload" href="fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/shell.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/overview.css">
+<link rel="stylesheet" href="styles/apps.css">
+<link rel="stylesheet" href="styles/history.css">
+<link rel="stylesheet" href="styles/remote.css">
+<link rel="stylesheet" href="styles/health.css">
+<link rel="stylesheet" href="styles/monitor.css">
+<link rel="stylesheet" href="styles/orbit.css">
+<link rel="stylesheet" href="styles/space.css">
+<link rel="stylesheet" href="styles/responsive.css">
+<link rel="stylesheet" href="styles/motion.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body class="app">
+
+<a class="skip" href="#main" id="skip">К содержимому</a>
+
+<aside class="spine on-peony" aria-label="RADAR-13">
+  <div class="spine__rot">
+    <a class="spine__word" href="#/overview" id="spine-word" aria-label="RADAR-13">RADAR<b>-13</b></a>
+    <span class="spine__meta" id="spine-meta">Локальный монитор</span>
+    <span class="spine__ver" id="spine-ver"></span>
+  </div>
+</aside>
+
+<header class="masthead" id="masthead">
+  <nav class="nav" id="nav" aria-label="Разделы"></nav>
+  <div class="masthead__meta" id="masthead-meta"></div>
+</header>
+
+<main class="sheet" id="main" tabindex="-1">
+  <div class="strip-slot" id="strip"></div>
+  <div class="view" id="view">
+    <noscript>
+      <div class="panel"><p class="kicker panel__tag">RADAR-13</p><div class="panel__in"><h1 class="panel__title">Включите JavaScript</h1><p class="panel__lead">JavaScript нужен для интерфейса RADAR-13.</p></div></div>
+    </noscript>
+  </div>
+</main>
+
+<div id="demo-flag"></div>
+<div id="prompts"></div>
+<div id="drawer"></div>
+<div id="toasts"></div>
+<div id="tip"></div>
+<div class="sr" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+
+</body>
+</html>

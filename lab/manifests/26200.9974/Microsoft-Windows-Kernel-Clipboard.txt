@@ -1,0 +1,45 @@
+﻿name: Microsoft-Windows-Kernel-Clipboard
+guid: fa8b6373-5a3d-5411-8d69-fa704c43d68c
+helpLink: 
+resourceFileName: %SystemRoot%\system32\win32kbase.sys
+messageFileName: %SystemRoot%\system32\win32kbase.sys
+message: 
+channels:
+  channel:
+    name: Microsoft-Windows-Kernel-Clipboard/Operational
+    id: 16
+    flags: 0
+    message: 
+levels:
+  level:
+    name: win:Informational
+    value: 4
+    message: Information
+opcodes:
+  opcode:
+    name: win:Info
+    value: 0
+      task: 0
+      opcode: 0
+    message: Info
+tasks:
+keywords:
+events:
+  event:
+    value: 705
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 0
+    keywords: 0x8000000000000000
+    message: Clipboard write by process %1 (%2), thread %3, process create time %4.
+  event:
+    value: 706
+    version: 0
+    opcode: 0
+    channel: 16
+    level: 4
+    task: 0
+    keywords: 0x8000000000000000
+    message: Clipboard read by caller process %1 (%2), thread %3, caller create time %4, owner process %5, owner create time %6, clipboard sequence %7.

@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.md whitespace=-blank-at-eol
+*.txt whitespace=-blank-at-eol
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.wav binary
+*.woff2 binary
+*.exe binary
+*.dll binary
+*.lib binary
+licenses/WebView2-SDK-LICENSE.txt -text

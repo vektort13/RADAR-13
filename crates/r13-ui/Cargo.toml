@@ -1,0 +1,26 @@
+[package]
+name = "r13-ui"
+description = "RADAR-13 per-session user interface host: tray icon and WebView2 window, verified relay to the service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "radar13"
+path = "src/main.rs"
+
+[dependencies]
+r13-model.workspace = true
+r13-policy.workspace = true
+r13-journal.workspace = true
+r13-winsec.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+webview2-com.workspace = true
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_Media_Audio", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_HiDpi", "Win32_Security"] }
+windows-core.workspace = true
+
+[lints]
+workspace = true

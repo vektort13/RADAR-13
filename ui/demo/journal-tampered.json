@@ -1,0 +1,198 @@
+[
+ {
+  "type": "welcome",
+  "protocol": 1,
+  "service_version": "0.1.0",
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 3214,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 47153,
+   "journal_head": "946cc21abf05a5700c2f4045cf8465b3d699838a911139ea627661314fd2a576",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796566324000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "partial",
+     "since_utc_ms": 1796566202000,
+     "last_event_utc_ms": 1796566341000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 37,
+     "reason": "etw.events_lost"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796563152000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "stale",
+     "since_utc_ms": 1796566307000,
+     "last_event_utc_ms": 1796563907000,
+     "last_selftest_utc_ms": 1796566232000,
+     "lost_events": 0,
+     "reason": "selftest.overdue"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796563153000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796563153000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "integrity_unverified",
+     "since_utc_ms": 1796566370000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "journal.hash_mismatch"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "session": 1,
+  "dev_mode": true
+ },
+ {
+  "type": "events",
+  "request": 0,
+  "records": [
+   {
+    "schema": 2,
+    "seq": 47150,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566370000,
+     "mono_ns": "18648000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566370000,
+       "mono_ns": "18648000000000"
+      },
+      "source": "journal",
+      "evidence": "observed",
+      "kind": {
+       "type": "source_state_changed",
+       "source": "journal",
+       "from": "working",
+       "to": "integrity_unverified",
+       "reason": "journal.hash_mismatch"
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "ddbc1b784a2c909b8fe0a8822ee1552bdc043c0a20663420e262bdaf1667b58d",
+    "hash": "acec43c97ce2ddef8c7cc428aa6c92c306a797534a773d74b7d8676726190e28"
+   }
+  ],
+  "more": true
+ }
+]

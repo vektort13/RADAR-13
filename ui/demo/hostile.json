@@ -1,0 +1,1836 @@
+[
+ {
+  "type": "welcome",
+  "protocol": 1,
+  "service_version": "0.1.0",
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 3214,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 47379,
+   "journal_head": "12644cbf73e186c5f11f7e7e344f2a70a9ed1df45082e0e929eb56b45e6424d7",
+   "policy_version": 17,
+   "mode": "strict",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "partial",
+     "since_utc_ms": 1796566170000,
+     "last_event_utc_ms": 1796566341000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 4,
+     "reason": "etw.reason_from_a_newer_service"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796565799000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796561921000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796561921000,
+     "last_event_utc_ms": 1796566260400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "session": 1,
+  "dev_mode": true
+ },
+ {
+  "type": "status",
+  "request": 0,
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 3214,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 47379,
+   "journal_head": "12644cbf73e186c5f11f7e7e344f2a70a9ed1df45082e0e929eb56b45e6424d7",
+   "policy_version": 17,
+   "mode": "strict",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "partial",
+     "since_utc_ms": 1796566170000,
+     "last_event_utc_ms": 1796566341000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 4,
+     "reason": "etw.reason_from_a_newer_service"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796565799000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796561921000,
+     "last_event_utc_ms": 1796566379000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796561921000,
+     "last_event_utc_ms": 1796566260400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796561920000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "none",
+     "sources": []
+    }
+   ]
+  },
+  "digest_pending": 0,
+  "counters": {
+   "lost_records": 0,
+   "dossier_skipped": 0,
+   "prompts_refused": 0,
+   "digest_evicted": 0,
+   "processes_refused": 0
+  }
+ },
+ {
+  "type": "events",
+  "request": 0,
+  "records": [
+   {
+    "schema": 2,
+    "seq": 47366,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566260400,
+     "mono_ns": "18538400000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566260400,
+       "mono_ns": "18538400000000"
+      },
+      "source": "wfp_inbound",
+      "evidence": "observed",
+      "kind": {
+       "type": "inbound_summary",
+       "from_utc_ms": 1796566200000,
+       "to_utc_ms": 1796566260000,
+       "drops": 2,
+       "remotes": 2,
+       "lan_drops": 0,
+       "internet_drops": 2,
+       "scan_prevention_drops": 2,
+       "firewall_drops": 0,
+       "suppressed_alerts": 0
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": {
+      "score": 0,
+      "level": "info",
+      "reasons": [],
+      "alternatives": []
+     }
+    },
+    "prev": "f024e8e7eb4525e39536d4a694c554c6dfaec6f44d7724a7e9663699885f1de9",
+    "hash": "562d162fbee6372754c1ab2131008e4c5cc5d61baece73b49f1337825c99f8d4"
+   },
+   {
+    "schema": 2,
+    "seq": 47304,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566060000,
+     "mono_ns": "18338000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566060000,
+       "mono_ns": "18338000000000"
+      },
+      "source": "wfp",
+      "evidence": "observed",
+      "kind": {
+       "type": "network_attempt",
+       "process": {
+        "pid": 31220,
+        "created": "134410396510000000"
+       },
+       "image": "\\device\\harddiskvolume3\\users\\user\\desktop\\<img src=x onerror=alert(1)>.exe",
+       "direction": "outbound",
+       "protocol": 17,
+       "remote_address": "2001:db8::bad:c0de",
+       "remote_port": 53,
+       "local_port": 61022,
+       "blocked": true,
+       "existing_connection": false
+      }
+     },
+     "app": {
+      "key": "c:\\users\\user\\desktop\\<img src=x onerror=alert(1)>.exe",
+      "path": "C:\\Users\\user\\Desktop\\<img src=x onerror=alert(1)>.exe",
+      "path_class": "user_profile",
+      "sha256": "8269910d43034ffdf800a47ccd226d3eab2d44b98d33718af65de094d9cda409",
+      "signature": "unsigned",
+      "signer": null,
+      "package_family": null,
+      "service": null,
+      "file_version": null,
+      "md5": "7d442989de4e1d7158983ee710217587",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "deny",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "prevent_before"
+     },
+     "risk": {
+      "score": 45,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "unsigned",
+        "weight": 20
+       },
+       {
+        "code": "user_profile_path",
+        "weight": 10
+       },
+       {
+        "code": "file_age_under_1_day",
+        "weight": 15
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "de63f4f2fa52758bc051348eb0af2a1947b4f2643530fe956d79c9061ecdd59e",
+    "hash": "f024e8e7eb4525e39536d4a694c554c6dfaec6f44d7724a7e9663699885f1de9"
+   },
+   {
+    "schema": 2,
+    "seq": 47272,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565958000,
+     "mono_ns": "18236000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565958000,
+       "mono_ns": "18236000000000"
+      },
+      "source": "win32k_clipboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "clipboard_read",
+       "caller": {
+        "pid": 30112,
+        "created": "134410395500000000"
+       },
+       "owner": null,
+       "sequence": 7201,
+       "calls": 140
+      }
+     },
+     "app": {
+      "key": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
+      "path": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+      "path_class": "user_profile",
+      "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
+      "signature": "unsigned",
+      "signer": null,
+      "package_family": null,
+      "service": null,
+      "file_version": null,
+      "md5": "12e1beb224f04e02933fcfc3ef2e7256",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 65,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "clipboard_read",
+        "weight": 10
+       },
+       {
+        "code": "clipboard_read_many_calls",
+        "weight": 10
+       },
+       {
+        "code": "unsigned",
+        "weight": 20
+       },
+       {
+        "code": "user_profile_path",
+        "weight": 10
+       },
+       {
+        "code": "no_visible_window",
+        "weight": 15
+       }
+      ],
+      "alternatives": [
+       "clipboard_manager",
+       "password_manager",
+       "remote_desktop_client",
+       "office_app"
+      ]
+     }
+    },
+    "prev": "e851733f0bad5a735d96818e479c401036cb7057c56293fa7570e08d3ae991ac",
+    "hash": "de63f4f2fa52758bc051348eb0af2a1947b4f2643530fe956d79c9061ecdd59e"
+   },
+   {
+    "schema": 2,
+    "seq": 47270,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565950000,
+     "mono_ns": "18228000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565950000,
+       "mono_ns": "18228000000000"
+      },
+      "source": "kernel_process",
+      "evidence": "observed",
+      "kind": {
+       "type": "process_started",
+       "process": {
+        "pid": 30112,
+        "created": "134410395500000000"
+       },
+       "parent": {
+        "pid": 6120,
+        "created": "134410213640000000"
+       },
+       "creator": {
+        "pid": 28764,
+        "created": "134410390820000000"
+       },
+       "image": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+       "session": 1
+      }
+     },
+     "app": null,
+     "session": 1,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "3097ed14be5c3a6bf957c9a415a299239c04866d815306a698bedbb9ec35f6a4",
+    "hash": "e851733f0bad5a735d96818e479c401036cb7057c56293fa7570e08d3ae991ac"
+   },
+   {
+    "schema": 2,
+    "seq": 47223,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565799000,
+     "mono_ns": "18077000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565799000,
+       "mono_ns": "18077000000000"
+      },
+      "source": "wts",
+      "evidence": "observed",
+      "kind": {
+       "type": "session_changed",
+       "session": 3,
+       "state": "active",
+       "remote": true,
+       "client_address": "203.0.113.9\u202e"
+      }
+     },
+     "app": null,
+     "session": null,
+     "verdict": null,
+     "risk": null
+    },
+    "prev": "5c8a6d92ba467aebb449291a29d641d60ff0aef82a89389f9fcf27cb3136c010",
+    "hash": "3097ed14be5c3a6bf957c9a415a299239c04866d815306a698bedbb9ec35f6a4"
+   },
+   {
+    "schema": 2,
+    "seq": 47128,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565491000,
+     "mono_ns": "17769000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565491000,
+       "mono_ns": "17769000000000"
+      },
+      "source": "win32k_keyboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "windows_hook",
+       "process": {
+        "pid": 28764,
+        "created": "134410390820000000"
+       },
+       "hook_type": 42,
+       "module": null,
+       "succeeded": false
+      }
+     },
+     "app": {
+      "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+      "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+      "path_class": "user_profile",
+      "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
+      "signature": "unknown",
+      "signer": null,
+      "package_family": null,
+      "service": null,
+      "file_version": "1.0\n<b>",
+      "md5": "2c5340da6f31be30b458cb35385d4368",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": null,
+     "risk": {
+      "score": 30,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "windows_hook_other",
+        "weight": 0
+       },
+       {
+        "code": "signature_unknown",
+        "weight": 20
+       },
+       {
+        "code": "user_profile_path",
+        "weight": 10
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "8d268750c867053dc1780029c9b6e357548a072dfba9f21ab1e83fca8bea9902",
+    "hash": "5c8a6d92ba467aebb449291a29d641d60ff0aef82a89389f9fcf27cb3136c010"
+   },
+   {
+    "schema": 2,
+    "seq": 47127,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565489000,
+     "mono_ns": "17767000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565489000,
+       "mono_ns": "17767000000000"
+      },
+      "source": "win32k_keyboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "windows_hook",
+       "process": {
+        "pid": 28764,
+        "created": "134410390820000000"
+       },
+       "hook_type": 5,
+       "module": "C:\\Users\\user\\AppData\\Local\\Temp\\hk\u202ecod.dll",
+       "succeeded": false
+      }
+     },
+     "app": {
+      "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+      "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+      "path_class": "user_profile",
+      "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
+      "signature": "unknown",
+      "signer": null,
+      "package_family": null,
+      "service": null,
+      "file_version": "1.0\n<b>",
+      "md5": "2c5340da6f31be30b458cb35385d4368",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": null,
+     "risk": {
+      "score": 30,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "windows_hook_other",
+        "weight": 0
+       },
+       {
+        "code": "signature_unknown",
+        "weight": 20
+       },
+       {
+        "code": "user_profile_path",
+        "weight": 10
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "prev": "22313828772c6b05686df7ae10f13c5848c4d6d4d62186bc727f643090e2ee0b",
+    "hash": "8d268750c867053dc1780029c9b6e357548a072dfba9f21ab1e83fca8bea9902"
+   },
+   {
+    "schema": 2,
+    "seq": 47126,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796565487000,
+     "mono_ns": "17765000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796565487000,
+       "mono_ns": "17765000000000"
+      },
+      "source": "win32k_keyboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "windows_hook",
+       "process": {
+        "pid": 28764,
+        "created": "134410390820000000"
+       },
+       "hook_type": 13,
+       "module": "C:\\Users\\user\\AppData\\Local\\Temp\\hk\u202ecod.dll",
+       "succeeded": true
+      }
+     },
+     "app": {
+      "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+      "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+      "path_class": "user_profile",
+      "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
+      "signature": "unknown",
+      "signer": null,
+      "package_family": null,
+      "service": null,
+      "file_version": "1.0\n<b>",
+      "md5": "2c5340da6f31be30b458cb35385d4368",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 95,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "kbd_hook_low_level",
+        "weight": 30
+       },
+       {
+        "code": "signature_unknown",
+        "weight": 20
+       },
+       {
+        "code": "user_profile_path",
+        "weight": 10
+       },
+       {
+        "code": "no_visible_window",
+        "weight": 15
+       },
+       {
+        "code": "file_age_under_1_day",
+        "weight": 15
+       },
+       {
+        "code": "reason_from_a_newer_service",
+        "weight": 5
+       }
+      ],
+      "alternatives": [
+       "hotkey_utility",
+       "accessibility_tool",
+       "explanation_from_a_newer_service"
+      ]
+     }
+    },
+    "prev": "72aaf062ab0bd23bf861e78de8e09e19a9d5289fc545f749e618776df0ce4be9",
+    "hash": "22313828772c6b05686df7ae10f13c5848c4d6d4d62186bc727f643090e2ee0b"
+   },
+   {
+    "schema": 2,
+    "seq": 46876,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796564680000,
+     "mono_ns": "16958000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796564680000,
+       "mono_ns": "16958000000000"
+      },
+      "source": "win32k_keyboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "key_state_polling",
+       "process": {
+        "pid": 7716,
+        "created": "0"
+       },
+       "background_calls": 640,
+       "ms_since_last_key": 220
+      }
+     },
+     "app": {
+      "key": "c:\\programdata\\update-cache-01-a1b2c3d4\\update-cache-02-a1b2c3d4\\update-cache-03-a1b2c3d4\\update-cache-04-a1b2c3d4\\update-cache-05-a1b2c3d4\\update-cache-06-a1b2c3d4\\update-cache-07-a1b2c3d4\\update-cache-08-a1b2c3d4\\update-cache-09-a1b2c3d4\\svc-host-update.exe",
+      "path": "C:\\ProgramData\\update-cache-01-a1b2c3d4\\update-cache-02-a1b2c3d4\\update-cache-03-a1b2c3d4\\update-cache-04-a1b2c3d4\\update-cache-05-a1b2c3d4\\update-cache-06-a1b2c3d4\\update-cache-07-a1b2c3d4\\update-cache-08-a1b2c3d4\\update-cache-09-a1b2c3d4\\svc-host-update.exe",
+      "path_class": "program_data",
+      "sha256": null,
+      "signature": "unknown",
+      "signer": null,
+      "package_family": null,
+      "service": null,
+      "file_version": null,
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 55,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "key_state_polling",
+        "weight": 25
+       },
+       {
+        "code": "signature_unknown",
+        "weight": 20
+       },
+       {
+        "code": "program_data_path",
+        "weight": 10
+       }
+      ],
+      "alternatives": [
+       "game",
+       "hotkey_utility"
+      ]
+     }
+    },
+    "prev": "5eec31a68fc4203e0729786b2ff27174f1ab68c4a42dd0bf9f0ba3ec5e6b28a4",
+    "hash": "72aaf062ab0bd23bf861e78de8e09e19a9d5289fc545f749e618776df0ce4be9"
+   },
+   {
+    "schema": 2,
+    "seq": 46422,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796563214000,
+     "mono_ns": "15492000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796563214000,
+       "mono_ns": "15492000000000"
+      },
+      "source": "win32k_keyboard",
+      "evidence": "observed",
+      "kind": {
+       "type": "raw_input_registration",
+       "process": {
+        "pid": 4488,
+        "created": "134410368100000000"
+       },
+       "usage_page": 1,
+       "usage": 6,
+       "flags": 256,
+       "windows": 1,
+       "visible_windows": 0,
+       "succeeded": true
+      }
+     },
+     "app": {
+      "key": "c:\\program files\\wind\u043ews defender\\msmpeng.exe",
+      "path": "C:\\Program Files\\Wind\u043ews Defender\\MsMpEng.exe",
+      "path_class": "program_files",
+      "sha256": "9ffd901812af7d777ed8941ec4239e2a01b21b5753a792c2bb359c51566d841b",
+      "signature": "trusted",
+      "signer": {
+       "subject": "\u041cicros\u043eft Wind\u043ews",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "4.18.26010.7",
+      "md5": "8c58ab1f0226728dc34c63103b89f7e6",
+      "run_as": "LAB\\user"
+     },
+     "session": 1,
+     "verdict": {
+      "decision": "ask",
+      "rule": null,
+      "reason": "mode_default",
+      "enforcement": "warn"
+     },
+     "risk": {
+      "score": 35,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "raw_input_sink_hidden",
+        "weight": 30
+       },
+       {
+        "code": "first_network_after_collection",
+        "weight": 25
+       },
+       {
+        "code": "signature_trusted",
+        "weight": -15
+       },
+       {
+        "code": "program_files_path",
+        "weight": -5
+       }
+      ],
+      "alternatives": [
+       "game",
+       "media_keys_handler",
+       "update_check",
+       "cloud_sync",
+       "unrelated_network_activity"
+      ]
+     }
+    },
+    "prev": "ae8fe8703cb60f9f43eb3e263c7876ff89f10a0ac6892eadbd5a0901f4545d2a",
+    "hash": "5eec31a68fc4203e0729786b2ff27174f1ab68c4a42dd0bf9f0ba3ec5e6b28a4"
+   },
+   {
+    "schema": 2,
+    "seq": 46021,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796561920000,
+     "mono_ns": "14198000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "service_start",
+     "version": "0.1.0",
+     "previous_run_closed_cleanly": true,
+     "gap_from_utc_ms": null
+    },
+    "prev": "4193b012c1b0727ea6db243ed8b16c72e9d71b05b88edbb144c1a52824697b55",
+    "hash": "ae8fe8703cb60f9f43eb3e263c7876ff89f10a0ac6892eadbd5a0901f4545d2a"
+   }
+  ],
+  "more": true
+ },
+ {
+  "type": "activity",
+  "request": 0,
+  "from_utc_ms": 1796562840000,
+  "bucket_ms": 60000,
+  "buckets": [
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     },
+     {
+      "capability": "kbd.raw",
+      "count": 1
+     }
+    ],
+    "attention": 1,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 10
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 10
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     },
+     {
+      "capability": "kbd.poll",
+      "count": 1
+     }
+    ],
+    "attention": 1,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 10
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     },
+     {
+      "capability": "kbd.hook",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 1
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     },
+     {
+      "capability": "remote",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 10
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 1
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 1,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 9
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   }
+  ],
+  "coverage": [
+   {
+    "source": "win32k_keyboard",
+    "from_utc_ms": 1796566170000,
+    "to_utc_ms": 1796566382000,
+    "state": "partial"
+   }
+  ],
+  "journal_start": {
+   "seq": 1,
+   "utc_ms": 1793005391000
+  }
+ },
+ {
+  "type": "prompt",
+  "prompt": {
+   "seq": 47126,
+   "nonce": "h1-3d9a6f2c8e0b41d7a5c3e8f1b2d09c47",
+   "expires_utc_ms": 1796566715000,
+   "policy_version": 17,
+   "timing": "suspicion",
+   "capability": "kbd.hook",
+   "app": {
+    "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+    "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+    "path_class": "user_profile",
+    "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
+    "signature": "unknown",
+    "signer": null,
+    "package_family": null,
+    "service": null,
+    "file_version": "1.0\n<b>",
+    "md5": "2c5340da6f31be30b458cb35385d4368",
+    "run_as": "LAB\\user"
+   },
+   "subject": {
+    "app": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+    "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
+    "signer": null,
+    "service": null
+   },
+   "risk": {
+    "score": 95,
+    "level": "suspicious",
+    "reasons": [
+     {
+      "code": "kbd_hook_low_level",
+      "weight": 30
+     },
+     {
+      "code": "signature_unknown",
+      "weight": 20
+     },
+     {
+      "code": "user_profile_path",
+      "weight": 10
+     },
+     {
+      "code": "no_visible_window",
+      "weight": 15
+     },
+     {
+      "code": "file_age_under_1_day",
+      "weight": 15
+     },
+     {
+      "code": "reason_from_a_newer_service",
+      "weight": 5
+     }
+    ],
+    "alternatives": [
+     "hotkey_utility",
+     "accessibility_tool",
+     "explanation_from_a_newer_service"
+    ]
+   },
+   "offers": [
+    {
+     "capability": "net",
+     "decision": "deny",
+     "term": {
+      "type": "forever"
+     }
+    },
+    {
+     "capability": "kbd.hook",
+     "decision": "allow",
+     "term": {
+      "type": "until_reboot",
+      "boot": "boot-5f1c9a3e7d204b68"
+     }
+    }
+   ],
+   "withheld": [
+    {
+     "capability": "kbd.hook",
+     "decision": "deny",
+     "reason": "offer.not_enforceable"
+    }
+   ],
+   "on_timeout": "ask",
+   "scope": "user"
+  }
+ },
+ {
+  "type": "prompt",
+  "prompt": {
+   "seq": 47272,
+   "nonce": "h2-a40c7e1d9b3f4268c0e5d7a1f39b6e82",
+   "expires_utc_ms": 1796566477000,
+   "policy_version": 17,
+   "timing": "after",
+   "capability": "clip.read",
+   "app": {
+    "key": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
+    "path": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+    "path_class": "user_profile",
+    "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
+    "signature": "unsigned",
+    "signer": null,
+    "package_family": null,
+    "service": null,
+    "file_version": null,
+    "md5": "12e1beb224f04e02933fcfc3ef2e7256",
+    "run_as": "LAB\\user"
+   },
+   "subject": {
+    "app": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
+    "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
+    "signer": null,
+    "service": null
+   },
+   "risk": {
+    "score": 65,
+    "level": "suspicious",
+    "reasons": [
+     {
+      "code": "clipboard_read",
+      "weight": 10
+     },
+     {
+      "code": "clipboard_read_many_calls",
+      "weight": 10
+     },
+     {
+      "code": "unsigned",
+      "weight": 20
+     },
+     {
+      "code": "user_profile_path",
+      "weight": 10
+     },
+     {
+      "code": "no_visible_window",
+      "weight": 15
+     }
+    ],
+    "alternatives": [
+     "clipboard_manager",
+     "password_manager",
+     "remote_desktop_client",
+     "office_app"
+    ]
+   },
+   "offers": [
+    {
+     "capability": "net",
+     "decision": "deny",
+     "term": {
+      "type": "forever"
+     }
+    },
+    {
+     "capability": "clip.read",
+     "decision": "allow",
+     "term": {
+      "type": "forever"
+     }
+    }
+   ],
+   "withheld": [
+    {
+     "capability": "clip.read",
+     "decision": "deny",
+     "reason": "offer.not_enforceable"
+    }
+   ],
+   "on_timeout": "ask",
+   "scope": "user"
+  }
+ }
+]

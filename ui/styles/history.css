@@ -1,0 +1,197 @@
+/* RADAR-13 · view 03 «История».
+ *
+ * The skeleton is the Overview's: the top band .ov__top with two answers
+ * (citron: gaps in observation; the journal: cobalt while the chain holds,
+ * the problem tint and mark when it does not — never the hatch) and a paper column (how to read the
+ * list), then the list in the column the prompt cards never cover. Rows are the feed's rows (.ev, overview.css); day
+ * separators stick under the masthead; a gap in observation is a hatched band
+ * across the list, as tall as its length deserves, never an empty stretch.
+ * Classes of this view start with "hist". Values come from tokens.css only.
+ */
+
+/* ---------- Top band (.ov__top, overview.css) ---------- */
+.hist__main { min-width: 0; padding-bottom: var(--s-16); }
+
+/* the field of the journal: the number of records is the figure, the chain is the sentence */
+.hist-journal .ans__main { gap: var(--s-3); }
+.hist-journal__num { font: 900 clamp(36px, 15cqw, 88px)/.86 var(--font-display); letter-spacing: -.045em; white-space: nowrap; margin-left: -.04em; }
+/* a journal of millions of records still fits its field (the same rule as «.ans__num .fig», overview.css) */
+.hist-journal__num .fig { font-size: min(1em, calc((100cqw - var(--s-6) - var(--s-5)) / (var(--fig-ch, 1) * .8))); }
+@container (min-width: 600px) { .hist-journal .ans__main { flex-direction: column; align-items: flex-start; } }
+.hist-journal__foot {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s-2);
+  padding: var(--s-3) var(--s-5) var(--s-3) var(--s-6);
+  border-top: 1px solid var(--line-on-cobalt);
+  font: 400 var(--fs-small)/1.4 var(--font-body);
+}
+.hist-journal__foot .tok { font-size: 12px; font-weight: 600; }
+.ans--unknown .hist-journal__foot { border-top: 2px dotted var(--unknown-mid); margin: 0 2px 2px; color: var(--n-700); }
+/* the chain did not verify: the field stops being cobalt and becomes the problem it reports. Not the hatch:
+   the journal kept recording (the hatch means only «not observing»), so a solid problem line and the problem mark */
+.hist-journal.is-broken { background: var(--problem-tint); color: var(--ink); }
+.hist-journal.is-broken::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--problem-mid); }
+.hist-journal.is-broken .ans__head { padding-top: calc(var(--s-4) + 6px); color: var(--problem-text); }
+.hist-journal.is-broken .ans__note { color: var(--ink); }
+.hist-journal__state {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  font: 700 condensed var(--fs-small)/1.2 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--problem-text);
+}
+.hist-journal__state .mark { color: var(--problem-text); }
+.hist-journal.is-broken .hist-journal__foot { border-top: 1.5px solid var(--problem-mid); }
+
+/* the paper column: how to read the journal */
+.hist-read__list { display: grid; }
+.hist-read__item {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: var(--s-3); align-items: start;
+  padding: var(--s-2) 0; border-top: var(--rule-hair);
+}
+.hist-read__item > .ico { margin-top: 2px; color: var(--cobalt-text); }
+.hist-read__sw { width: 18px; height: 14px; margin-top: 3px; background: var(--hatch), var(--problem-tint); outline: 1px solid var(--problem-mid); outline-offset: -1px; }
+/* no gap (or none known): a plain frame, so the red hatch never stands next to «no gaps» */
+.hist-read__sw.is-none { background: none; outline-color: var(--n-300); }
+/* the only gaps are clean stops of the service (model v5): the quiet cobalt hatch, not the red one */
+.hist-read__sw.is-quiet { background: var(--hatch-narrowed), var(--cobalt-soft); outline-color: var(--cobalt); }
+.hist-read__tag { display: block; color: var(--n-600); font-weight: 700; }
+.hist-read__item p { margin-top: 2px; font: 400 var(--fs-small)/1.42 var(--font-body); color: var(--ink); text-wrap: pretty; }
+/* the gaps of the last 24 hours: a readout over the legend sentence */
+.hist-read__item p.hist-read__val { font: 400 var(--fs-ui)/1.35 var(--font-body); }
+.hist-read__val b { font-weight: 700; }
+.hist-read__val.is-unknown { color: var(--unknown-text); font-weight: 600; }
+/* partial observation: not a gap, said right under the gap count so "no gaps" never reads as "full" */
+.hist-read__item p.hist-read__partial { font: 400 var(--fs-small)/1.42 var(--font-body); color: var(--ink); }
+.hist-read__partial b { font-weight: 600; }
+.hist-read__item--gaps p:last-child { color: var(--n-700); }
+
+/* ---------- The loud band: the chain did not verify ---------- */
+.hist-banner-slot:empty { display: none; }
+/* printed on paper under a solid problem edge: loud by the line, the problem mark and the red title, not by a
+   second tinted field and never by the hatch (the records are there; their integrity is what is not verified) */
+.hist-banner { position: relative; margin-top: var(--s-6); padding: calc(var(--s-3) + 6px) var(--s-6) var(--s-4) var(--gutter-w); border-bottom: 1.5px solid var(--problem-mid); }
+.hist-banner::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--problem-mid); }
+.hist-banner__title { display: flex; align-items: center; gap: var(--s-2); font: 700 var(--fs-h3)/1.3 var(--font-body); color: var(--problem-text); }
+.hist-banner__title .mark { color: var(--problem-text); }
+.hist-banner__text { margin-top: var(--s-2); max-width: 82ch; font: 400 var(--fs-ui)/1.5 var(--font-body); color: var(--ink); }
+
+/* ---------- Filters ---------- */
+.hist-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-5); padding: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-field { display: grid; row-gap: 6px; min-width: 0; }
+.hist-field__label { color: var(--n-600); font-weight: 600; }
+.hist-field__box { position: relative; display: block; }
+.hist-select {
+  appearance: none; display: block; width: 100%; height: 32px; min-width: 148px; max-width: 232px;
+  padding: 0 30px 0 var(--s-3);
+  border: 1.5px solid var(--n-300); border-radius: var(--r-touch);
+  background: var(--n-0); color: var(--ink);
+  font: 500 var(--fs-small)/1 var(--font-body); text-overflow: ellipsis; cursor: pointer;
+}
+.hist-select:hover { border-color: var(--n-400); }
+.hist-select:focus-visible { outline: var(--focus-ring); outline-offset: 1px; border-color: var(--cobalt); }
+.hist-field__chev { position: absolute; right: 10px; top: 50%; margin-top: -7px; color: var(--cobalt-text); pointer-events: none; }
+.hist-switch { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 32px; text-align: left; border-radius: var(--r-touch); }
+.hist-switch__track {
+  position: relative; flex: none; width: 36px; height: 22px;
+  border: 1.5px solid var(--n-400); border-radius: var(--r-round); background: var(--n-100);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.hist-switch__knob {
+  position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--n-0); box-shadow: var(--shadow-chip); border: 1px solid var(--n-400);
+  transition: transform var(--t-fast) var(--ease);
+}
+.hist-switch[aria-checked="true"] .hist-switch__track { background: var(--cobalt); border-color: var(--cobalt); }
+.hist-switch[aria-checked="true"] .hist-switch__knob { transform: translateX(14px); border-color: var(--n-0); }
+.hist-switch__text b { display: block; font: 600 var(--fs-small)/1.2 var(--font-body); color: var(--ink); }
+.hist-switch__text small { display: block; margin-top: 2px; font: 400 var(--fs-tiny)/1.3 var(--font-body); color: var(--n-600); }
+.hist-reset { align-self: center; }
+
+/* ---------- Now: sources that are not observing ---------- */
+.hist-now:empty { display: none; }
+.hist-open-list { display: grid; row-gap: 2px; margin: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-open {
+  position: relative; display: flex; align-items: flex-start; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-2) calc(var(--s-3) + 8px);
+  background: var(--problem-tint); font: 500 var(--fs-small)/1.45 var(--font-body); color: var(--ink);
+}
+.hist-open::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--hatch), var(--problem-tint); }
+.hist-open .mark { flex: none; margin-top: 2px; color: var(--s-text); }
+/* «no confirmation» is unknown, not a problem: unknown tint and a dotted line, never the hatch */
+.hist-open--unknown { margin: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-open.s-unknown { padding-left: var(--s-3); background: var(--unknown-tint); outline: 1.5px dotted var(--unknown-mid); outline-offset: -1.5px; }
+.hist-open.s-unknown::before { display: none; }
+
+/* ---------- How much is shown ---------- */
+.hist-sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-4) var(--s-6) var(--s-3) var(--gutter-w); }
+.hist-sum:empty { display: none; }
+.hist-sum__text { flex: 1 1 40ch; max-width: 96ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); }
+.hist-sum__text b { font-weight: 600; color: var(--ink); }
+.hist-pill {
+  display: inline-flex; align-items: center; gap: var(--s-2); height: 28px; padding: 0 12px;
+  background: var(--n-0); color: var(--ink); border: 1px solid var(--n-300); border-radius: var(--r-round); box-shadow: var(--shadow-float);
+  font: 600 var(--fs-small)/1 var(--font-body);
+}
+
+/* ---------- The list ---------- */
+.hist-listwrap { padding-right: var(--s-6); }
+.hist-list { border-bottom: var(--rule-hair); }
+.hist-day {
+  position: sticky; top: var(--mast-h); z-index: 2;
+  display: grid; grid-template-columns: var(--gutter-w) minmax(0, 1fr); align-items: baseline;
+  padding: var(--s-2) 0;
+  background: var(--paper); border-top: 2px solid var(--ink); border-bottom: var(--rule-hair);
+}
+.hist-day__d { padding-left: var(--s-6); font: 800 condensed var(--fs-ui)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.hist-day__title { font: 700 condensed var(--fs-micro)/1.2 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink); }
+.hist-ev .ev__when { row-gap: 2px; padding-top: var(--s-3); }
+.hist-ev__seq { font: 500 condensed 12px/1.2 var(--font-mono); color: var(--n-600); }
+/* the left padding belongs to the state line (components.css .sline), so every state keeps one text column */
+.hist-ev .ev__body { position: relative; padding-top: var(--s-2); padding-right: 0; padding-bottom: var(--s-3); }
+.hist-ev .ev__cap { padding-right: 40px; }
+.hist-ev .event-details > summary { position: absolute; top: 4px; right: 0; }
+.hist-ev .ev__say { font-size: var(--fs-ui); }
+.hist-ev .ev__meta { margin-top: 2px; }
+.hist-ev.s-live .ev__top .mark { color: var(--live-mid); }
+
+/* a gap: a hatched band, its end on top (the list runs newest first), its start below */
+.hist-gap { display: grid; grid-template-columns: var(--gutter-w) minmax(0, 1fr); min-height: var(--gap-h, 72px); border-bottom: var(--rule-hair); }
+.hist-gap__when {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-2);
+  padding: var(--s-2) 0 var(--s-2) var(--s-6);
+  font: 700 condensed var(--fs-small)/1.2 var(--font-mono); color: var(--problem-text);
+}
+.hist-gap__from { font-weight: 500; color: var(--n-700); }
+.hist-gap__band { display: flex; align-items: center; padding: var(--s-2) var(--s-3); background: var(--hatch), var(--problem-tint); }
+/* printed on the band, not floating over it: square corners, a hairline */
+.hist-gap__label { max-width: 64ch; padding: var(--s-2) var(--s-3); background: var(--n-0); border: 1px solid var(--problem-mid); border-radius: var(--r-print); }
+.hist-gap__title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); font: 700 var(--fs-ui)/1.3 var(--font-body); color: var(--ink); }
+.hist-gap__title .mark { color: var(--problem-text); }
+.hist-gap__len { font: 700 condensed var(--fs-small)/1 var(--font-mono); color: var(--problem-text); white-space: nowrap; }
+.hist-gap__note { margin-top: 2px; font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); }
+/* the service was stopped on purpose (model v5): still not observed, but known and deliberate — the quiet
+   cobalt hatch of «narrowed», a cobalt frame and the narrowed mark instead of the problem red */
+.hist-gap--stopped .hist-gap__band { background: var(--hatch-narrowed), var(--cobalt-soft); }
+.hist-gap--stopped .hist-gap__label { border-color: var(--cobalt); }
+.hist-gap--stopped .hist-gap__title .mark { color: var(--cobalt-text); }
+.hist-gap--stopped .hist-gap__len { color: var(--cobalt-text); }
+.hist-gap__open { margin-top: var(--s-1); font-size: var(--fs-small); }
+
+/* below this line a filtered list knows no gaps */
+.hist-nogaps { display: grid; grid-template-columns: var(--gutter-w) minmax(0, 1fr); padding: var(--s-2) 0; border-top: 2px dotted var(--unknown-mid); border-bottom: var(--rule-hair); background: var(--unknown-tint); }
+.hist-nogaps__when { padding-left: var(--s-6); font: 500 condensed var(--fs-small)/1.45 var(--font-mono); color: var(--unknown-text); }
+.hist-nogaps__say { display: flex; align-items: flex-start; gap: var(--s-2); max-width: 84ch; font: 500 var(--fs-small)/1.45 var(--font-body); color: var(--ink); }
+.hist-nogaps__say .mark { flex: none; margin-top: 2px; color: var(--unknown-text); }
+
+/* ---------- Foot: older pages ---------- */
+.hist-foot { padding: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-foot:empty { display: none; }
+.hist-foot__text { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); }
+.hist-foot__text .ico, .hist-foot__text .mark { color: var(--cobalt-text); }
+.hist-sentinel { height: 1px; }
+
+/* ---------- Narrow window ---------- */
+@media (max-width: 1239px) {
+  .hist-tools, .hist-sum, .hist-foot { padding-right: var(--s-4); }
+  .hist-listwrap { padding-right: var(--s-4); }
+  .hist-open-list, .hist-open--unknown { margin-right: var(--s-4); }
+  .hist-banner { padding-right: var(--s-4); }
+  .hist-day__d, .hist-gap__when, .hist-nogaps__when { padding-left: var(--s-4); }
+}

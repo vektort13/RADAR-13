@@ -1,0 +1,20 @@
+[package]
+name = "r13-journal"
+description = "RADAR-13 audit journal (hash chain, file store, verification) and sensor health state machine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+r13-model.workspace = true
+# The Event Log witness (witness::EventLogWitness) writes and reads through
+# r13_winsec::eventlog; nothing else of the crate uses it.
+r13-winsec.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

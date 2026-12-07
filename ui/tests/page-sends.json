@@ -1,0 +1,101 @@
+[
+  {
+    "type": "decide",
+    "command": {
+      "seq": 46938,
+      "nonce": "n1-7c0e5b2a94d14f6e8a31c5d2f0b97e44",
+      "policy_version": 18,
+      "subject": {
+        "app": "c:\\users\\user\\appdata\\local\\notes\\notes.exe",
+        "sha256": "9eaf351d1cf1091fbb851ab8a9e943fc6837f02d11412d566844bdec173b7326",
+        "signer": null,
+        "service": null
+      },
+      "capability": "net",
+      "decision": "deny",
+      "term": {
+        "type": "forever"
+      }
+    },
+    "request": 1
+  },
+  {
+    "type": "get_activity",
+    "from_utc_ms": 1796562840000,
+    "to_utc_ms": 1796566440000,
+    "bucket_ms": 60000,
+    "category": "service",
+    "request": 2
+  },
+  {
+    "type": "get_activity",
+    "from_utc_ms": 1796562840000,
+    "to_utc_ms": 1796566440000,
+    "bucket_ms": 60000,
+    "request": 3
+  },
+  {
+    "type": "get_apps",
+    "request": 4
+  },
+  {
+    "type": "get_events",
+    "before_seq": null,
+    "limit": 100,
+    "filter": {
+      "capability": "clip.read",
+      "app": null,
+      "min_level": "attention"
+    },
+    "request": 5
+  },
+  {
+    "type": "get_events",
+    "before_seq": null,
+    "limit": 500,
+    "filter": {
+      "capability": null,
+      "app": null,
+      "min_level": null
+    },
+    "request": 6
+  },
+  {
+    "type": "get_events",
+    "before_seq": null,
+    "limit": 12,
+    "filter": {
+      "capability": null,
+      "app": "c:\\users\\user\\appdata\\local\\notes\\notes.exe",
+      "min_level": null
+    },
+    "request": 7
+  },
+  {
+    "type": "get_events",
+    "before_seq": 45308,
+    "limit": 100,
+    "filter": {
+      "capability": null,
+      "app": null,
+      "min_level": null
+    },
+    "request": 8
+  },
+  {
+    "type": "get_rules",
+    "after": null,
+    "limit": 500,
+    "request": 9
+  },
+  {
+    "type": "get_sessions",
+    "request": 10
+  },
+  {
+    "type": "revoke_rule",
+    "rule": 15,
+    "policy_version": 17,
+    "request": 11
+  }
+]

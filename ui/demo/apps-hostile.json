@@ -1,0 +1,379 @@
+[
+ {
+  "type": "apps",
+  "request": 0,
+  "apps": [
+   {
+    "app": {
+     "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+     "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+     "path_class": "user_profile",
+     "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
+     "signature": "unknown",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": "1.0\n<b>",
+     "md5": "2c5340da6f31be30b458cb35385d4368",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796565482000,
+    "last_seen_utc_ms": 1796565491000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "kbd.hook",
+      "count": 1,
+      "last_utc_ms": 1796565487000
+     }
+    ],
+    "risk": {
+     "score": 95,
+     "level": "suspicious",
+     "reasons": [
+      {
+       "code": "kbd_hook_low_level",
+       "weight": 30
+      },
+      {
+       "code": "signature_unknown",
+       "weight": 20
+      },
+      {
+       "code": "user_profile_path",
+       "weight": 10
+      },
+      {
+       "code": "no_visible_window",
+       "weight": 15
+      },
+      {
+       "code": "file_age_under_1_day",
+       "weight": 15
+      }
+     ],
+     "alternatives": [
+      "hotkey_utility",
+      "accessibility_tool"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
+     "path": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+     "path_class": "user_profile",
+     "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
+     "signature": "unsigned",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": null,
+     "md5": "12e1beb224f04e02933fcfc3ef2e7256",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796565950000,
+    "last_seen_utc_ms": 1796565958000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "clip.read",
+      "count": 1,
+      "last_utc_ms": 1796565958000
+     }
+    ],
+    "risk": {
+     "score": 65,
+     "level": "suspicious",
+     "reasons": [
+      {
+       "code": "clipboard_read",
+       "weight": 10
+      },
+      {
+       "code": "clipboard_read_many_calls",
+       "weight": 10
+      },
+      {
+       "code": "unsigned",
+       "weight": 20
+      },
+      {
+       "code": "user_profile_path",
+       "weight": 10
+      },
+      {
+       "code": "no_visible_window",
+       "weight": 15
+      }
+     ],
+     "alternatives": [
+      "clipboard_manager",
+      "password_manager",
+      "remote_desktop_client",
+      "office_app"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\programdata\\update-cache-01-a1b2c3d4\\update-cache-02-a1b2c3d4\\update-cache-03-a1b2c3d4\\update-cache-04-a1b2c3d4\\update-cache-05-a1b2c3d4\\update-cache-06-a1b2c3d4\\update-cache-07-a1b2c3d4\\update-cache-08-a1b2c3d4\\update-cache-09-a1b2c3d4\\svc-host-update.exe",
+     "path": "C:\\ProgramData\\update-cache-01-a1b2c3d4\\update-cache-02-a1b2c3d4\\update-cache-03-a1b2c3d4\\update-cache-04-a1b2c3d4\\update-cache-05-a1b2c3d4\\update-cache-06-a1b2c3d4\\update-cache-07-a1b2c3d4\\update-cache-08-a1b2c3d4\\update-cache-09-a1b2c3d4\\svc-host-update.exe",
+     "path_class": "program_data",
+     "sha256": null,
+     "signature": "unknown",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": null,
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796391880000,
+    "last_seen_utc_ms": 1796564680000,
+    "running_instances": 0,
+    "activity": [
+     {
+      "capability": "kbd.poll",
+      "count": 1,
+      "last_utc_ms": 1796564680000
+     }
+    ],
+    "risk": {
+     "score": 55,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "key_state_polling",
+       "weight": 25
+      },
+      {
+       "code": "signature_unknown",
+       "weight": 20
+      },
+      {
+       "code": "program_data_path",
+       "weight": 10
+      }
+     ],
+     "alternatives": [
+      "game",
+      "hotkey_utility"
+     ]
+    }
+   },
+   {
+    "app": {
+     "key": "c:\\users\\user\\desktop\\<img src=x onerror=alert(1)>.exe",
+     "path": "C:\\Users\\user\\Desktop\\<img src=x onerror=alert(1)>.exe",
+     "path_class": "user_profile",
+     "sha256": "8269910d43034ffdf800a47ccd226d3eab2d44b98d33718af65de094d9cda409",
+     "signature": "unsigned",
+     "signer": null,
+     "package_family": null,
+     "service": null,
+     "file_version": null,
+     "md5": "7d442989de4e1d7158983ee710217587",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796566051000,
+    "last_seen_utc_ms": 1796566060000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "net",
+      "count": 1,
+      "last_utc_ms": 1796566060000
+     }
+    ],
+    "risk": {
+     "score": 45,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "unsigned",
+       "weight": 20
+      },
+      {
+       "code": "user_profile_path",
+       "weight": 10
+      },
+      {
+       "code": "file_age_under_1_day",
+       "weight": 15
+      }
+     ],
+     "alternatives": []
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   },
+   {
+    "app": {
+     "key": "c:\\program files\\wind\u043ews defender\\msmpeng.exe",
+     "path": "C:\\Program Files\\Wind\u043ews Defender\\MsMpEng.exe",
+     "path_class": "program_files",
+     "sha256": "9ffd901812af7d777ed8941ec4239e2a01b21b5753a792c2bb359c51566d841b",
+     "signature": "trusted",
+     "signer": {
+      "subject": "\u041cicros\u043eft Wind\u043ews",
+      "trusted": true
+     },
+     "package_family": null,
+     "service": null,
+     "file_version": "4.18.26010.7",
+     "md5": "8c58ab1f0226728dc34c63103b89f7e6",
+     "run_as": "LAB\\user"
+    },
+    "first_seen_utc_ms": 1796563210000,
+    "last_seen_utc_ms": 1796563214000,
+    "running_instances": 1,
+    "activity": [
+     {
+      "capability": "kbd.raw",
+      "count": 1,
+      "last_utc_ms": 1796563214000
+     }
+    ],
+    "risk": {
+     "score": 35,
+     "level": "attention",
+     "reasons": [
+      {
+       "code": "raw_input_sink_hidden",
+       "weight": 30
+      },
+      {
+       "code": "first_network_after_collection",
+       "weight": 25
+      },
+      {
+       "code": "signature_trusted",
+       "weight": -15
+      },
+      {
+       "code": "program_files_path",
+       "weight": -5
+      }
+     ],
+     "alternatives": [
+      "game",
+      "media_keys_handler",
+      "update_check",
+      "cloud_sync",
+      "unrelated_network_activity"
+     ]
+    },
+    "running_users": [
+     "LAB\\user"
+    ]
+   }
+  ],
+  "total": 12
+ },
+ {
+  "type": "rules",
+  "request": 0,
+  "policy_version": 17,
+  "mode": "strict",
+  "rules": [
+   {
+    "id": 24,
+    "subject": {
+     "app": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
+     "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
+     "signer": null,
+     "service": null
+    },
+    "capability": "clip.read",
+    "decision": "ask",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796565990000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 47272,
+    "note": null,
+    "scope": "user"
+   },
+   {
+    "id": 23,
+    "subject": {
+     "app": "c:\\programdata\\update-cache-01-a1b2c3d4\\update-cache-02-a1b2c3d4\\update-cache-03-a1b2c3d4\\update-cache-04-a1b2c3d4\\update-cache-05-a1b2c3d4\\update-cache-06-a1b2c3d4\\update-cache-07-a1b2c3d4\\update-cache-08-a1b2c3d4\\update-cache-09-a1b2c3d4\\svc-host-update.exe",
+     "sha256": null,
+     "signer": null,
+     "service": null
+    },
+    "capability": "kbd.poll",
+    "decision": "deny",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796564712000,
+    "created_by": {
+     "sid": "another_user",
+     "session": 1,
+     "elevated": true
+    },
+    "origin_seq": 46876,
+    "note": "ok\u202egnp.exe <b>bold</b>"
+   },
+   {
+    "id": 22,
+    "subject": {
+     "app": "c:\\program files\\wind\u043ews defender\\msmpeng.exe",
+     "sha256": null,
+     "signer": "\u041cicros\u043eft Wind\u043ews",
+     "service": null
+    },
+    "capability": "kbd.raw",
+    "decision": "allow",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796563262000,
+    "created_by": {
+     "sid": "another_user",
+     "session": 3,
+     "elevated": true
+    },
+    "origin_seq": 46422,
+    "note": null
+   },
+   {
+    "id": 21,
+    "subject": {
+     "app": "c:\\users\\user\\desktop\\<img src=x onerror=alert(1)>.exe",
+     "sha256": "8269910d43034ffdf800a47ccd226d3eab2d44b98d33718af65de094d9cda409",
+     "signer": null,
+     "service": null
+    },
+    "capability": "net",
+    "decision": "deny",
+    "term": {
+     "type": "forever"
+    },
+    "created_utc_ms": 1796566085000,
+    "created_by": {
+     "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+     "session": 1,
+     "elevated": false
+    },
+    "origin_seq": 47304,
+    "note": null,
+    "scope": "user"
+   }
+  ],
+  "more": false
+ }
+]

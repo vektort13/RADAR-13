@@ -1,0 +1,60 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/r13-model",
+    "crates/r13-policy",
+    "crates/r13-journal",
+    "crates/r13-analytics",
+    "crates/r13-etw",
+    "crates/r13-winsec",
+    "crates/r13-wfp",
+    "crates/r13-sim",
+    "crates/r13-lab",
+    "crates/r13-service",
+    "crates/r13-ui",
+    "crates/r13-setup",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+license = "GPL-3.0-or-later"
+
+# Every third-party dependency is declared here once; member crates use
+# `workspace = true`. tools/dev/mirror-crates.mjs reads this table.
+[workspace.dependencies]
+r13-model = { path = "crates/r13-model" }
+r13-policy = { path = "crates/r13-policy" }
+r13-journal = { path = "crates/r13-journal" }
+r13-analytics = { path = "crates/r13-analytics" }
+r13-etw = { path = "crates/r13-etw" }
+r13-winsec = { path = "crates/r13-winsec" }
+r13-wfp = { path = "crates/r13-wfp" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+windows = "0.62"
+windows-core = "0.62"
+webview2-com = "0.39"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
+# Unwinding is kept on purpose: the ETW consumer and the net-event callback contain a
+# panic of a handler and keep the sensor alive. With "abort" one bad event would end
+# the whole service and leave a gap in observation.
+panic = "unwind"
+strip = "debuginfo"

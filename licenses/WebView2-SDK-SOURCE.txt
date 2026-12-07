@@ -1,0 +1,27 @@
+Microsoft Edge WebView2 SDK 1.0.3800.47
+====================================
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+License: BSD-3-Clause.
+
+WebView2-SDK-LICENSE.txt is the unmodified LICENSE.txt extracted from:
+https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg
+
+Official package and license pages:
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47/License
+
+Retrieved: 2026-12-07.
+Package SHA-256:
+56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db
+LICENSE.txt SHA-256 (1,487 bytes):
+0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55
+
+webview2-com-sys 0.39.1 vendors the SDK loader. Its WebView2Loader.dll
+and WebView2LoaderStatic.lib match the NuGet package byte for byte for
+all three architectures (x86, x64, arm64). RADAR-13's x64 Windows build
+statically links the x64 loader. The x64 WebView2LoaderStatic.lib SHA-256:
+89c6b872783b8f6c3cedbff618adb42082d455c615453ae10cfc753f1e8f25d8
+
+The BSD-3-Clause notice is also reproduced in THIRD-PARTY-NOTICES.txt,
+section H, for distribution with the compiled application.

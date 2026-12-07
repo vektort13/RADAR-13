@@ -1,0 +1,221 @@
+/* RADAR-13 · view 05 «Состояние защиты».
+ *
+ * The skeleton is the Overview's (overview.css): the top band .ov__top with
+ * the cobalt answer (how many sources work, when it was last checked) and two
+ * paper columns of readouts (the link with the service; the journal and the
+ * policy); below it the full-width blocks (shell.css keeps a lane free for
+ * the prompt cards while one is open).
+ * No shields and no "all good" badge anywhere.
+ * Classes of this view start with "health". Values come from tokens.css only.
+ */
+
+.health__main { min-width: 0; padding-bottom: var(--s-16); }
+
+/* ---------- Readouts: a mono caps label over a value ---------- */
+.health__link { border-right: var(--rule-hair); }
+.health-ro__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); }
+.health-ro { min-width: 0; padding: var(--s-2) 0 var(--s-2); border-top: var(--rule-hair); }
+.health-ro--wide { grid-column: 1 / -1; }
+.health-ro__k { color: var(--n-600); }
+.health-ro__v { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); margin-top: 4px; min-width: 0; }
+.health-ro__main { display: flex; align-items: flex-start; gap: var(--s-1); min-width: 0; }
+.health-ro__main > .mark { margin-top: 2px; flex: none; }
+.health-ro__v .mark { color: var(--s-text, var(--live-mid)); }
+.health-ro__text { min-width: 0; font: 600 var(--fs-ui)/1.3 var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
+.health-ro__text .tok { font-size: 13px; }
+.health-ro__note { flex-basis: 100%; font: 400 var(--fs-small)/1.38 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.health-ro.s-unknown .health-ro__text { color: var(--unknown-text); }
+.health-ro.s-problem .health-ro__text { color: var(--problem-text); }
+.health-ro.s-attention .health-ro__text { color: var(--attention-text); }
+.health__hash { padding: 2px 6px; border-radius: 4px; background: var(--mist); color: var(--ink); }
+.health__copy { width: 28px; height: 28px; margin: -4px 0; color: var(--cobalt-text); }
+/* identifiers for diagnostics: folded under the journal readouts */
+.health-tech { border-top: var(--rule-hair); }
+.health-tech__sum {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: 32px; padding-right: var(--s-2);
+  font: 600 var(--fs-small)/1 var(--font-body); color: var(--cobalt-text); cursor: pointer; list-style: none;
+}
+.health-tech__sum::-webkit-details-marker { display: none; }
+.health-tech__sum:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.health-tech__sum .ico { transform: rotate(-90deg); transition: transform var(--t-fast) var(--ease); }
+.health-tech[open] .health-tech__sum .ico { transform: none; }
+.health-tech__grid .health-ro:first-child { border-top: 0; }
+.health__aged { display: inline-flex; align-items: center; gap: var(--s-1); font: 600 condensed var(--fs-tiny)/1 var(--font-mono); letter-spacing: .03em; color: var(--unknown-text); white-space: nowrap; }
+
+/* ---------- Sources ledger ---------- */
+.health__ledger { padding-top: var(--s-2); }
+.health-srcs { container-type: inline-size; }
+.health-srcs__head { display: none; }
+.health-src {
+  display: grid; grid-template-columns: 16px 20px minmax(0, 1fr); column-gap: var(--s-3); align-items: start;
+  padding: var(--s-3) 0; border-top: var(--rule-hair);
+}
+.health-src:first-child { border-top: 0; }
+.health-src__n { font: 600 condensed 12px/20px var(--font-mono); color: var(--n-600); text-align: right; }
+.health-src > .mark { margin-top: 1px; }
+.health-src__name { min-width: 0; }
+.health-src__name b { display: block; font: 700 var(--fs-body)/20px var(--font-body); }
+.health-src__why { grid-column: 3; max-width: 72ch; margin-top: 2px; font: 400 var(--fs-small)/1.42 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.health-src.s-problem .health-src__why { color: var(--ink); }
+.health-src__explain { display: block; margin-top: var(--s-1); color: var(--n-700); }
+.health-src__facts { grid-column: 3; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin-top: var(--s-2); }
+.health-src__fact { min-width: 0; }
+.health-src__k { font: 500 condensed var(--fs-micro)/1.2 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--n-600); }
+.health-src__fact dd { margin-top: 2px; }
+.health-src__v { font: 600 var(--fs-ui)/1.3 var(--font-body); color: var(--ink); }
+.health-src__fact small { display: block; font: 500 condensed var(--fs-tiny)/1.3 var(--font-mono); color: var(--n-600); }
+.health-src__fact .sword { font-size: 12px; }
+.health-src__fact.is-lost .health-src__v { color: var(--problem-text); }
+.health-src__facts.is-old .health-src__v { color: var(--n-600); font-weight: 500; }
+.health-src.s-live > .mark { color: var(--live-mid); }
+
+/* Wide: one line per source, the facts in columns under a head; their own labels are then read by screen readers only. */
+@container (min-width: 760px) {
+  .health-srcs__head, .health-src {
+    grid-template-columns: 16px 20px minmax(170px, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(64px, .5fr);
+    column-gap: var(--s-4);
+  }
+  .health-srcs__head { display: grid; padding-bottom: var(--s-2); border-bottom: 1px solid var(--n-300); }
+  .health-srcs__h { font: 600 condensed var(--fs-micro)/1.2 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--n-700); }
+  .health-srcs__h--name { grid-column: 3; }
+  .health-srcs__h:last-child, .health-src__fact:last-child { text-align: right; }
+  .health-src__facts { display: contents; }
+  /* the reason gets its own line under the row, as wide as the facts: no narrow column of broken text */
+  .health-src__why { grid-column: 3 / -1; grid-row: 2; margin-top: 4px; }
+  .health-src__k { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .health-src__fact dd { margin-top: 0; }
+  .health-src__fact { padding-top: 1px; }
+}
+
+/* what the service could not do since it started (model v5 counters): a grid of small readouts */
+.health-refuse { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--n-300); container-type: inline-size; }
+.health-refuse__title { color: var(--n-600); font-weight: 700; }
+.health-refuse__none { display: flex; align-items: center; gap: var(--s-1); margin-top: var(--s-2); font: 500 var(--fs-small)/1.42 var(--font-body); color: var(--unknown-text); }
+.health-refuse .health__aged { margin-top: var(--s-2); }
+.health-refuse__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--s-3) var(--s-5); margin-top: var(--s-2); }
+.health-refuse__item { min-width: 0; padding-left: var(--s-2); border-left: 2px solid var(--n-200); }
+.health-refuse__item dt { font: 500 var(--fs-small)/1.35 var(--font-body); color: var(--ink); }
+.health-refuse__item dd { margin-top: 2px; }
+.health-refuse__n { display: inline-flex; align-items: center; gap: var(--s-1); font: 600 var(--fs-ui)/1.3 var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; }
+.health-refuse__item small { display: block; font: 400 var(--fs-tiny)/1.35 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.health-refuse__item.s-problem { border-left-color: var(--problem-mid); }
+.health-refuse__item.s-problem .health-refuse__n { color: var(--problem-text); }
+.health-refuse__item.s-attention { border-left-color: var(--attention-mid); }
+.health-refuse__item.s-attention .health-refuse__n { color: var(--attention-text); }
+.health-refuse__item .mark { color: var(--s-text); }
+.health-refuse.is-old .health-refuse__n { color: var(--n-600); font-weight: 500; }
+
+/* the five states, as a legend under the ledger */
+.health-legend { margin-top: var(--s-4); padding: var(--s-3) var(--s-4) var(--s-4); background: var(--n-50); border-left: 2px solid var(--cobalt-haze); }
+.health-legend__title { color: var(--n-600); font-weight: 700; }
+/* five marks (live, narrowed, partial, unknown, problem): two by two in a common window with the shared
+   problem entry across the last row, one row on a wide one — never a straggler */
+.health-legend { container-type: inline-size; }
+.health-legend__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-5); margin-top: var(--s-2); }
+.health-legend__list > .health-legend__item--shared:last-child { grid-column: 1 / -1; }
+@container (min-width: 1040px) {
+  .health-legend__list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .health-legend__list > .health-legend__item--shared:last-child { grid-column: auto; }
+}
+@container (max-width: 459px) { .health-legend__list { grid-template-columns: minmax(0, 1fr); } }
+.health-legend__item dt { display: flex; align-items: center; gap: var(--s-1); }
+.health-legend__item .mark { color: var(--s-text); }
+.health-legend__item.s-live .mark { color: var(--live-mid); }
+.health-legend__item.s-narrowed .mark { color: var(--cobalt-text); }
+.health-legend__item dd { margin-top: 2px; font: 400 var(--fs-small)/1.42 var(--font-body); color: var(--n-700); }
+/* two states under one mark: the mark stands once at the top, a rule joins the words it covers */
+.health-legend__item--shared { position: relative; padding-left: calc(16px + var(--s-1)); }
+.health-legend__item--shared dt:first-child .mark { position: absolute; left: 0; top: 1px; }
+.health-legend__item--shared::before { content: ""; position: absolute; left: 7px; top: 21px; bottom: 3px; border-left: 1.5px solid var(--problem-mid); }
+.health-legend__item--shared dd + dt { margin-top: var(--s-2); }
+.health-legend__foot { margin-top: var(--s-3); }
+
+/* ---------- Coverage of the hour ---------- */
+.health-cov { margin-top: var(--s-3); }
+.health-cov__svg { display: block; width: 100%; overflow: visible; }
+.health-cov__ok { fill: var(--cobalt-haze); shape-rendering: crispEdges; }
+.health-cov__unknown { fill: var(--unknown-tint); stroke: var(--unknown-mid); stroke-width: 1.5; stroke-dasharray: .01 4; stroke-linecap: round; }
+.health-cov__edge { stroke: var(--n-500); stroke-width: 1.5; shape-rendering: crispEdges; }
+.health-cov__edge--narrowed { stroke: var(--cobalt); }
+.health-cov__edge--partial { stroke: var(--problem-mid); }
+.health-cov__legend { padding-top: var(--s-2); }
+.health-cov__sw { display: inline-block; width: 18px; height: 10px; flex: none; background: var(--cobalt-haze); }
+.health-cov__sw--unknown { background: var(--unknown-tint); outline: 1.5px dotted var(--unknown-mid); outline-offset: -1.5px; }
+/* integrity not verified: observed, so never the hatch — the problem tint, a solid problem line and the problem mark */
+.health-cov__integrity { fill: var(--problem-tint); shape-rendering: crispEdges; }
+.health-cov__integrity-line { stroke: var(--problem-mid); stroke-width: 2; shape-rendering: crispEdges; }
+.health-cov__plate { fill: var(--problem-tint); }
+.health-cov__integrity-mark .mark { color: var(--problem-text); }
+.health-cov__sw--integrity { display: inline-grid; place-items: center; width: 18px; height: 14px; background: var(--problem-tint); box-shadow: inset 0 -2px 0 var(--problem-mid); color: var(--problem-text); }
+.health-cov__foot { padding-top: var(--s-2); }
+
+/* ---------- Capabilities ---------- */
+.health__caps { padding-top: var(--s-3); }
+.health-caps { container-type: inline-size; }
+.health-caps__head { display: none; }
+.health-caps__head, .health-cap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-4); }
+.health-cap { display: grid; row-gap: var(--s-2); align-items: start; padding: var(--s-3) 0 var(--s-3) var(--s-4); border-top: var(--rule-hair); }
+.health-cap:first-child { border-top: 0; }
+.health-cap__name { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--s-2); min-width: 0; }
+.health-cap__name b { font: 600 var(--fs-ui)/1.35 var(--font-body); color: var(--ink); }
+.health-cap__name .ico { flex: none; margin-top: 2px; color: var(--cobalt-text); }
+.health-cap__cell { min-width: 0; }
+@container (min-width: 640px) {
+  .health-caps__head, .health-cap { grid-template-columns: minmax(150px, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); }
+  .health-caps__head { display: grid; padding: 0 0 var(--s-2) var(--s-4); border-bottom: 1px solid var(--n-300); }
+  .health-caps__h { font: 600 condensed var(--fs-micro)/1.2 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--n-700); }
+  .health-cap__name { grid-column: auto; }
+  .health-cap:first-child { border-top: 0; }
+}
+.health-cap__enf { display: inline-flex; align-items: flex-start; gap: var(--s-3); }
+.health-cap__enf b { display: block; font: 600 var(--fs-ui)/1.35 var(--font-body); color: var(--ink); }
+.health-cap__enf small { display: block; font: 400 var(--fs-small)/1.38 var(--font-body); color: var(--n-700); }
+.health-cap__enf.s-unknown b { color: var(--unknown-text); }
+.health-cap__enf.s-unknown .mark { margin-top: 2px; }
+/* the ladder: four steps from "only observe" to "prevent before"; filled up to the level the service reports */
+.health-ladder { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 2px; flex: none; }
+.health-ladder i { display: block; width: 5px; background: var(--n-200); border-radius: 1px; }
+.health-ladder i:nth-child(1) { height: 7px; }
+.health-ladder i:nth-child(2) { height: 10px; }
+.health-ladder i:nth-child(3) { height: 13px; }
+.health-ladder i:nth-child(4) { height: 16px; }
+.health-ladder i.is-on { background: var(--cobalt); }
+.health-cap.is-none .health-cap__name b, .health-cap.is-none .health-cap__enf b { color: var(--n-700); font-weight: 500; }
+.health-cap.is-none .health-cap__name .ico { color: var(--n-500); }
+.health-cap__chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.health-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 var(--s-2) 0 6px;
+  border: 1.25px solid var(--n-300); border-radius: var(--r-touch); background: var(--n-0);
+  font: 600 12.5px/1 var(--font-body); color: var(--ink); white-space: nowrap;
+}
+.health-chip .mark { color: var(--s-text); }
+.health-chip.s-live .mark { color: var(--live-mid); }
+.health-chip.s-problem { border-color: var(--problem-mid); background: var(--problem-tint); }
+.health-chip.s-unknown { border-style: dotted; border-color: var(--unknown-mid); }
+.health-chip.s-narrowed { border-color: var(--cobalt-haze); }
+.health-chip.s-narrowed .mark { color: var(--cobalt-text); }
+/* one footnote under the table explains the stripe, instead of a sentence in every row */
+.health-cap__warn { display: flex; align-items: stretch; gap: var(--s-2); margin-top: var(--s-3); max-width: 80ch; font: 500 var(--fs-small)/1.45 var(--font-body); color: var(--problem-text); text-wrap: pretty; }
+.health-cap__stripe { flex: none; width: 6px; min-height: 1.45em; background: var(--hatch), var(--problem-tint); }
+.health-cap__nosrc { color: var(--n-600); }
+/* a capability whose sources do not all work: the hatched stripe of a protection problem along the row */
+.health-cap.is-impaired {
+  background: var(--hatch) left top / 6px 100% no-repeat, linear-gradient(var(--problem-tint), var(--problem-tint)) left top / 6px 100% no-repeat;
+}
+.health__note { margin-top: var(--s-3); max-width: 80ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+
+/* ---------- What RADAR-13 does not see ---------- */
+.health-blind { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s-5) var(--s-8); padding-top: var(--s-4); }
+.health-blind__group { display: flex; flex-direction: column; min-width: 0; padding-top: var(--s-2); border-top: 2px solid var(--cobalt); }
+.health-blind__title { color: var(--cobalt-text); font-weight: 700; }
+.health-blind__list { display: grid; row-gap: var(--s-2); margin-top: var(--s-2); font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--ink); }
+.health-blind__list li { position: relative; padding-left: var(--s-4); text-wrap: pretty; }
+.health-blind__list li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border: 1.5px dotted var(--unknown-mid); border-radius: 50%; }
+.health-blind__foot { margin-top: auto; padding-top: var(--s-3); }
+
+/* ---------- Narrow window ---------- */
+@media (max-width: 1239px) {
+  /* the link's values are sentences: one column; the journal's are short tokens and keep two */
+  .health__link .health-ro__grid { grid-template-columns: minmax(0, 1fr); }
+  .health__link .health-ro--wide { grid-column: auto; }
+}

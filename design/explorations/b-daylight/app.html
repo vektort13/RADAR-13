@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADAR-13 — Обзор</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- иконки: сетка 24, штрих 1.75, круглые концы -->
+    <symbol id="i-overview" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18.4 5.6"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/><path d="m13.8 17.2 2.3 2.3 4.4-4.6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.6 4.6v4h4"/><path d="M12 7.6V12l3 1.9"/></symbol>
+    <symbol id="i-remote" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2.6"/><path d="M8.5 20h7M12 16.5V20"/><path d="m10 8 5 2.3-2.2.7-.7 2.2z"/></symbol>
+    <symbol id="i-sensors" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.8 4.5M12 12l-7.8 4.5"/></symbol>
+    <symbol id="i-blip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4.6H7.5A2.5 2.5 0 0 0 5 7.1v11.4A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V7.1a2.5 2.5 0 0 0-2.5-2.5H15"/><rect x="9" y="2.8" width="6" height="3.7" rx="1.5"/><path d="M9 12h6M9 16h3.5"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.6 10h.01M10.2 10h.01M13.8 10h.01M17.4 10h.01M7.5 14h9"/></symbol>
+    <symbol id="i-rawinput" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3.5"/></symbol>
+    <symbol id="i-process" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9h17M12 12v5M9.5 14.5h5"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.5 4 5.5 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.5-4-9s1.3-6.5 4-9z"/></symbol>
+    <symbol id="i-bar" viewBox="0 0 24 24"><path d="M6.5 12h11"/></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M9 3.5v17M12.5 8.5h3M12.5 12h3"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2.2"/><path d="M2.8 19h18.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="9" cy="16.5" r="2.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/></symbol>
+    <symbol id="i-seal-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" stroke-dasharray="3.2 3.5"/><path d="m9.3 9.3 5.4 5.4"/></symbol>
+    <symbol id="i-scope" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2.6"/><path d="M8.5 20h7M12 16.5V20"/><path d="M13 8.5h4.5v4"/></symbol>
+
+    <!-- отметки состояний: сетка 16, форма = смысл -->
+    <symbol id="m-fact" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"/></symbol>
+    <symbol id="m-prevented" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3.6" fill="currentColor"/><path d="M5 8h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="m-hypothesis" viewBox="0 0 16 16"><path d="M8 1.7 14.3 8 8 14.3 1.7 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.7 1.75" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="m-problem" viewBox="0 0 16 16"><path d="M8 2.6 13.9 13H2.1z" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7h.01" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="m-unknown" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray=".1 3.48" stroke-linecap="round"/></symbol>
+    <symbol id="m-live" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.9" fill="currentColor"/></symbol>
+    <symbol id="m-partial" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.9a6.1 6.1 0 0 0 0 12.2z" fill="currentColor"/></symbol>
+    <symbol id="m-stale" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-dasharray=".1 3.73" stroke-linecap="round"/><path d="M8 4.8V8l2.1 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="m-integrity" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="28.3 10" transform="rotate(-38 8 8)"/><path d="M8 4.9v3.5M8 10.9h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="app.html" aria-label="RADAR-13, на главную">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="bm-sweep" x1="16" y1="8" x2="24" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD23F" stop-opacity=".1"/><stop offset="1" stop-color="#FFD23F" stop-opacity=".95"/></linearGradient></defs>
+      <path d="M16 16V3.5A12.5 12.5 0 0 1 24 6.4z" fill="url(#bm-sweep)"/>
+      <circle cx="16" cy="16" r="12.5" fill="none" stroke="#12A594" stroke-width="1.75"/>
+      <circle cx="16" cy="16" r="6.5" fill="none" stroke="#12A594" stroke-width="1.75" opacity=".5"/>
+      <path d="M16 16 24 6.4" stroke="#086B60" stroke-width="1.75" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="1.7" fill="#086B60"/>
+      <circle cx="24.2" cy="15" r="2.5" fill="#FF7D61"/>
+    </svg>
+    <span class="brand__name">RADAR<b>-13</b></span>
+  </a>
+
+  <nav class="nav" aria-label="Разделы">
+    <a class="nav__item is-active" href="#" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-overview"/></svg>Обзор</a>
+    <a class="nav__item" href="#"><svg class="ic" aria-hidden="true"><use href="#i-apps"/></svg>Приложения и правила</a>
+    <a class="nav__item" href="#"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>История</a>
+    <a class="nav__item" href="#"><svg class="ic" aria-hidden="true"><use href="#i-remote"/></svg>Удалённый доступ и сеть</a>
+    <a class="nav__item" href="#"><svg class="ic" aria-hidden="true"><use href="#i-sensors"/></svg>Состояние защиты</a>
+  </nav>
+
+  <div class="topbar__side">
+    <span class="local"><svg class="ic ic--16" aria-hidden="true"><use href="#i-device"/></svg>Только этот компьютер · без облака</span>
+    <button class="icon-btn" type="button" aria-label="Поиск"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button class="icon-btn" type="button" aria-label="Настройки"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg></button>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- ===== Два независимых ответа ===== -->
+  <section class="answers" aria-label="Два независимых ответа">
+
+    <article class="answer answer--warm" aria-labelledby="ans-a">
+      <div class="answer__text">
+        <h2 class="answer__kicker" id="ans-a"><svg class="ic ic--16" aria-hidden="true"><use href="#i-blip"/></svg>Что произошло</h2>
+        <p class="answer__headline"><span class="answer__num"><b>3</b>события</span>требуют внимания<br>за последний час</p>
+        <p class="answer__sub">
+          <span class="state is-fact"><svg class="mark" aria-hidden="true"><use href="#m-fact"/></svg>2 факта</span>
+          <span class="state is-attention"><svg class="mark" aria-hidden="true"><use href="#m-hypothesis"/></svg>1 подозрение</span>
+        </p>
+      </div>
+      <figure class="answer__fig">
+        <svg viewBox="0 0 132 132" role="img" aria-label="Последний час по минутам: два факта и одно подозрение на внешней орбите, пропуск наблюдения с 14:10 до 14:12">
+          <defs>
+            <linearGradient id="sweep-a" x1="91.2" y1="9.4" x2="127.7" y2="59.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD23F" stop-opacity="0"/><stop offset="1" stop-color="#FFBE1A" stop-opacity=".9"/></linearGradient>
+          </defs>
+          <circle cx="66" cy="66" r="62" fill="#fff" fill-opacity=".55"/>
+          <circle cx="66" cy="66" r="47" fill="#fff" fill-opacity=".45"/>
+          <circle cx="66" cy="66" r="33" fill="#fff" fill-opacity=".55"/>
+          <path d="M66 66 91.2 9.4A62 62 0 0 1 127.7 59.5z" fill="url(#sweep-a)"/>
+          <circle cx="66" cy="66" r="17" fill="#fff" fill-opacity=".9"/>
+          <g fill="none" stroke="#FF7D61" stroke-opacity=".5" stroke-width="1.1">
+            <circle cx="66" cy="66" r="62"/><circle cx="66" cy="66" r="47"/><circle cx="66" cy="66" r="33"/><circle cx="66" cy="66" r="17"/>
+          </g>
+          <path d="M66 15L66 9.5M92.8 19.7L94.3 17.1M112.3 39.3L114.9 37.8M117 66L122.5 66M112.3 92.8L114.9 94.3M92.8 112.3L94.3 114.9M66 117L66 122.5M39.3 112.3L37.8 114.9M19.7 92.8L17.1 94.3M15 66L9.5 66M19.7 39.2L17.1 37.7M39.2 19.7L37.7 17.1" stroke="#2A525C" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- пропуск наблюдения 14:10–14:12 -->
+          <path class="s-problem" d="M113.6 38.5A55 55 0 0 1 118.3 49" fill="none" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- стрелка «сейчас», 14:14 -->
+          <path d="M66 66 123.7 59.9" stroke="#E0553A" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="66" cy="66" r="4.4" fill="#fff" stroke="#E0553A" stroke-width="2.2"/>
+          <!-- фоновые события: внутренняя орбита -->
+          <circle class="s-fact" cx="92.7" cy="85.4" r="3.4" fill="#fff" stroke-width="1.7"/>
+          <circle class="s-fact" cx="35.9" cy="79.4" r="3.4" fill="#fff" stroke-width="1.7"/>
+          <circle class="s-unknown" cx="60.3" cy="98.5" r="3.6" fill="#fff" stroke-width="1.9" stroke-dasharray=".1 3.2" stroke-linecap="round"/>
+          <rect class="f-prevented" x="68.2" y="29.6" width="8" height="8" rx="2.4"/>
+          <!-- требуют внимания: внешняя орбита -->
+          <circle class="f-fact" cx="76.7" cy="20.2" r="10.5" fill-opacity=".18"/>
+          <circle class="f-fact" cx="76.7" cy="20.2" r="6" stroke="#fff" stroke-width="1.8"/>
+          <circle class="f-fact" cx="19.3" cy="61.1" r="10.5" fill-opacity=".18"/>
+          <circle class="f-fact" cx="19.3" cy="61.1" r="6" stroke="#fff" stroke-width="1.8"/>
+          <circle cx="38.4" cy="28" r="11" fill="#F2A516" fill-opacity=".26"/>
+          <path class="s-attention" d="M38.4 20.6 45.8 28 38.4 35.4 31 28z" fill="#FFF1D2" stroke-width="1.7" stroke-dasharray="2.9 1.75" stroke-linejoin="round"/>
+        </svg>
+      </figure>
+    </article>
+
+    <article class="answer answer--cool" aria-labelledby="ans-b">
+      <div class="answer__text">
+        <h2 class="answer__kicker" id="ans-b"><svg class="ic ic--16" aria-hidden="true"><use href="#i-sensors"/></svg>Как мы наблюдаем</h2>
+        <p class="answer__headline"><span class="answer__num"><b>4</b>из 6</span>источников работают —<br>наблюдение частичное</p>
+        <p class="answer__sub">
+          <span class="state is-attention"><svg class="mark" aria-hidden="true"><use href="#m-partial"/></svg>1 частично</span>
+          <span class="state is-problem"><svg class="mark" aria-hidden="true"><use href="#m-integrity"/></svg>2 не в порядке</span>
+        </p>
+      </div>
+      <figure class="answer__fig">
+        <svg viewBox="0 0 132 132" role="img" aria-label="Шесть источников как секторы: три работают, один с частичным покрытием, у одного данные устарели, у одного целостность не подтверждена">
+          <circle cx="66" cy="66" r="62" fill="#fff" fill-opacity=".55"/>
+          <circle cx="66" cy="66" r="62" fill="none" stroke="#12A594" stroke-opacity=".35" stroke-width="1.1"/>
+          <!-- 1 буфер: работает -->
+          <path class="sec-live" d="M70.6 8.2A58 58 0 0 1 113.8 33.1L94.8 46.2A35 35 0 0 0 68.7 31.1Z"/>
+          <!-- 2 клавиатура: частичное покрытие — залита только внутренняя половина -->
+          <path d="M118.3 41A58 58 0 0 1 118.3 91L97.6 81.1A35 35 0 0 0 97.6 50.9Z" fill="#FFF1D2" stroke="#D98A00" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M108 46A46.5 46.5 0 0 1 108 86L97.6 81.1A35 35 0 0 0 97.6 50.9Z" fill="#F2A516" stroke="#F2A516" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- 3 процессы, 4 сеть: работают -->
+          <path class="sec-live" d="M113.8 98.9A58 58 0 0 1 70.6 123.8L68.7 100.9A35 35 0 0 0 94.8 85.8Z"/>
+          <path class="sec-live" d="M61.4 123.8A58 58 0 0 1 18.2 98.9L37.2 85.8A35 35 0 0 0 63.3 100.9Z"/>
+          <!-- 5 удалённые сессии: данные устарели — точечный контур -->
+          <path class="s-unknown" d="M13.7 91A58 58 0 0 1 13.7 41L34.4 50.9A35 35 0 0 0 34.4 81.1Z" fill="#EAF0F2" stroke-width="2" stroke-dasharray=".1 4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 6 журнал: целостность не подтверждена — разорванный контур -->
+          <path class="s-problem" d="M18.2 33.1A58 58 0 0 1 61.4 8.2L63.3 31.1A35 35 0 0 0 37.2 46.2Z" fill="#FFE8E8" stroke-width="1.7" stroke-dasharray="5 3.4" stroke-linejoin="round"/>
+          <g fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#i-clipboard" x="82.8" y="19.2" width="13" height="13" stroke="#fff"/>
+            <use href="#i-keyboard" x="106" y="59.5" width="13" height="13" stroke="#6B3A00"/>
+            <use href="#i-process" x="82.8" y="99.8" width="13" height="13" stroke="#fff"/>
+            <use href="#i-network" x="36.3" y="99.8" width="13" height="13" stroke="#fff"/>
+            <use class="s-unknown" href="#i-remote" x="13" y="59.5" width="13" height="13"/>
+            <use class="s-problem" href="#i-journal" x="36.2" y="19.2" width="13" height="13"/>
+          </g>
+          <circle cx="66" cy="66" r="26" fill="#fff" fill-opacity=".8"/>
+          <circle cx="66" cy="66" r="26" fill="none" stroke="#12A594" stroke-opacity=".3" stroke-width="1.1"/>
+          <circle cx="66" cy="66" r="14" fill="none" stroke="#12A594" stroke-opacity=".45" stroke-width="1.1"/>
+          <circle cx="66" cy="66" r="3.6" fill="#086B60"/>
+        </svg>
+      </figure>
+    </article>
+  </section>
+
+  <!-- ===== График активности ===== -->
+  <section class="card graph" aria-labelledby="graph-title">
+    <header class="card__head">
+      <h2 class="card__title" id="graph-title">Активность за 60 минут</h2>
+      <ul class="legend" aria-label="Обозначения">
+        <li><i class="swatch swatch--area"></i>действия в минуту</li>
+        <li><i class="swatch swatch--line"></i>сеть</li>
+        <li class="legend__sep legend__key" aria-hidden="true"></li>
+        <li class="legend__key"><span class="state is-fact"><svg class="mark mark--12" aria-hidden="true"><use href="#m-fact"/></svg>факт</span></li>
+        <li class="legend__key"><span class="state is-prevented"><svg class="mark mark--12" aria-hidden="true"><use href="#m-prevented"/></svg>предотвращено</span></li>
+        <li class="legend__key"><span class="state is-attention"><svg class="mark mark--12" aria-hidden="true"><use href="#m-hypothesis"/></svg>подозрение</span></li>
+        <li class="legend__key"><span class="state is-problem"><svg class="mark mark--12" aria-hidden="true"><use href="#m-problem"/></svg>проблема защиты</span></li>
+      </ul>
+    </header>
+
+    <div class="chart" role="img" aria-label="Чувствительные действия в минуту с 13:14 до 14:14. Пик 29 в 14:02, сейчас 7. Отметки: регистрация Raw Input 13:21, AnyDesk 13:31, новый процесс 13:41, клавиатурный хук 13:46, опрос клавиш 13:54, заблокированное соединение 14:01, чтение буфера 14:02. Источник буфера был недоступен 14:10–14:12.">
+      <ol class="chart__y" aria-hidden="true">
+        <li style="--v:30">30</li><li style="--v:20">20</li><li style="--v:10">10</li><li style="--v:0">0</li>
+      </ol>
+
+      <div class="chart__plot" aria-hidden="true">
+        <svg viewBox="0 0 600 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#12A594" stop-opacity=".34"/>
+              <stop offset=".6" stop-color="#2CCDB6" stop-opacity=".12"/>
+              <stop offset="1" stop-color="#2CCDB6" stop-opacity=".02"/>
+            </linearGradient>
+          </defs>
+          <g class="chart__grid">
+            <line x1="0" y1="25" x2="600" y2="25"/><line x1="0" y1="50" x2="600" y2="50"/><line x1="0" y1="75" x2="600" y2="75"/>
+            <line class="v" x1="60" y1="0" x2="60" y2="100"/><line class="v" x1="160" y1="0" x2="160" y2="100"/><line class="v" x1="260" y1="0" x2="260" y2="100"/><line class="v" x1="360" y1="0" x2="360" y2="100"/><line class="v" x1="460" y1="0" x2="460" y2="100"/><line class="v" x1="560" y1="0" x2="560" y2="100"/>
+            <line class="base" x1="0" y1="100" x2="600" y2="100"/>
+          </g>
+          <path class="chart__area" d="M0 90C3.3 89.2 6.7 87.5 10 87.5C13.3 87.5 16.7 90 20 90C23.3 90 26.7 85 30 85C33.3 85 36.7 86.7 40 87.5C43.3 88.3 46.7 90 50 90C53.3 90 56.7 84.6 60 82.5C63.3 80.4 66.7 77.5 70 77.5C73.3 77.5 76.7 83.3 80 85C83.3 86.7 86.7 86.7 90 87.5C93.3 88.3 96.7 90 100 90C103.3 90 106.7 88.3 110 87.5C113.3 86.7 116.7 85 120 85C123.3 85 126.7 86.7 130 87.5C133.3 88.3 136.7 90 140 90C143.3 90 146.7 88.3 150 87.5C153.3 86.7 156.7 85.8 160 85C163.3 84.2 166.7 83.3 170 82.5C173.3 81.7 176.7 80 180 80C183.3 80 186.7 83.8 190 85C193.3 86.3 196.7 87.5 200 87.5C203.3 87.5 206.7 85 210 85C213.3 85 216.7 87.5 220 87.5C223.3 87.5 226.7 85.8 230 85C233.3 84.2 236.7 82.5 240 82.5C243.3 82.5 246.7 85 250 85C253.3 85 256.7 80.4 260 77.5C263.3 74.6 266.7 70 270 67.5C273.3 65 276.7 62.5 280 62.5C283.3 62.5 286.7 67.9 290 70C293.3 72.1 296.7 75 300 75C303.3 75 306.7 67.9 310 65C313.3 62.1 316.7 57.5 320 57.5C323.3 57.5 326.7 65 330 67.5C333.3 70 336.7 71.3 340 72.5C343.3 73.8 346.7 75 350 75C353.3 75 356.7 71.7 360 70C363.3 68.3 366.7 66.7 370 65C373.3 63.3 376.7 62.9 380 60C383.3 57.1 386.7 50.8 390 47.5C393.3 44.2 396.7 40 400 40C403.3 40 406.7 42.5 410 42.5C413.3 42.5 416.7 37.5 420 37.5C423.3 37.5 426.7 42.9 430 45C433.3 47.1 436.7 48.3 440 50C443.3 51.7 446.7 55 450 55C453.3 55 456.7 55 460 52.5C463.3 50 466.7 44.2 470 40C473.3 35.8 476.7 27.5 480 27.5C483.3 27.5 486.7 30.4 490 35C493.3 39.6 496.7 49.6 500 55C503.3 60.4 506.7 64.6 510 67.5C513.3 70.4 516.7 70.8 520 72.5C523.3 74.2 526.7 76.3 530 77.5C533.3 78.8 536.7 79.2 540 80C543.3 80.8 546.7 81.3 550 82.5C553.3 83.8 556.7 86.3 560 87.5C563.3 88.8 566.7 90 570 90C573.3 90 576.7 86.7 580 85C583.3 83.3 586.7 80 590 80C593.3 80 596.7 81.7 600 82.5L600 100L0 100Z"/>
+          <path class="chart__net" d="M0 85C3.3 84.2 6.7 82.5 10 82.5C13.3 82.5 16.7 87.5 20 87.5C23.3 87.5 26.7 81.7 30 80C33.3 78.3 36.7 77.5 40 77.5C43.3 77.5 46.7 81.3 50 82.5C53.3 83.8 56.7 85 60 85C63.3 85 66.7 81.7 70 80C73.3 78.3 76.7 75 80 75C83.3 75 86.7 76.3 90 77.5C93.3 78.8 96.7 81.3 100 82.5C103.3 83.8 106.7 85 110 85C113.3 85 116.7 82.1 120 80C123.3 77.9 126.7 72.5 130 72.5C133.3 72.5 136.7 76.3 140 77.5C143.3 78.8 146.7 79.2 150 80C153.3 80.8 156.7 82.5 160 82.5C163.3 82.5 166.7 79.6 170 77.5C173.3 75.4 176.7 72.1 180 70C183.3 67.9 186.7 65 190 65C193.3 65 196.7 70.4 200 72.5C203.3 74.6 206.7 76.3 210 77.5C213.3 78.8 216.7 80 220 80C223.3 80 226.7 75 230 75C233.3 75 236.7 76.7 240 77.5C243.3 78.3 246.7 80 250 80C253.3 80 256.7 76.7 260 75C263.3 73.3 266.7 70 270 70C273.3 70 276.7 71.3 280 72.5C283.3 73.8 286.7 76.3 290 77.5C293.3 78.8 296.7 80 300 80C303.3 80 306.7 78.8 310 77.5C313.3 76.3 316.7 72.5 320 72.5C323.3 72.5 326.7 73.8 330 75C333.3 76.3 336.7 78.8 340 80C343.3 81.3 346.7 82.5 350 82.5C353.3 82.5 356.7 78.8 360 77.5C363.3 76.3 366.7 75 370 75C373.3 75 376.7 80 380 80C383.3 80 386.7 78.8 390 77.5C393.3 76.3 396.7 72.5 400 72.5C403.3 72.5 406.7 74.2 410 75C413.3 75.8 416.7 76.7 420 77.5C423.3 78.3 426.7 80 430 80C433.3 80 436.7 76.7 440 75C443.3 73.3 446.7 71.7 450 70C453.3 68.3 456.7 66.7 460 65C463.3 63.3 466.7 60 470 60C473.3 60 476.7 65.4 480 67.5C483.3 69.6 486.7 70.8 490 72.5C493.3 74.2 496.7 76.3 500 77.5C503.3 78.8 506.7 80 510 80C513.3 80 516.7 75 520 75C523.3 75 526.7 76.7 530 77.5C533.3 78.3 536.7 80 540 80C543.3 80 546.7 78.3 550 77.5C553.3 76.7 556.7 75 560 75C563.3 75 566.7 80 570 80C573.3 80 576.7 78.3 580 77.5C583.3 76.7 586.7 75 590 75C593.3 75 596.7 76.7 600 77.5"/>
+          <path class="chart__line" d="M0 90C3.3 89.2 6.7 87.5 10 87.5C13.3 87.5 16.7 90 20 90C23.3 90 26.7 85 30 85C33.3 85 36.7 86.7 40 87.5C43.3 88.3 46.7 90 50 90C53.3 90 56.7 84.6 60 82.5C63.3 80.4 66.7 77.5 70 77.5C73.3 77.5 76.7 83.3 80 85C83.3 86.7 86.7 86.7 90 87.5C93.3 88.3 96.7 90 100 90C103.3 90 106.7 88.3 110 87.5C113.3 86.7 116.7 85 120 85C123.3 85 126.7 86.7 130 87.5C133.3 88.3 136.7 90 140 90C143.3 90 146.7 88.3 150 87.5C153.3 86.7 156.7 85.8 160 85C163.3 84.2 166.7 83.3 170 82.5C173.3 81.7 176.7 80 180 80C183.3 80 186.7 83.8 190 85C193.3 86.3 196.7 87.5 200 87.5C203.3 87.5 206.7 85 210 85C213.3 85 216.7 87.5 220 87.5C223.3 87.5 226.7 85.8 230 85C233.3 84.2 236.7 82.5 240 82.5C243.3 82.5 246.7 85 250 85C253.3 85 256.7 80.4 260 77.5C263.3 74.6 266.7 70 270 67.5C273.3 65 276.7 62.5 280 62.5C283.3 62.5 286.7 67.9 290 70C293.3 72.1 296.7 75 300 75C303.3 75 306.7 67.9 310 65C313.3 62.1 316.7 57.5 320 57.5C323.3 57.5 326.7 65 330 67.5C333.3 70 336.7 71.3 340 72.5C343.3 73.8 346.7 75 350 75C353.3 75 356.7 71.7 360 70C363.3 68.3 366.7 66.7 370 65C373.3 63.3 376.7 62.9 380 60C383.3 57.1 386.7 50.8 390 47.5C393.3 44.2 396.7 40 400 40C403.3 40 406.7 42.5 410 42.5C413.3 42.5 416.7 37.5 420 37.5C423.3 37.5 426.7 42.9 430 45C433.3 47.1 436.7 48.3 440 50C443.3 51.7 446.7 55 450 55C453.3 55 456.7 55 460 52.5C463.3 50 466.7 44.2 470 40C473.3 35.8 476.7 27.5 480 27.5C483.3 27.5 486.7 30.4 490 35C493.3 39.6 496.7 49.6 500 55C503.3 60.4 506.7 64.6 510 67.5C513.3 70.4 516.7 70.8 520 72.5C523.3 74.2 526.7 76.3 530 77.5C533.3 78.8 536.7 79.2 540 80C543.3 80.8 546.7 81.3 550 82.5C553.3 83.8 556.7 86.3 560 87.5C563.3 88.8 566.7 90 570 90C573.3 90 576.7 86.7 580 85C583.3 83.3 586.7 80 590 80C593.3 80 596.7 81.7 600 82.5"/>
+        </svg>
+        <div class="chart__gap"><span class="chart__gaplabel is-problem"><svg class="mark mark--12" aria-hidden="true"><use href="#m-problem"/></svg>источник<br>недоступен</span></div>
+        <div class="chart__now" style="--v:.175"><i></i><span><b>7</b>в минуту</span></div>
+      </div>
+
+      <div class="chart__markers" aria-hidden="true">
+        <div class="mk mk--outline is-fact" style="--x:11.67%;--v:0.225"><span class="mk__glyph"><svg class="ic"><use href="#i-rawinput"/></svg></span><span class="mk__label">Raw Input</span></div>
+        <div class="mk mk--a is-unknown" style="--x:29.4%;--v:0.192"><span class="mk__glyph"><svg class="ic"><use href="#i-remote"/></svg></span><span class="mk__label">AnyDesk</span></div>
+        <div class="mk mk--outline mk--left is-fact" style="--x:45%;--v:0.325"><span class="mk__glyph"><svg class="ic"><use href="#i-process"/></svg></span><span class="mk__label">новый процесс</span></div>
+        <div class="mk mk--a is-fact" style="--x:53.33%;--v:0.425"><span class="mk__glyph"><svg class="ic"><use href="#i-keyboard"/></svg></span><span class="mk__label">хук клавиатуры</span></div>
+        <div class="mk mk--left is-attention" style="--x:66.67%;--v:0.600"><span class="mk__glyph"><svg class="ic"><use href="#i-keyboard"/></svg></span><span class="mk__label">опрос клавиш</span></div>
+        <div class="mk mk--left is-prevented" style="--x:79.6%;--v:0.698"><span class="mk__glyph"><svg class="ic"><use href="#i-bar"/></svg></span><span class="mk__label">блокировка</span></div>
+        <div class="mk mk--a is-fact" style="--x:80.3%;--v:0.712"><span class="mk__glyph"><svg class="ic"><use href="#i-clipboard"/></svg></span><span class="mk__label">буфер обмена</span></div>
+      </div>
+
+      <ol class="chart__x" aria-hidden="true">
+        <li style="--x:10%">13:20</li><li style="--x:26.67%">13:30</li><li style="--x:43.33%">13:40</li><li style="--x:60%">13:50</li><li style="--x:76.67%">14:00</li><li style="--x:93.33%">14:10</li><li class="is-now" style="--x:100%">14:14</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Лента ===== -->
+  <section class="card feed" aria-labelledby="feed-title">
+    <header class="card__head">
+      <h2 class="card__title" id="feed-title">Последние значимые события</h2>
+      <div class="seg" role="group" aria-label="Фильтр ленты">
+        <button class="seg__item is-on" type="button" aria-pressed="true">Все</button>
+        <button class="seg__item" type="button" aria-pressed="false">Факты</button>
+        <button class="seg__item" type="button" aria-pressed="false">Подозрения</button>
+        <button class="seg__item" type="button" aria-pressed="false">Предотвращено</button>
+      </div>
+      <a class="more" href="#">Вся история<svg class="ic ic--14" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </header>
+
+    <ol class="events">
+      <li class="event is-problem">
+        <span class="event__glyph" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M17 7.5 28.5 27h-23z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M17 13.5v6.2M17 23.6h.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+        <div class="event__body">
+          <p class="event__msg">Наблюдение за буфером было недоступно <span class="mono">14:10–14:12</span>. <em>Интервал отмечен как пропуск.</em></p>
+          <p class="event__meta"><span class="state"><svg class="mark mark--12" aria-hidden="true"><use href="#m-problem"/></svg>Проблема защиты</span><span>что читали буфер в эти 2 минуты — неизвестно</span><span>сеанс ETW перезапущен</span></p>
+        </div>
+        <time class="event__time" datetime="2026-12-06T14:12:04">14:12:04</time>
+      </li>
+
+      <li class="event is-fact">
+        <span class="event__glyph" aria-hidden="true"><svg class="ic"><use href="#i-clipboard"/></svg></span>
+        <div class="event__body">
+          <p class="event__msg"><b>powershell.exe</b> прочитала буфер обмена. <em>Действие уже произошло.</em></p>
+          <p class="event__meta"><span class="state"><svg class="mark mark--12" aria-hidden="true"><use href="#m-fact"/></svg>Факт</span><span>владелец буфера: chrome.exe</span><span>подпись: Microsoft Windows</span><span>окно скрыто</span></p>
+        </div>
+        <time class="event__time" datetime="2026-12-06T14:02:11">14:02:11</time>
+      </li>
+
+      <li class="event is-prevented">
+        <span class="event__glyph" aria-hidden="true"><svg class="ic"><use href="#i-network"/></svg></span>
+        <div class="event__body">
+          <p class="event__msg"><b>Notes.exe</b> попыталась подключиться к <span class="mono">example.net:443</span>. <em>Соединение заблокировано.</em></p>
+          <p class="event__meta"><span class="state"><svg class="mark mark--12" aria-hidden="true"><use href="#m-prevented"/></svg>Предотвращено</span><span>до соединения</span><span>не подписана</span><span>ждёт вашего решения</span></p>
+        </div>
+        <time class="event__time" datetime="2026-12-06T14:01:47">14:01:47</time>
+      </li>
+
+      <li class="event is-attention">
+        <span class="event__glyph" aria-hidden="true"><svg class="ic ic--16"><use href="#i-keyboard"/></svg></span>
+        <div class="event__body">
+          <p class="event__msg">Фоновая программа интенсивно опрашивает состояние клавиш.</p>
+          <p class="event__meta"><span class="state"><svg class="mark mark--12" aria-hidden="true"><use href="#m-hypothesis"/></svg>Подозрение</span><span>причины: около 240 опросов в секунду, окна нет</span><span>возможно и другое: игра, горячие клавиши</span></p>
+        </div>
+        <time class="event__time" datetime="2026-12-06T13:54:02">13:54:02</time>
+      </li>
+
+      <li class="event is-fact">
+        <span class="event__glyph" aria-hidden="true"><svg class="ic"><use href="#i-keyboard"/></svg></span>
+        <div class="event__body">
+          <p class="event__msg"><b>updater_x64.exe</b> установила низкоуровневый клавиатурный хук (<span class="mono">WH_KEYBOARD_LL</span>).</p>
+          <p class="event__meta"><span class="state"><svg class="mark mark--12" aria-hidden="true"><use href="#m-fact"/></svg>Факт</span><span>без окна</span><span>не подписана</span><span>запущена 5 минут назад</span></p>
+        </div>
+        <time class="event__time" datetime="2026-12-06T13:46:20">13:46:20</time>
+      </li>
+
+      <li class="event is-unknown">
+        <span class="event__glyph" aria-hidden="true"><svg class="ic"><use href="#i-remote"/></svg></span>
+        <div class="event__body">
+          <p class="event__msg"><b>AnyDesk</b>: агент установлен, соединён с сервером. <em>Активная сессия не подтверждена.</em></p>
+          <p class="event__meta"><span class="state"><svg class="mark mark--12" aria-hidden="true"><use href="#m-unknown"/></svg>Удалённый доступ</span><span>данные о сессиях устарели — см. источник WTS</span></p>
+        </div>
+        <time class="event__time" datetime="2026-12-06T13:31:40">13:31:40</time>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ===== Покрытие ===== -->
+  <aside class="card coverage" aria-labelledby="cov-title">
+    <header class="card__head">
+      <h2 class="card__title" id="cov-title">Источники наблюдения</h2>
+      <span class="fresh"><svg class="ic ic--14" aria-hidden="true"><use href="#i-clock"/></svg>обновлено 1 с назад</span>
+    </header>
+    <ul class="sources">
+      <li class="source is-live">
+        <svg class="mark" aria-hidden="true"><use href="#m-live"/></svg>
+        <b>Win32k: буфер обмена</b>
+        <span class="state">работает</span>
+        <span class="source__sub">последнее событие 3 с назад</span>
+      </li>
+      <li class="source is-attention">
+        <svg class="mark" aria-hidden="true"><use href="#m-partial"/></svg>
+        <b>Win32k: клавиатурные механизмы</b>
+        <span class="state">частичное покрытие</span>
+        <span class="source__sub">хуки и Raw Input видны, опрос клавиш — выборочно</span>
+      </li>
+      <li class="source is-live">
+        <svg class="mark" aria-hidden="true"><use href="#m-live"/></svg>
+        <b>Процессы (Kernel-Process)</b>
+        <span class="state">работает</span>
+        <span class="source__sub">последнее событие 1 с назад</span>
+      </li>
+      <li class="source is-live">
+        <svg class="mark" aria-hidden="true"><use href="#m-live"/></svg>
+        <b>Сеть (WFP)</b>
+        <span class="state">работает</span>
+        <span class="source__sub">последнее событие 3 с назад · фильтры на месте</span>
+      </li>
+      <li class="source is-unknown">
+        <svg class="mark" aria-hidden="true"><use href="#m-stale"/></svg>
+        <b>Удалённые сессии (WTS)</b>
+        <span class="state">данные устарели</span>
+        <span class="source__sub">последний ответ 4 мин назад</span>
+      </li>
+      <li class="source is-problem">
+        <svg class="mark" aria-hidden="true"><use href="#m-integrity"/></svg>
+        <b>Журнал аудита</b>
+        <span class="state">целостность не подтверждена</span>
+        <span class="source__sub">проверка целостности 12 с назад</span>
+      </li>
+    </ul>
+  </aside>
+
+</main>
+
+<!-- ===== Всплывающие уведомления: так они лежат поверх рабочего стола ===== -->
+<aside class="toasts" aria-label="Всплывающие уведомления">
+  <p class="toasts__cap"><svg class="ic ic--14" aria-hidden="true"><use href="#i-desktop"/></svg>Уведомления поверх рабочего стола</p>
+
+  <article class="toast is-prevented" role="group" aria-labelledby="t1-title">
+    <header class="toast__band">
+      <span class="state"><svg class="mark" aria-hidden="true"><use href="#m-prevented"/></svg>Предотвращено</span>
+      <span>· до действия</span>
+      <time datetime="2026-12-06T14:01:47">14:01:47</time>
+      <button class="toast__close" type="button" aria-label="Закрыть"><svg class="ic ic--14" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="toast__body">
+      <div class="toast__head">
+        <span class="appicon appicon--notes" aria-hidden="true">N</span>
+        <div style="min-width:0">
+          <h3 class="toast__title" id="t1-title">Notes.exe хочет подключиться к example.net</h3>
+          <p class="toast__id"><span class="chip is-attention"><svg class="ic ic--12" aria-hidden="true"><use href="#i-seal-off"/></svg>не подписана</span><span class="path mono">C:\Users\user\AppData\Local\Notes\Notes.exe</span></p>
+        </div>
+      </div>
+      <p class="toast__text"><b>Соединение заблокировано.</b> После разрешения программе может потребоваться повторить запрос.</p>
+      <ul class="reasons" aria-label="Почему спрашиваем">
+        <li>издатель не подтверждён</li>
+        <li>первое обращение к домену</li>
+        <li>установлена 2 дня назад</li>
+        <li>правила для адреса нет</li>
+      </ul>
+      <p class="scope"><svg class="ic ic--14" aria-hidden="true"><use href="#i-scope"/></svg><span>Область: это приложение · исходящие · <span class="mono">example.net:443</span></span></p>
+      <div class="toast__actions">
+        <button class="btn btn--primary is-focused" type="button">Оставить запрет</button>
+        <button class="btn btn--soft" type="button">Разрешить на 10 минут</button>
+        <button class="btn btn--ghost" type="button">Разрешить всегда</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="toast is-fact" role="group" aria-labelledby="t2-title">
+    <header class="toast__band">
+      <span class="state"><svg class="mark" aria-hidden="true"><use href="#m-fact"/></svg>Уже произошло</span>
+      <span>· замечено после действия</span>
+      <time datetime="2026-12-06T14:02:11">14:02:11</time>
+      <button class="toast__close" type="button" aria-label="Закрыть"><svg class="ic ic--14" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="toast__body">
+      <div class="toast__head">
+        <span class="appicon appicon--ps" aria-hidden="true">&gt;_</span>
+        <div style="min-width:0">
+          <h3 class="toast__title" id="t2-title">powershell.exe прочитала буфер обмена</h3>
+          <p class="toast__id"><span class="chip is-live"><svg class="ic ic--12" aria-hidden="true"><use href="#i-seal"/></svg>Microsoft Windows</span><span class="path mono">C:\Windows\System32\…\powershell.exe</span></p>
+        </div>
+      </div>
+      <p class="toast__text"><b>Действие уже произошло.</b> Содержимое буфера <span class="nb">RADAR-13</span> не читает и не хранит.</p>
+      <ul class="reasons" aria-label="Почему показано">
+        <li>буфер заполнил chrome.exe</li>
+        <li>окно PowerShell скрыто</li>
+        <li>запущена из winword.exe</li>
+        <li>раньше буфер не читала</li>
+      </ul>
+      <div class="toast__actions">
+        <button class="btn btn--soft" type="button">Доверять этому действию</button>
+        <button class="btn btn--soft" type="button">Ограничить сеть</button>
+        <button class="btn btn--ghost" type="button" style="margin-left:auto">Подробнее<svg class="ic ic--14" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      </div>
+    </div>
+  </article>
+</aside>
+
+</body>
+</html>

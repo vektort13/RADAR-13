@@ -1,0 +1,27 @@
+[package]
+name = "r13-wfp"
+description = "RADAR-13 Windows Filtering Platform adapter: dynamic and persistent object sets, per-application filters, net events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+r13-model.workspace = true
+serde.workspace = true
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_NetworkManagement_WindowsFilteringPlatform", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_System_Rpc", "Win32_System_Threading", "Win32_System_Com"] }
+
+[dev-dependencies]
+# Used by the unit tests (JSON shape) and by the examples (lab reports).
+serde_json.workspace = true
+# Used by examples/wfp_inbound_watch.rs only: it feeds measured drops to the port-scan detector.
+r13-analytics.workspace = true
+# Win32_NetworkManagement_Ndis: only examples/wfp_inbound_watch.rs needs it (GetUnicastIpAddressTable
+# needs NET_LUID_LH) to list this computer's own addresses in memory for its local probes.
+# Win32_Security_Authorization: only the unit test that compares the user-condition descriptor
+# with Windows' own SDDL conversion (src/user.rs) needs it.
+windows = { workspace = true, features = ["Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Security_Authorization"] }
+
+[lints]
+workspace = true

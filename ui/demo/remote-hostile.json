@@ -1,0 +1,45 @@
+[
+ {
+  "type": "sessions",
+  "request": 0,
+  "sessions": [
+   {
+    "session": 0,
+    "state": "disconnected",
+    "remote": false,
+    "station": "Services",
+    "user": null,
+    "client_name": null,
+    "client_address": null
+   },
+   {
+    "session": 1,
+    "state": "active",
+    "remote": false,
+    "station": "Console",
+    "user": "user",
+    "client_name": null,
+    "client_address": null
+   },
+   {
+    "session": 3,
+    "state": "active",
+    "remote": true,
+    "station": "RDP-Tcp#3",
+    "user": "\u0430dmin\u202etxt.exe",
+    "client_name": "<img src=x onerror=alert(1)>",
+    "client_address": "203.0.113.9\u202e"
+   },
+   {
+    "session": 65536,
+    "state": "listening",
+    "remote": true,
+    "station": "RDP-Tcp",
+    "user": null,
+    "client_name": null,
+    "client_address": null
+   }
+  ],
+  "more": true
+ }
+]

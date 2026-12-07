@@ -1,0 +1,30 @@
+/* High desktop scale leaves fewer CSS pixels in the physical work area. */
+html:has(body.app) { --mast-h: 68px; }
+html:has(body.app.has-folded-prompts) { scroll-padding-top: calc(var(--mast-h) + 54px); }
+body.app.has-inline-prompts { grid-template-rows: var(--mast-h) auto minmax(0, 1fr); }
+.app.has-inline-prompts .sheet { grid-row: 3; }
+.app.has-inline-prompts #prompts { grid-column: 1 / -1; grid-row: 2; min-width: 0; margin-top: 12px; padding: 0 16px; }
+.app.has-folded-prompts #prompts { position: sticky; top: var(--mast-h); z-index: var(--z-prompts); background: var(--paper); padding-top: 6px; padding-bottom: 6px; }
+.app.has-inline-prompts .pstack { position: static; width: auto; max-height: none; flex-direction: column; }
+.app.has-inline-prompts .pstack__more { align-self: stretch; justify-content: center; min-height: 34px; height: auto; padding: 7px 12px; box-shadow: none; border-radius: 8px; }
+.app.has-inline-prompts .pcard { max-height: none; }
+.app.has-inline-prompts .pcard__in { overflow-y: visible; }
+.app.has-inline-prompts .pcard__actions { position: static; }
+.app .ev__meta { overflow-wrap: anywhere; }
+@media (max-width: 1239px) {
+  .app .masthead__meta { gap: 10px; }
+  .app .masthead .language-switch__name { display: none; }
+}
+@media (max-width: 760px) {
+  .app .block__head { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .app .block__aside { padding-left: 0; justify-content: flex-start; flex-wrap: wrap; }
+  .app .ov__top > :last-child { contain: none; overflow-y: visible; }
+  .app .ans__main { flex-direction: row; }
+  .app .apps-row__head, .app .apps-hrow { grid-template-columns: var(--gutter-w) minmax(0, 1fr); }
+  .app .apps-row__side { grid-column: 2; grid-row: 2; margin: 6px 0 0 15px; }
+  .app .apps-row__head > .apps-mx { grid-column: 2; grid-row: 3; }
+  .app .apps-hrow > .apps-mx { grid-column: 2; grid-row: 2; }
+  .app .apps-hrow__side { display: none; }
+  .app .apps-rule__facts { grid-template-columns: minmax(0, 1fr); }
+  .app .remote__tbl .tbl { min-width: 600px; }
+}

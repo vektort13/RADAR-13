@@ -1,0 +1,47 @@
+name: Ошибка / Bug report
+description: Сообщить о воспроизводимой ошибке RADAR-13 / Report a reproducible bug
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что произошло? / What happened?
+      description: Опишите результат и ожидаемое поведение. / Describe the actual and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Как повторить / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия RADAR-13 / RADAR-13 version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Версия и сборка Windows / Windows version and build
+      placeholder: "Windows 11 24H2, build …"
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Экран и оформление / Display and appearance
+      description: Для ошибок интерфейса — разрешение, масштаб, тема и язык. / For UI bugs, include resolution, scaling, theme and language.
+      placeholder: "1920×1080, 150%, Space, English"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Снимки и журналы / Screenshots and logs
+      description: Приложите материалы, которые помогают повторить ошибку. / Attach evidence that helps reproduce the issue.

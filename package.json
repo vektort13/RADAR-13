@@ -1,0 +1,23 @@
+{
+  "name": "radar13-tools",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "description": "Build tooling for the RADAR-13 documentation site and UI checks. The product itself has no Node.js dependency.",
+  "scripts": {
+    "package": "node tools/dev/package.mjs",
+    "release:bundle": "node tools/dev/release.mjs",
+    "docs": "node tools/docs/build.mjs",
+    "docs:check": "node tools/docs/check.mjs",
+    "docs:shots": "node tools/docs/shots.mjs",
+    "ui:serve": "node tools/ui/serve.mjs",
+    "ui:shots": "node tools/ui/shots.mjs",
+    "ui:test": "node --test \"ui/tests/**/*.test.mjs\"",
+    "ui:contrast": "node tools/ui/contrast.mjs"
+  },
+  "devDependencies": {
+    "highlight.js": "^11.11.1",
+    "marked": "^17.0.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}

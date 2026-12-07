@@ -1,0 +1,251 @@
+/* RADAR-13 · view 04 «Удалённый доступ и сеть».
+ *
+ * The skeleton is the Overview's (overview.css): the top band .ov__top with
+ * the citron answer (remote connections now), the cobalt answer (how we see
+ * them) and a paper column (what is seen and what is not); below it the
+ * blocks across the sheet (clear of the prompt cards while one is open).
+ * Classes of this view start with "remote". Values come from tokens.css only.
+ */
+
+.remote__main { min-width: 0; padding-bottom: var(--s-16); }
+
+/* ---------- Top band ---------- */
+.remote__top .ans--how .ans__segs { height: 48px; }
+.remote__top .seg-src { padding: 0 var(--s-2); }
+.remote__top .seg-src__plate { gap: 6px; min-width: 0; max-width: 100%; }
+/* four sources share the band: a name may take two lines («Входящие / отказы»), never an ellipsis */
+.seg-src__name { min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: normal; text-align: left; font: 600 var(--fs-small)/1.1 var(--font-body); }
+.seg-src.is-problem .seg-src__name, .seg-src.is-unknown .seg-src__name, .seg-src.is-partial .seg-src__name, .seg-src.is-narrowed .seg-src__name, .seg-src.is-integrity .seg-src__name { color: var(--ink); }
+@container (max-width: 559px) { .seg-src__name { display: none; } }
+
+/* what is seen and what is not */
+.remote-seen__list { display: grid; row-gap: 0; }
+.remote-seen__item {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: var(--s-3); align-items: start;
+  padding: var(--s-2) 0; border-top: var(--rule-hair);
+}
+.remote-seen__item .ico { margin-top: 2px; color: var(--cobalt-text); }
+.remote-seen__tag { display: block; color: var(--n-600); font-weight: 700; }
+.remote-seen__item p { margin-top: 2px; font: 400 var(--fs-small)/1.42 var(--font-body); color: var(--ink); text-wrap: pretty; }
+
+/* ---------- Block asides ---------- */
+.remote__aside { gap: var(--s-3); }
+.remote__stamp { font: 500 condensed var(--fs-tiny)/1 var(--font-mono); letter-spacing: .03em; color: var(--n-600); white-space: nowrap; }
+.remote__enf { display: inline-flex; align-items: flex-start; gap: var(--s-2); max-width: 34ch; font: 600 var(--fs-small)/1.3 var(--font-body); color: var(--ink); text-align: left; }
+.remote__enf .mark { margin-top: 1px; color: var(--s-text); }
+.remote__enf.s-live .mark { color: var(--live-mid); }
+.remote__enf.s-narrowed .mark { color: var(--cobalt-text); }
+.remote__enf small { display: block; font: 400 var(--fs-small)/1.3 var(--font-body); color: var(--n-700); }
+.remote__enf.s-unknown { color: var(--unknown-text); }
+
+/* ---------- Windows sessions ---------- */
+.remote__sess { padding-top: var(--s-3); }
+.remote__tbl .tbl td, .remote__tbl .tbl th[scope="row"] { vertical-align: middle; }
+.remote__tbl .tbl th[scope="row"] { background: transparent; color: var(--ink); text-transform: none; letter-spacing: 0; font: 400 var(--fs-ui)/1.3 var(--font-body); border-bottom: var(--rule-hair); }
+.remote__tbl .tbl tr:last-child th[scope="row"] { border-bottom: 0; }
+.remote-sess__n { display: block; font: 800 condensed 20px/1 var(--font-mono); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums slashed-zero; }
+.remote-sess__station { display: block; margin-top: 4px; font: 500 condensed var(--fs-tiny)/1.2 var(--font-mono); color: var(--n-600); }
+.remote-sess__station .ext { font-size: 1em; }
+.remote-sess__state { display: inline-flex; align-items: flex-start; gap: var(--s-2); }
+.remote-sess__state .mark { margin-top: 2px; color: var(--s-text); }
+.remote-sess__state.s-live .mark { color: var(--live-mid); }
+.remote-sess__state b { display: block; font: 600 var(--fs-ui)/1.3 var(--font-body); }
+.remote-sess__state small { display: block; font: 400 var(--fs-small)/1.3 var(--font-body); color: var(--n-700); }
+.remote-sess__user, .remote-sess__from { display: block; }
+.remote-sess__from { margin-top: 2px; font-size: var(--fs-small); color: var(--n-700); }
+.remote-sess__user + .remote-sess__from { margin-top: 4px; }
+.remote-sess__k { font: 500 condensed var(--fs-micro)/1 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--n-600); }
+.remote-sess__station { white-space: nowrap; }
+/* column shares: who and from where gets the room an address and its markers need */
+.remote__tbl .tbl thead th:nth-child(1) { width: 16%; }
+.remote__tbl .tbl thead th:nth-child(2) { width: 32%; }
+.remote-sess__none { color: var(--n-600); }
+/* an active remote session is what this view is about: the highlighter marks its number and its state,
+   the rest of the row stays printed (the citron field above already carries the colour) */
+.remote__tbl .tbl tr.is-hot th[scope="row"] { background: var(--citron-soft); }
+.remote__tbl .tbl tr.is-hot td:nth-child(2) small { justify-self: start; width: fit-content; padding: 0 3px; margin-left: -3px; background: var(--citron-soft); color: var(--ink); }
+.remote__tbl .tbl tr.is-hot th[scope="row"] { box-shadow: inset 4px 0 0 var(--citron-edge); }
+.remote__tbl.is-old .tblwrap { border: 2px dotted var(--unknown-mid); }
+.remote__tbl.is-old .tbl td, .remote__tbl.is-old .tbl th[scope="row"] { color: var(--n-700); }
+.remote__old {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin-bottom: var(--s-3); padding: var(--s-2) var(--s-3);
+  background: var(--s-tint); border: 1.5px dotted var(--s-mid); border-radius: var(--r-touch);
+  font: 500 var(--fs-small)/1.45 var(--font-body); color: var(--ink);
+}
+.remote__old .mark { margin-top: 1px; }
+.remote__old.s-problem { border-style: solid; }
+.remote__old.s-narrowed { border: 1.5px solid var(--cobalt-haze); }
+.remote__note { margin-top: var(--s-3); max-width: 80ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+/* the reply was cut to fit a frame (model v5, Sessions.more): one line under the table, with the attention mark */
+.remote__more { display: flex; align-items: flex-start; gap: var(--s-2); margin-top: var(--s-3); max-width: 80ch; font: 500 var(--fs-small)/1.5 var(--font-body); color: var(--ink); text-wrap: pretty; }
+.remote__more .mark { flex: none; margin-top: 2px; color: var(--attention-text); }
+
+/* ---------- The hour per remote session ---------- */
+.remote-tl { margin-top: var(--s-3); }
+.remote-tl__svg { display: block; width: 100%; overflow: visible; }
+.remote-tl__seg--active { fill: var(--fact-mid); shape-rendering: crispEdges; }
+.remote-tl__seg--connected { fill: var(--fact-tint); stroke: var(--fact-mid); stroke-width: 1.5; }
+.remote-tl__rest { stroke: var(--fact-mid); stroke-width: 2; stroke-linecap: round; }
+.remote-tl__seg.is-unconfirmed { fill: var(--fact-tint); stroke: var(--unknown-mid); stroke-width: 1.5; stroke-dasharray: .01 4; stroke-linecap: round; }
+.remote-tl__rest.is-unconfirmed { stroke: var(--unknown-mid); stroke-dasharray: .01 5; stroke-width: 2.5; }
+.remote-tl__tick { stroke: var(--ink); stroke-width: 1.5; shape-rendering: crispEdges; }
+.remote-tl__veil { opacity: .9; }
+.remote-tl__pin .c-pin__box { fill: var(--n-0); stroke: var(--ink); stroke-width: 1.5; }
+.remote-tl__legend { padding-top: var(--s-2); }
+.remote-tl__sw { display: inline-block; width: 18px; height: 10px; flex: none; }
+.remote-tl__sw--active { background: var(--fact-mid); }
+.remote-tl__sw--rest { height: 2px; background: var(--fact-mid); border-radius: 1px; }
+.remote__feed { margin-top: var(--s-4); border-top: var(--rule-hair); }
+
+/* ---------- Network ---------- */
+.remote__net { padding: var(--s-3) var(--s-6) 0 var(--gutter-w); min-width: 0; }
+.remote-net__sum { margin-top: var(--s-2); }
+.remote-net__sum .kicker { color: var(--n-600); font-weight: 700; }
+.remote-net__sum p { margin-top: var(--s-1); font: 500 var(--fs-body)/1.45 var(--font-body); color: var(--ink); }
+.remote-net__empty { margin-top: var(--s-2); max-width: 70ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); }
+
+/* network control is not active: one calm statement, nothing that looks like a quiet chart */
+.remote-off { max-width: 720px; padding: var(--s-2) 0 var(--s-4); }
+.remote-off .panel__mark { margin-top: 0; }
+.remote-off__title { margin-top: var(--s-3); font: 800 var(--fs-h2)/1.2 var(--font-display); letter-spacing: var(--track-display); text-wrap: balance; }
+.remote-off__lead { margin-top: var(--s-3); max-width: 62ch; font: 400 var(--fs-body)/var(--lh-body) var(--font-body); color: var(--n-700); }
+.remote-off__lead + .remote-off__lead { margin-top: var(--s-2); }
+.remote-off > p:last-child { margin-top: var(--s-4); }
+
+/* deny → allow → the program retries */
+.remote-steps__title { display: flex; align-items: center; gap: var(--s-2); color: var(--cobalt-text); font-weight: 700; }
+.remote-steps__box { margin-top: var(--s-2); padding: var(--s-3); background: var(--n-50); border-left: 2px solid var(--cobalt-haze); }
+.remote-steps__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s-3) var(--s-6); counter-reset: none; }
+.remote-steps__step { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--s-2); align-items: start; }
+.remote-steps__n {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border: 1.5px solid var(--cobalt); border-radius: 50%; background: var(--n-0);
+  font: 800 var(--fs-small)/1 var(--font-display); color: var(--cobalt-text);
+}
+.remote-steps__step b { display: block; padding-top: 4px; font: 700 var(--fs-ui)/1.3 var(--font-body); color: var(--ink); }
+.remote-steps__step p { margin-top: 2px; font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.remote-steps__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: var(--rule-hair); font: 600 var(--fs-small)/1.45 var(--font-body); color: var(--ink); }
+
+/* attempts per application */
+.remote-net__groups { display: grid; row-gap: var(--s-5); margin-top: var(--s-3); }
+.remote-app { container-type: inline-size; border-top: var(--rule-hair); padding-top: var(--s-3); }
+.remote-app__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+.remote-app__head .ident { flex: 1 1 280px; min-width: 0; }
+.remote-app__counts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.remote-app__counts .chip { height: 26px; }
+.remote-app__list { margin-top: var(--s-3); display: grid; row-gap: 2px; }
+.remote-att { --sline-pad: 12px; }
+.remote-att__open {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s-4);
+  width: 100%; padding: var(--s-2) var(--s-3) var(--s-2) var(--sline-pad); text-align: left;
+  font: 400 var(--fs-ui)/1.4 var(--font-body); color: var(--ink); border-radius: 0;
+}
+.remote-att__open:hover { background: var(--n-50); }
+.remote-att__open:focus-visible { outline-offset: -3px; border-radius: 0; }
+.remote-att__time { font: 700 condensed var(--fs-small)/1.4 var(--font-mono); color: var(--ink); min-width: 9ch; white-space: nowrap; }
+.remote-att__out { display: inline-flex; align-items: center; gap: var(--s-1); min-width: 12ch; }
+.remote-att__out .mark { align-self: center; }
+.remote-att__dir { color: var(--n-700); font-size: var(--fs-small); min-width: 16ch; }
+.remote-att__end { min-width: 0; flex: 1 1 14ch; font-weight: 600; }
+.remote-att__end.is-none { font-weight: 400; color: var(--n-700); }
+.remote-att__note { font-size: var(--fs-small); color: var(--n-700); }
+@container (min-width: 620px) {
+  .remote-att__open { display: grid; grid-template-columns: 12ch 13ch 17ch minmax(0, 1fr) auto; column-gap: var(--s-4); }
+}
+.remote-app__more { margin-top: var(--s-1); padding-left: 15px; font: 400 var(--fs-small)/1.4 var(--font-body); color: var(--n-700); }
+
+/* what the attempts mean: the 0010 statements and the retry model, side by side when there is room */
+.remote-net__explain { container-type: inline-size; margin-top: var(--s-6); padding-top: var(--s-4); border-top: var(--rule-hair); }
+.remote-net__pair > * + * { margin-top: var(--s-5); }
+@container (min-width: 760px) {
+  .remote-net__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+  .remote-net__pair > * + * { margin-top: 0; }
+  .remote-net__pair .remote-steps__list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* the three statements of decision 0010 */
+.remote-honest { max-width: 80ch; }
+.remote-honest__title { display: flex; align-items: center; gap: var(--s-2); color: var(--cobalt-text); font-weight: 700; }
+.remote-honest .honest { margin-top: var(--s-2); }
+
+/* port sweeps: a suspicion counted by the interface */
+.remote-scan { margin-top: var(--s-6); padding-top: var(--s-3); border-top: var(--rule-hair); }
+.remote-scan__title { color: var(--n-600); font-weight: 700; }
+.remote-scan__none { margin-top: var(--s-2); max-width: 80ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.remote-scan__list { display: grid; row-gap: var(--s-4); margin-top: var(--s-3); }
+.remote-scan__item { padding-left: var(--s-3); border-left: 3px dashed var(--attention-mid); }
+.remote-scan__at { margin-left: auto; font: 600 condensed var(--fs-tiny)/1 var(--font-mono); color: var(--n-700); }
+.remote-scan__say { margin-top: var(--s-1); font: 500 var(--fs-body)/1.42 var(--font-body); color: var(--ink); }
+
+/* ---------- Inbound drops (model v4): observed facts in violet, gaps hatched ---------- */
+.remote-in__head { padding: var(--s-3) var(--s-6) 0 var(--gutter-w); }
+.remote-in__status {
+  display: flex; align-items: flex-start; gap: var(--s-2); max-width: 96ch;
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-touch);
+  font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--ink); text-wrap: pretty;
+}
+.remote-in__status > .mark { margin-top: 2px; flex: none; color: var(--s-text); }
+.remote-in__status b { font-weight: 700; }
+.remote-in__status.s-live { padding-left: 0; }
+.remote-in__status.s-live > .mark { color: var(--live-mid); }
+.remote-in__status.s-problem { background: var(--s-tint); border: 1.5px solid var(--s-mid); }
+/* narrowed by a setting (scan events off): calm — the cobalt tint, a cobalt edge and the cobalt hatch at the left
+   («not everything is seen»), never the red of a problem */
+.remote-in__status.s-narrowed {
+  background: var(--hatch-narrowed) left top / 6px 100% no-repeat, linear-gradient(var(--cobalt-soft), var(--cobalt-soft));
+  border: 1.5px solid var(--cobalt-haze); padding-left: calc(var(--s-3) + 6px);
+}
+.remote-in__status.s-narrowed > .mark { color: var(--cobalt-text); }
+.remote-in__status.s-unknown { background: var(--n-50); border: 1.5px dotted var(--unknown-mid); }
+.remote-in__status .tok { white-space: nowrap; }
+.remote-in__changed { color: var(--n-700); }
+.remote-in { margin-top: var(--s-3); }
+.remote-in__svg { display: block; width: 100%; overflow: visible; }
+/* the light step carries a fact-mid edge (3.8:1): on its own it is only 1.9:1 against the paper (tools/ui/contrast.mjs) */
+.remote-in__net { fill: var(--fact-soft); stroke: var(--fact-mid); stroke-width: 1; }
+.remote-in__lan { fill: var(--fact-mid); shape-rendering: crispEdges; }
+.remote-in__sw--net { background: var(--fact-soft); outline: 1px solid var(--fact-mid); outline-offset: -1px; }
+.remote-in__sw--lan { background: var(--fact-mid); }
+.remote-in__legend { padding-top: var(--s-2); }
+/* the sum's subset (model v4b): drops that looked like late replies, left out of the scan search —
+   right under the hour's sum, aligned with it */
+.remote-in__reply {
+  margin-top: var(--s-1); padding: 0 var(--s-6) 0 var(--gutter-w); text-align: right;
+  font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); text-wrap: pretty;
+}
+.remote-in__body { padding: var(--s-4) var(--s-6) 0 var(--gutter-w); min-width: 0; container-type: inline-size; }
+.remote-in__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+@container (min-width: 700px) {
+  .remote-in__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); }
+}
+.remote-in__col { min-width: 0; padding-top: var(--s-3); border-top: var(--rule-hair); }
+.remote-in__col--lan { border-top: 3px dashed var(--attention-mid); }
+.remote-in__col--internet { border-top: 2px solid var(--fact-mid); }
+.remote-in__coltitle { display: flex; align-items: baseline; gap: var(--s-2); color: var(--ink); font-weight: 700; }
+.remote-in__count { font: 700 condensed var(--fs-small)/1 var(--font-mono); color: var(--n-700); }
+.remote-in__colnote { margin-top: var(--s-1); max-width: 62ch; font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); text-wrap: pretty; }
+.remote-in__scans { display: grid; row-gap: 2px; margin-top: var(--s-2); }
+.remote-in__open {
+  display: grid; grid-template-columns: 14px minmax(0, auto) minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-2);
+  width: 100%; padding: var(--s-2) var(--s-2); text-align: left; border-radius: 0;
+  font: 400 var(--fs-small)/1.4 var(--font-body); color: var(--ink);
+}
+.remote-in__open > .mark { align-self: center; color: var(--s-text); }
+.remote-in__open:hover { background: var(--n-50); }
+.remote-in__open:focus-visible { outline-offset: -3px; border-radius: 0; }
+.remote-in__addr { font: 700 condensed var(--fs-small)/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.remote-in__what { min-width: 0; color: var(--n-700); }
+.remote-in__at { font: 600 condensed var(--fs-tiny)/1.4 var(--font-mono); color: var(--n-700); white-space: nowrap; }
+.remote-in__none, .remote-in__more { margin-top: var(--s-2); font: 400 var(--fs-small)/1.45 var(--font-body); color: var(--n-700); }
+.remote-in__body > .remote-honest { margin-top: var(--s-5); padding-top: var(--s-4); border-top: var(--rule-hair); }
+
+/* ---------- Narrow window ---------- */
+@media (max-width: 1239px) {
+  .remote__net { padding-right: var(--s-4); }
+  .remote-in__head, .remote-in__body { padding-right: var(--s-4); }
+  .remote-steps__list { grid-template-columns: minmax(0, 1fr); }
+  /* the block's subtitle already names the scope ("programs you restricted"): the title keeps its line */
+  .remote__enf small { display: none; }
+  .remote__tbl .tbl th, .remote__tbl .tbl td { padding-left: var(--s-2); padding-right: var(--s-2); }
+}

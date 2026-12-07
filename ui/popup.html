@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Вопрос RADAR-13</title>
+<link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+<link rel="preload" href="fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/shell.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/monitor.css">
+<link rel="stylesheet" href="styles/orbit.css">
+<link rel="stylesheet" href="styles/space.css">
+<link rel="stylesheet" href="styles/responsive.css">
+<link rel="stylesheet" href="styles/motion.css">
+<script type="module" src="js/popup.js"></script>
+</head>
+<body class="popup">
+
+<header class="popup__head" id="popup-head"></header>
+<div id="demo-flag"></div>
+<main id="main" tabindex="-1">
+  <div id="prompts"></div>
+  <div id="idle"></div>
+  <noscript><p class="popup__idle">Этому окну нужен JavaScript.</p></noscript>
+</main>
+<div id="toasts"></div>
+<div id="tip"></div>
+<div class="sr" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+
+</body>
+</html>

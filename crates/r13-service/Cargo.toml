@@ -1,0 +1,30 @@
+[package]
+name = "r13-service"
+description = "RADAR-13 privileged service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "radar13-service"
+path = "src/main.rs"
+
+[dependencies]
+r13-model.workspace = true
+r13-policy.workspace = true
+r13-journal.workspace = true
+r13-analytics.workspace = true
+r13-etw.workspace = true
+r13-winsec.workspace = true
+r13-wfp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_System_Services", "Win32_System_Threading", "Win32_System_Console", "Win32_System_SystemInformation", "Win32_System_Diagnostics_Etw","Win32_UI_WindowsAndMessaging", "Win32_UI_Input", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_UI_Shell", "Win32_System_Com"] }
+
+[dev-dependencies]
+windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
+
+[lints]
+workspace = true
