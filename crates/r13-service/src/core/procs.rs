@@ -111,6 +111,8 @@ pub const MAX_PROCESSES: usize = 16_384;
 pub const MAX_EXITED_PROCESSES: usize = 4_096;
 /// How long an exited instance is remembered, on the monotonic clock.
 pub const EXITED_RETENTION_MS: u64 = 120_000;
+/// Delay before later activity retries an identity lookup that failed or was refused under load.
+pub const IDENTITY_RETRY_MS: u64 = 30_000;
 
 /// How the exact subject of an observation was found (module
 /// documentation, *What an answer does not prove*).
@@ -146,9 +148,9 @@ pub struct ProcEntry {
     pub session: Option<u32>,
     /// The identity the runtime resolved, if any.
     pub resolution: Option<Resolution>,
-    /// The runtime answered that it cannot resolve this instance: later
-    /// events are journaled with what is known without asking again.
-    pub unresolvable: bool,
+    /// When the runtime last failed to resolve this instance, on the
+    /// monotonic clock. Later activity may retry after `IDENTITY_RETRY_MS`.
+    pub unresolved_at_mono_ns: Option<u64>,
     /// Wall clock of the exit, when it was reported.
     pub exited_utc_ms: Option<i64>,
     /// The core's wall clock when the process sensor first reported the
@@ -171,7 +173,7 @@ impl ProcEntry {
             image_lower: None,
             session: None,
             resolution: None,
-            unresolvable: false,
+            unresolved_at_mono_ns: None,
             exited_utc_ms: None,
             reported_utc_ms: None,
             recheck: None,
@@ -336,6 +338,7 @@ impl ProcessTable {
         }
         if let Some(entry) = self.live.get_mut(&key).or_else(|| self.exited.get_mut(&key)) {
             entry.resolution = Some(resolution);
+            entry.unresolved_at_mono_ns = None;
             return;
         }
         if self.live.len() >= MAX_PROCESSES {
@@ -349,13 +352,15 @@ impl ProcessTable {
 
     /// The runtime could not resolve an instance. Creates a live entry for
     /// an instance the process sensor did not report (when there is room),
-    /// so that its later events are not asked about again.
-    pub fn mark_unresolvable(&mut self, key: ProcessKey) {
+    /// so that later events reuse the failure briefly rather than flood
+    /// the worker pool. A transient refusal must not disable identity
+    /// resolution for the remaining lifetime of a running process.
+    pub fn mark_unresolvable(&mut self, key: ProcessKey, now_mono_ns: u64) {
         if !key.is_exact() {
             return;
         }
         if let Some(entry) = self.live.get_mut(&key).or_else(|| self.exited.get_mut(&key)) {
-            entry.unresolvable = true;
+            entry.unresolved_at_mono_ns = Some(now_mono_ns);
             return;
         }
         if self.live.len() >= MAX_PROCESSES {
@@ -363,7 +368,7 @@ impl ProcessTable {
             return;
         }
         let mut entry = ProcEntry::new(key);
-        entry.unresolvable = true;
+        entry.unresolved_at_mono_ns = Some(now_mono_ns);
         self.live.insert(key, entry);
     }
 

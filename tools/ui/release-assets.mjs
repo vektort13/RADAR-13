@@ -1,5 +1,6 @@
 // Reproduce the public GitHub artwork and screenshots from local, frozen demo data.
 // Run: node tools/ui/release-assets.mjs
+// --artwork-only keeps software screenshots; --screenshots-only keeps artwork.
 // R13_CHROME may point to another installed Chromium-based browser.
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -11,63 +12,73 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const OUT = path.join(ROOT, ".github/assets");
 const CHROME = process.env.R13_CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const screenshotsOnly = process.argv.includes("--screenshots-only");
+const artworkOnly = process.argv.includes("--artwork-only");
+if (screenshotsOnly && artworkOnly) throw new Error("Choose either --screenshots-only or --artwork-only");
 const VIEWPORT = { width: 1600, height: 1000, deviceScaleFactor: 1 };
 
 function hero() {
-  const stars = [[827,79,1.2],[991,109,.8],[1392,90,1],[1513,211,1.5],[874,528,.8],[1483,596,1],[998,619,.8],[1439,431,.8],[765,215,1.1],[1494,351,1],[1098,55,1],[1323,646,1.1],[908,421,.7],[1238,79,.7]];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="720" viewBox="0 0 1600 720" role="img" aria-labelledby="title desc">
-  <title id="title">RADAR-13 — Windows security monitor</title>
-  <desc id="desc">RADAR-13 by Vektor T13. A midnight-blue radar scope with a white R13 monogram and red signal beacons.</desc>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+  <title id="title">RADAR-13 — Know what your apps are doing</title>
+  <desc id="desc">A midnight-blue radar scope with the R13 monogram and coral signal beacons. Clipboard, keyboard, network and remote-session activity, by Vektor T13.</desc>
   <defs>
-    <radialGradient id="sky" cx="76%" cy="44%" r="78%"><stop stop-color="#103047"/><stop offset=".47" stop-color="#091a2a"/><stop offset="1" stop-color="#050b14"/></radialGradient>
-    <radialGradient id="scope"><stop stop-color="#122e43" stop-opacity=".1"/><stop offset=".7" stop-color="#1b4258" stop-opacity=".2"/><stop offset="1" stop-color="#518aa5" stop-opacity=".04"/></radialGradient>
-    <linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#92dcf5" stop-opacity="0"/><stop offset="1" stop-color="#92dcf5" stop-opacity=".18"/></linearGradient>
-    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3f8ff"/><stop offset="1" stop-color="#aac5dc"/></linearGradient>
-    <linearGradient id="rule"><stop stop-color="#ef7180"/><stop offset=".55" stop-color="#3b6b83"/><stop offset="1" stop-color="#3b6b83" stop-opacity="0"/></linearGradient>
-    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#6aa5c0" stroke-opacity=".065"/></pattern>
-    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="7"/></filter>
+    <radialGradient id="sky" cx="78%" cy="45%" r="85%"><stop stop-color="#14394e"/><stop offset=".55" stop-color="#0a1b2b"/><stop offset="1" stop-color="#050c16"/></radialGradient>
+    <radialGradient id="halo"><stop offset=".5" stop-color="#63bbd4" stop-opacity=".11"/><stop offset="1" stop-color="#63bbd4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="word" x2="0" y2="1"><stop stop-color="#f5f9ff"/><stop offset="1" stop-color="#b8d1e4"/></linearGradient>
+    <linearGradient id="sweep"><stop stop-color="#87d5eb" stop-opacity="0"/><stop offset="1" stop-color="#87d5eb" stop-opacity=".16"/></linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#85b7cf" stroke-opacity=".055"/></pattern>
+    <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
-  <rect width="1600" height="720" fill="url(#sky)"/>
-  <rect x="704" width="896" height="720" fill="url(#grid)"/>
-  <g fill="#b8dbed" opacity=".45">${stars.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
-  <path d="M48 48h30M48 48v30M1552 48h-30M1552 48v30M48 672h30M48 672v-30M1552 672h-30M1552 672v-30" fill="none" stroke="#49718a" stroke-opacity=".45"/>
-  <g font-family="Segoe UI, Arial, sans-serif">
-    <g transform="translate(96 103)">
-      <rect y="-13" width="5" height="16" rx="2.5" fill="#ef7180"/>
-      <text x="21" font-size="14" font-weight="600" letter-spacing="4" fill="#a9c4d9">VEKTOR T13</text>
-    </g>
-    <text x="96" y="244" fill="#86afc8" font-size="17" font-weight="500" letter-spacing="5">WINDOWS SECURITY MONITOR</text>
-    <text x="87" y="364" fill="url(#word)" font-size="110" font-weight="700" letter-spacing="-5">RADAR<tspan fill="#ef7180">-13</tspan></text>
-    <path d="M96 399H716" stroke="url(#rule)"/>
-    <text x="96" y="461" fill="#d5e7f5" font-size="29" font-weight="350" letter-spacing=".2">Visibility for Windows.</text>
-    <text x="96" y="506" fill="#789db6" font-size="18" letter-spacing=".3">Processes. Connections. Events.</text>
-    <g transform="translate(96 603)" fill="#91b2ca" font-size="12" font-weight="500" letter-spacing="2">
-      <text>LOCAL TELEMETRY</text><circle cx="189" cy="-4" r="2" fill="#ef7180"/><text x="210">RU + EN</text><circle cx="307" cy="-4" r="2" fill="#ef7180"/><text x="328">WINDOWS</text>
+  <rect width="1600" height="560" fill="url(#sky)"/>
+  <rect x="800" width="800" height="560" fill="url(#grid)"/>
+  <path d="M40 40h26M40 40v26M1560 40h-26M1560 40v26M40 520h26M40 520v-26M1560 520h-26M1560 520v-26" fill="none" stroke="#557f98" stroke-opacity=".55"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <circle cx="99" cy="78" r="4" fill="#ef7180"/>
+    <text x="117" y="83" fill="#b4cddd" font-size="14" font-weight="600" letter-spacing="4">VEKTOR T13</text>
+    <text x="94" y="233" fill="url(#word)" font-size="112" font-weight="700" letter-spacing="-5">RADAR<tspan fill="#ef7180">-13</tspan></text>
+    <text x="99" y="293" fill="#e0edf6" font-size="30" font-weight="400">Know what your apps are doing.</text>
+    <path d="M100 324H730" stroke="#51798f" stroke-opacity=".4"/>
+    <text x="100" y="370" fill="#a6c8dd" font-size="20">Clipboard. Keyboard.</text>
+    <text x="100" y="405" fill="#a6c8dd" font-size="20">Network. Remote sessions.</text>
+    <g fill="#91b2ca" font-size="12" font-weight="600" letter-spacing="2">
+      <text x="100" y="477">WINDOWS 11</text><circle cx="229" cy="473" r="2" fill="#ef7180"/>
+      <text x="249" y="477">LOCAL ACTIVITY</text><circle cx="409" cy="473" r="2" fill="#ef7180"/>
+      <text x="429" y="477">RU + EN</text>
     </g>
   </g>
-  <g transform="translate(1188 352)">
-    <circle r="260" fill="url(#scope)" stroke="#8ebbd4" stroke-opacity=".22"/>
-    <circle r="236" fill="none" stroke="#6d9cb6" stroke-opacity=".35" stroke-dasharray="1 11" stroke-linecap="round"/>
-    <circle r="194" fill="none" stroke="#79a5be" stroke-opacity=".2"/>
-    <circle r="126" fill="none" stroke="#79a5be" stroke-opacity=".18"/>
-    <circle r="64" fill="none" stroke="#79a5be" stroke-opacity=".13"/>
-    <path d="M-284 0H284M0-284V284" fill="none" stroke="#83b5cd" stroke-opacity=".17"/>
-    <path d="M0 0L72-250A260 260 0 0 1 204-161Z" fill="url(#sweep)"/>
-    <path d="M0 0L204-161" stroke="#99d6ed" stroke-opacity=".5"/>
-    <path d="M-260-10v20M260-10v20M-10-260h20M-10 260h20" fill="none" stroke="#b4d5e8" stroke-opacity=".6"/>
-    <g fill="#81abc3" font-family="Consolas, monospace" font-size="11" letter-spacing="2"><text x="-15" y="-277">000</text><text x="276" y="4">090</text><text x="-15" y="292">180</text><text x="-309" y="4">270</text></g>
-    <circle cx="-119" cy="-142" r="17" fill="#ec6a7b" opacity=".3" filter="url(#glow)"/>
-    <circle cx="-119" cy="-142" r="4.5" fill="#ff8995"/>
-    <circle cx="156" cy="117" r="12" fill="#9ed7f2" opacity=".4" filter="url(#glow)"/>
-    <circle cx="156" cy="117" r="3" fill="#a9dff5"/>
-    <path d="M-131-142h-18M-119-154v-18M144 117h-13M156 129v13" fill="none" stroke="#a5cbe0" stroke-opacity=".4"/>
-    <rect x="-128" y="-66" width="256" height="130" rx="18" fill="#091724" fill-opacity=".93" stroke="#77adc8" stroke-opacity=".24"/>
-    <text x="-3" y="34" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="104" font-weight="650" letter-spacing="-6" fill="#e9f4ff">R<tspan fill="#ef7180">13</tspan></text>
-    <text x="0" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="10" letter-spacing="5" fill="#8bb5cd">SIGNAL / CONTEXT</text>
+  <g transform="translate(1218 280)">
+    <circle r="278" fill="url(#halo)"/>
+    <circle r="218" fill="#0a1d2c" fill-opacity=".4" stroke="#97c1d6" stroke-opacity=".25"/>
+    <circle r="197" fill="none" stroke="#93c1d7" stroke-opacity=".32" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <circle r="154" fill="none" stroke="#7db1ca" stroke-opacity=".2"/>
+    <circle r="104" fill="none" stroke="#7db1ca" stroke-opacity=".18"/>
+    <circle r="52" fill="none" stroke="#7db1ca" stroke-opacity=".15"/>
+    <path d="M-238 0H238M0-238V238" stroke="#96c5dc" stroke-opacity=".18"/>
+    <path d="M0 0L50-212A218 218 0 0 1 177-127Z" fill="url(#sweep)"/>
+    <path d="M0 0L177-127" stroke="#9ed9ed" stroke-opacity=".5"/>
+    <path d="M-218-8v16M218-8v16M-8-218h16M-8 218h16" stroke="#b9d7e7" stroke-opacity=".6"/>
+    <g fill="#a8c7db" font-family="Consolas,monospace" font-size="10" letter-spacing="2"><text x="-14" y="-236">000</text><text x="237" y="4">090</text><text x="-14" y="250">180</text><text x="-271" y="4">270</text></g>
+    <circle cx="-104" cy="-119" r="14" fill="#ee7081" opacity=".3" filter="url(#glow)"/>
+    <circle cx="-104" cy="-119" r="4" fill="#ff8995"/>
+    <circle cx="137" cy="108" r="11" fill="#9ed7f2" opacity=".3" filter="url(#glow)"/>
+    <circle cx="137" cy="108" r="3" fill="#a9dff5"/>
+    <path d="M-117-119h-17M-104-132v-17M124 108h-12M137 121v12" stroke="#accfe2" stroke-opacity=".4"/>
+    <rect x="-112" y="-56" width="224" height="112" rx="18" fill="#091724" fill-opacity=".95" stroke="#78adc7" stroke-opacity=".27"/>
+    <text x="-2" y="33" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="92" font-weight="650" letter-spacing="-5" fill="#eef7ff">R<tspan fill="#ef7180">13</tspan></text>
   </g>
-  <path d="M850 650H1460" fill="none" stroke="#79a5be" stroke-opacity=".14"/>
-  <g fill="#62879f" font-family="Consolas, monospace" font-size="10" letter-spacing="1.5"><text x="850" y="674">R13 / LOCAL OBSERVER</text><text x="1384" y="674">13.000</text></g>
+  <g fill="#b5d8e9" opacity=".5"><circle cx="899" cy="74" r="1"/><circle cx="1465" cy="82" r="1.1"/><circle cx="1534" cy="367" r="1"/><circle cx="877" cy="463" r=".8"/><circle cx="1444" cy="485" r=".9"/></g>
   </svg>`;
+}
+
+function featureIcons() {
+  const shapes = {
+    clipboard: '<path d="M25 18h-6v30h26V18h-6M26 17v-3h12v7H26v-4Z"/><path d="M25 29h14M25 35h10M25 41h8"/>',
+    keyboard: '<rect x="12" y="22" width="40" height="26" rx="5"/><path d="M19 29h2m6 0h2m6 0h2m6 0h2M19 35h2m6 0h2m6 0h2m6 0h2M22 41h20M27 16l5-5 5 5M32 12v6"/>',
+    network: '<circle cx="32" cy="17" r="5"/><circle cx="17" cy="46" r="5"/><circle cx="47" cy="46" r="5"/><path d="M32 22v10M17 41v-9h30v9M32 32v12M28 40l4 4 4-4"/>',
+    remote: '<rect x="12" y="14" width="40" height="29" rx="5"/><path d="M25 51h14M32 43v8M18 21h16M39 21h6M38 29l7 7m-7 0h7v-7"/>',
+    identity: '<path d="M18 12h21l8 8v32H18V12ZM39 12v9h8"/><circle cx="31" cy="31" r="5"/><path d="M23 45c0-8 16-8 16 0M39 31h4M41 39h2"/>',
+    history: '<path d="M14 31a19 19 0 1 1 7 17M14 21v10h10M32 19v14l9 5"/><path d="M13 42h9M13 48h7"/>',
+  };
+  return Object.entries(shapes).map(([name, shape]) => [`feature-${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect x=".5" y=".5" width="63" height="63" rx="16" fill="#0b1b2b" stroke="#34566d"/><g fill="none" stroke="#9bd8ec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shape}</g><circle cx="52" cy="12" r="3" fill="#ef7180"/></svg>`]);
 }
 
 const shots = [
@@ -82,7 +93,10 @@ const shots = [
 ];
 
 await fs.mkdir(OUT, { recursive: true });
-if (!screenshotsOnly) await fs.writeFile(path.join(OUT, "hero.svg"), hero(), "utf8");
+if (!screenshotsOnly) {
+  await fs.writeFile(path.join(OUT, "hero.svg"), hero(), "utf8");
+  for (const [name, svg] of featureIcons()) await fs.writeFile(path.join(OUT, name), svg, "utf8");
+}
 const server = await startServer();
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
   args: ["--font-render-hinting=none", "--disable-features=Translate", "--no-first-run", "--no-default-browser-check"],
@@ -91,16 +105,16 @@ const report = [];
 try {
   if (!screenshotsOnly) {
   const artwork = await browser.newPage();
-  await artwork.setViewport({ width: 1600, height: 720, deviceScaleFactor: 1 });
+  await artwork.setViewport({ width: 1600, height: 560, deviceScaleFactor: 1 });
   await artwork.setContent(`<html><body style="margin:0">${hero()}</body></html>`, { waitUntil: "load" });
   await artwork.screenshot({ path: path.join(OUT, "hero.png") });
   await artwork.setViewport({ width: 1280, height: 640, deviceScaleFactor: 1 });
-  await artwork.setContent(`<html><body style="margin:0;background:#050b14;display:flex;align-items:center;height:640px"><div style="width:1280px;height:576px">${hero().replace('width="1600" height="720"', 'width="1280" height="576"')}</div></body></html>`, { waitUntil: "load" });
+  await artwork.setContent(`<html><body style="margin:0;background:#050b14;display:flex;align-items:center;height:640px"><div style="width:1280px;height:448px">${hero().replace('width="1600" height="560"', 'width="1280" height="448"')}</div></body></html>`, { waitUntil: "load" });
   await artwork.screenshot({ path: path.join(OUT, "social-preview.png") });
   await artwork.close();
   }
 
-  for (const shot of shots) {
+  for (const shot of artworkOnly ? [] : shots) {
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -172,7 +186,7 @@ try {
     report.push({ name: shot.name, width: viewport.width, height: viewport.height, ...meta });
     await page.close();
   }
-  for (const filename of [...(screenshotsOnly ? [] : ["hero.svg", "hero.png", "social-preview.png"]), ...shots.map(({name}) => `${name}.png`)]) {
+  for (const filename of [...(screenshotsOnly ? [] : ["hero.svg", "hero.png", "social-preview.png"]), ...(artworkOnly ? [] : shots).map(({name}) => `${name}.png`)]) {
     console.log(`${filename}: ${(await fs.stat(path.join(OUT, filename))).size} bytes`);
   }
   console.log(JSON.stringify(report, null, 2));

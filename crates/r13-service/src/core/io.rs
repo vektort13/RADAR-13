@@ -368,6 +368,10 @@ pub enum Effect {
     PersistPolicy {
         /// The complete policy.
         snapshot: Box<PolicySnapshot>,
+        /// Every policy change of this update was successfully appended.
+        /// On a snapshot-write failure the runtime may confirm this journal
+        /// path with a sync before acknowledging a decision.
+        journaled: bool,
     },
     /// Read the net-event keywords and the saved original; answer with
     /// [`Input::SettingRead`].

@@ -52,6 +52,7 @@
 
 import * as clock from "./clock.js";
 import { activityWindow } from "./activity.js";
+import { createReadRequest } from "./read-request.js";
 import { announce, focusable, h, mount, parts } from "./dom.js";
 import { ext, LOCALES, onLocaleChange, setLocale, translator } from "./i18n/index.js";
 import { canDecide, createStore, statusOf } from "./store.js";
@@ -72,7 +73,6 @@ import { enterView, initMotion } from "./motion.js";
 
 const VIEW_FACTORIES = { overview: createOverview, apps: createApps, history: createHistory, remote: createRemote, health: createHealth, settings: createSettings };
 const EVENTS_LIMIT = 500;
-const EVENTS_RETRY_MS = 15_000;
 
 const params = new URLSearchParams(location.search);
 const langParam = LOCALES.includes(params.get("lang") ?? "") ? params.get("lang") : null;
@@ -197,39 +197,16 @@ el.prompts.addEventListener("keydown", (event) => {
 // ---------------------------------------------------------------- data requests
 // The journal and the chart are asked for once per connection and service
 // generation; the chart again at every new minute.
-const loads = { epoch: null, events: "idle", eventsAt: 0, activity: "idle", activityMinute: null };
-let linkEpoch = 0;
-let lastLink = null;
+const eventsLoad = createReadRequest({ request: (message) => client.request(message), onChange: schedule });
+const activityLoad = createReadRequest({ request: (message) => client.request(message), onChange: schedule });
+const loads = { get events() { return eventsLoad.state; }, get activity() { return activityLoad.state; } };
 
 function ensureData(state, now) {
-  if (state.link.state !== lastLink) {
-    if (state.link.state === "connected") linkEpoch += 1;
-    lastLink = state.link.state;
-  }
-  if (state.link.state !== "connected" || state.heartbeat === null) return;
-  const epoch = `${state.heartbeat.boot}:${state.heartbeat.generation}:${linkEpoch}`;
-  if (loads.epoch !== epoch) {
-    loads.epoch = epoch;
-    loads.events = "idle";
-    loads.activity = "idle";
-    loads.activityMinute = null;
-  }
+  if (state.link.state !== "connected" || state.heartbeat === null || state.heartbeatEpoch !== state.linkEpoch) return;
+  const epoch = `${state.heartbeat.boot}:${state.heartbeat.generation}:${state.linkEpoch}`;
   const mono = clock.mono();
-  if (loads.events === "idle" || (loads.events === "failed" && mono - loads.eventsAt > EVENTS_RETRY_MS)) {
-    loads.events = "loading";
-    loads.eventsAt = mono;
-    client.request({ type: "get_events", before_seq: null, limit: EVENTS_LIMIT, filter: { capability: null, app: null, min_level: null } })
-      .then(() => { if (loads.epoch === epoch) loads.events = "done"; }, () => { if (loads.epoch === epoch) loads.events = "failed"; })
-      .finally(schedule);
-  }
-  const minute = Math.floor(now / 60_000);
-  if (loads.activity !== "loading" && loads.activityMinute !== minute) {
-    loads.activity = "loading";
-    loads.activityMinute = minute;
-    client.request({ type: "get_activity", ...activityWindow(now) })
-      .then(() => { if (loads.epoch === epoch) loads.activity = "done"; }, () => { if (loads.epoch === epoch) loads.activity = "failed"; })
-      .finally(schedule);
-  }
+  eventsLoad.update(epoch, { type: "get_events", before_seq: null, limit: EVENTS_LIMIT, filter: { capability: null, app: null, min_level: null } }, mono);
+  activityLoad.update(`${epoch}:${Math.floor(now / 60_000)}`, { type: "get_activity", ...activityWindow(now) }, mono);
 }
 
 // ---------------------------------------------------------------- screens instead of data

@@ -226,6 +226,7 @@ pub struct LinkHandle {
     events: Receiver<HostEvent>,
     outbox: Arc<Outbox>,
     thread: Option<JoinHandle<()>>,
+    stop_requested: Arc<AtomicBool>,
 }
 
 impl std::fmt::Debug for LinkHandle {
@@ -245,6 +246,7 @@ impl LinkHandle {
             stats: Mutex::new(QueueStats::default()),
         });
         let sink = EventSink { tx: events_tx, outbox: Arc::clone(&outbox), waker, announced: None };
+        let stop_requested = Arc::new(AtomicBool::new(false));
         let worker = Worker {
             core: LinkCore::new(config.freshness),
             config,
@@ -255,15 +257,19 @@ impl LinkHandle {
             epoch: Instant::now(),
             connection: 0,
             stop: false,
+            stop_requested: Arc::clone(&stop_requested),
         };
         let thread = std::thread::Builder::new().name("r13-ui-link".to_string()).spawn(move || worker.run())?;
-        Ok(Self { inbox, events, outbox, thread: Some(thread) })
+        Ok(Self { inbox, events, outbox, thread: Some(thread), stop_requested })
     }
 
     /// Queues a page request. When the inbox is full (or the worker has
     /// ended) the request is dropped and the caller answers the page itself,
     /// with `unavailable` ([`crate::bridge::Refusal::busy`]).
     pub fn page_request(&self, addr: PageAddr, page_request: u64, message: ClientMessage) -> Result<(), InboxFull> {
+        if self.stop_requested.load(Ordering::Acquire) {
+            return Err(InboxFull);
+        }
         self.inbox.try_send(Inbound::PageRequest { addr, page_request, message }).map_err(|_| InboxFull)
     }
 
@@ -290,7 +296,10 @@ impl LinkHandle {
     /// Stops the worker and waits for it for at most `timeout`. The worker
     /// notices within one tick or one connect attempt.
     pub fn shutdown(&mut self, timeout: Duration) -> bool {
-        // A full inbox is fine: the worker also sees the closed channel.
+        // The worker and reader keep their own senders, so dropping this
+        // sender cannot stop a worker whose inbox was full. The atomic flag
+        // cannot be displaced by page requests or a flooding peer.
+        self.stop_requested.store(true, Ordering::Release);
         let _ = self.inbox.try_send(Inbound::Stop);
         let Some(thread) = self.thread.take() else {
             return true;
@@ -327,6 +336,7 @@ struct Worker {
     epoch: Instant,
     connection: u64,
     stop: bool,
+    stop_requested: Arc<AtomicBool>,
 }
 
 /// How a connection ended.
@@ -336,6 +346,10 @@ enum Ended {
 }
 
 impl Worker {
+    fn stopping(&self) -> bool {
+        self.stop || self.stop_requested.load(Ordering::Acquire)
+    }
+
     fn now(&self) -> u64 {
         u64::try_from(self.epoch.elapsed().as_millis()).unwrap_or(u64::MAX)
     }
@@ -344,7 +358,7 @@ impl Worker {
         let mut backoff = Backoff::default();
         let mut last_state: Option<LinkState> = None;
         self.perform_idle_tick();
-        while !self.stop {
+        while !self.stopping() {
             if announces_connecting(last_state) {
                 self.sink.deliver(HostEvent::Link(LinkUpdate::new(LinkState::Connecting, None)));
             }
@@ -370,7 +384,7 @@ impl Worker {
     /// verdict going, notices a stop.
     fn wait_disconnected(&mut self, delay: Duration) {
         let deadline = Instant::now() + delay;
-        while !self.stop {
+        while !self.stopping() {
             let left = deadline.saturating_duration_since(Instant::now());
             if left.is_zero() {
                 return;
@@ -437,7 +451,7 @@ impl Worker {
             if self.core.is_connected() {
                 backoff.reset();
             }
-            if self.stop {
+            if self.stopping() {
                 outcome = Some(Ended::Stopped);
                 break;
             }
@@ -518,7 +532,13 @@ impl Worker {
 
     /// Performs the core's actions; `Some` when the connection must end.
     fn perform(&mut self, client: &PipeClient, actions: Vec<Action>) -> Option<Ended> {
+        if self.stopping() {
+            return Some(Ended::Stopped);
+        }
         for action in actions {
+            if self.stopping() {
+                return Some(Ended::Stopped);
+            }
             match action {
                 Action::Send(message) => {
                     let frame = match encode(&message) {

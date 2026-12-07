@@ -2208,6 +2208,21 @@ fn sync_failure_puts_the_writer_into_the_failed_state() {
 }
 
 #[test]
+fn a_quiet_period_timer_reports_a_failed_sync_without_another_append() {
+    let dir = TestDir::new("timer_sync_failure");
+    let mut config = cfg();
+    config.sync_every_records = u32::MAX;
+    config.sync_every_ms = 100;
+    let (mut writer, faults) = open_faulty(dir.path(), config);
+    writer.append(obs(1), at_ms(0), 1).unwrap();
+    faults.fail_syncs.store(true, Ordering::SeqCst);
+    assert!(!writer.sync_if_due(at_ms(99)).unwrap());
+    assert!(matches!(writer.sync_if_due(at_ms(100)), Err(JournalError::Io { op: "sync segment", .. })));
+    assert_eq!(writer.state(), WriterState::Failed);
+    assert!(matches!(writer.sync_if_due(at_ms(101)), Err(JournalError::WriterFailed { .. })));
+}
+
+#[test]
 fn failure_to_create_a_segment_fails_the_writer() {
     let dir = TestDir::new("create_failure");
     let (mut w, faults) = open_faulty(dir.path(), cfg());

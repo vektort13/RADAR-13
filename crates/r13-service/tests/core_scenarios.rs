@@ -26,14 +26,14 @@ use r13_model::{
 use r13_policy::{PolicySnapshot, PolicyStore};
 use r13_service::core::{
     Appended, BitProvenance, CHECKPOINT_INTERVAL_MS, ClientId, ControlId, Core, DisconnectReason, EVENT_RING_RECORDS,
-    Effect, FLOOD_BURST, FLOOD_QUIET_MS, HELLO_TIMEOUT_MS, History, IDENTITY_WAIT_MS, INTERNET_SCANS_PER_HOUR,
-    IdentityQuery, InboundDrop, InboundFilter, Input, JournalState, LAN_SCANS_PER_HOUR, MAX_AWAITING_PROCESS,
-    MAX_BACKLOG_BYTES, MAX_BACKLOG_FRAMES, MAX_CHALLENGE_BYTES, MAX_CLIENTS, MAX_CLOSED_MINUTES, MAX_JOURNAL_BYTES,
-    MAX_LIST_REPLY_BYTES, NetBlock, PORT_SCAN_BIT, PROCESS_RECORD_BURST, PROMPT_TTL_MS, PRUNE_EVERY_RECORDS,
-    PRUNE_INTERVAL_MS, PolicyOrigin, RandomSource, RecordSink, RecordSource, Resolution, START_GAP_IGNORE_MS,
-    SUMMARY_GRACE_MS, SaveOutcome, ScanEventsAction, ScanEventsOutcome, ScanEventsReply, Scope, SelfTestReport,
-    SensorSignal, SettingApplied, SettingError, SettingFacts, SettingPlan, SettingRequest, StartConfig, StartError,
-    StopReason, StoreError, TEMPORARY_ALLOW_MS, WriteOutcome, after_offers, before_offers, draw_generation,
+    Effect, FLOOD_BURST, FLOOD_QUIET_MS, HELLO_TIMEOUT_MS, History, IDENTITY_RETRY_MS, IDENTITY_WAIT_MS,
+    INTERNET_SCANS_PER_HOUR, IdentityQuery, InboundDrop, InboundFilter, Input, JournalState, LAN_SCANS_PER_HOUR,
+    MAX_AWAITING_PROCESS, MAX_BACKLOG_BYTES, MAX_BACKLOG_FRAMES, MAX_CHALLENGE_BYTES, MAX_CLIENTS, MAX_CLOSED_MINUTES,
+    MAX_JOURNAL_BYTES, MAX_LIST_REPLY_BYTES, NetBlock, PORT_SCAN_BIT, PROCESS_RECORD_BURST, PROMPT_TTL_MS,
+    PRUNE_EVERY_RECORDS, PRUNE_INTERVAL_MS, PolicyOrigin, RandomSource, RecordSink, RecordSource, Resolution,
+    START_GAP_IGNORE_MS, SUMMARY_GRACE_MS, SaveOutcome, ScanEventsAction, ScanEventsOutcome, ScanEventsReply, Scope,
+    SelfTestReport, SensorSignal, SettingApplied, SettingError, SettingFacts, SettingPlan, SettingRequest, StartConfig,
+    StartError, StopReason, StoreError, TEMPORARY_ALLOW_MS, WriteOutcome, after_offers, before_offers, draw_generation,
     own_component_images, rebuild,
 };
 use r13_winsec::TokenInfo;
@@ -473,7 +473,7 @@ impl Lab {
                     assert_eq!(&sorted, targets, "the block list is sorted and unique");
                     self.blocked.push(targets.clone());
                 }
-                Effect::PersistPolicy { snapshot } => self.persisted.push(snapshot.as_ref().clone()),
+                Effect::PersistPolicy { snapshot, .. } => self.persisted.push(snapshot.as_ref().clone()),
                 Effect::RunSelfTest { source, test } => self.selftests.push((*source, *test)),
                 Effect::ReadSetting { request } => self.setting_reads.push(request.clone()),
                 Effect::ApplySetting { request, facts, plan } => {
@@ -1000,7 +1000,7 @@ fn s04_identity_that_never_arrives_is_journaled_path_only_after_two_seconds_and_
 }
 
 #[test]
-fn s04b_an_unresolvable_process_is_not_asked_about_again() {
+fn s04b_an_unresolvable_process_is_not_asked_about_again_until_its_retry_delay() {
     let mut lab = Lab::standard(Mode::Ask);
     let gone = clipper();
     lab.started(&gone);
@@ -1009,6 +1009,26 @@ fn s04b_an_unresolvable_process_is_not_asked_about_again() {
     lab.observe(SourceId::Win32kClipboard, read(&gone, 1));
     assert_eq!(lab.resolves.len(), 1);
     assert_eq!(reads_of(&lab.records(), &gone).len(), 1);
+}
+
+#[test]
+fn a_transient_identity_refusal_recovers_for_a_process_that_keeps_running() {
+    let mut lab = Lab::standard(Mode::Ask);
+    let app = clipper();
+    lab.started(&app);
+    lab.resolve(IdentityQuery::Process(app.key), None);
+    lab.advance(IDENTITY_RETRY_MS as i64 - 1);
+    lab.observe(SourceId::Win32kClipboard, read(&app, 1));
+    assert_eq!(lab.resolves.len(), 1, "later activity backs off instead of retrying every event");
+    lab.advance(1);
+    lab.observe(SourceId::Win32kClipboard, read(&app, 2));
+    assert_eq!(lab.resolves.len(), 2, "the process must not remain unresolvable after a full worker queue");
+    let fx = lab.resolve(IdentityQuery::Process(app.key), Some(app.resolution()));
+    assert_eq!(prompts(&fx, C1).len(), 1, "a recovered identity restores normal decisions");
+    let record = reads_of(&lab.records(), &app).pop().expect("recovered read is journaled");
+    assert_eq!(app_of(&record).map(|identity| &identity.key), Some(&app.app.key));
+    lab.observe(SourceId::Win32kClipboard, read(&app, 3));
+    assert_eq!(lab.resolves.len(), 2, "a successful identity stays cached");
 }
 
 // ---------------------------------------------------------------------------
@@ -2428,6 +2448,69 @@ fn a_failing_journal_is_reported_and_recovers() {
 }
 
 #[test]
+fn a_background_journal_failure_is_visible_while_no_new_observations_arrive() {
+    let mut lab = Lab::standard(Mode::Ask);
+    lab.journal.lock().fail_appends = true;
+    lab.input(Input::Sensor {
+        source: SourceId::Journal,
+        signal: SensorSignal::Failed { reason: reason::JOURNAL_IO.into() },
+    });
+    let heartbeat = last_heartbeat(&lab.tick(), C1);
+    let journal = heartbeat.sources.iter().find(|source| source.source == SourceId::Journal).expect("listed");
+    assert_eq!(journal.state, SourceState::Unavailable);
+    assert_eq!(journal.reason, reason::JOURNAL_IO);
+    assert_eq!(lab.core.stats().lost_records, 1, "only the health transition attempted a write");
+}
+
+#[test]
+fn known_journal_failure_refuses_policy_changes_without_spending_the_prompt_nonce() {
+    let mut lab = Lab::standard(Mode::Ask);
+    let editor = editor();
+    let tool = tool();
+    lab.start_process(&editor);
+    lab.start_process(&tool);
+    let first = prompts(&lab.observe(SourceId::Win32kClipboard, read(&editor, 1)), C1).pop().expect("first prompt");
+    let rule = result(&lab.decide(C1, &first, &first.offers[0], lab.version()), C1).0.expect("stored rule");
+    let second = prompts(&lab.observe(SourceId::Win32kClipboard, read(&tool, 2)), C1).pop().expect("second prompt");
+    let version = lab.version();
+    lab.journal.lock().fail_appends = true;
+    lab.input(Input::Sensor {
+        source: SourceId::Journal,
+        signal: SensorSignal::Failed { reason: reason::JOURNAL_IO.into() },
+    });
+    assert_eq!(
+        result(&lab.decide(C1, &second, &second.offers[0], version), C1),
+        (None, Some(IpcErrorCode::Unavailable))
+    );
+    let revoke = ClientMessage::RevokeRule { request: 3, rule, policy_version: version };
+    assert_eq!(result(&lab.send(C1, &revoke), C1), (None, Some(IpcErrorCode::Unavailable)));
+    assert_eq!(lab.version(), version);
+    assert!(lab.core.policy().rule(rule).is_some(), "storage failure cannot silently remove the old rule");
+    lab.journal.lock().fail_appends = false;
+    lab.observe(SourceId::Win32kClipboard, read(&editor, 3));
+    assert_eq!(
+        result(&lab.decide(C1, &second, &second.offers[0], lab.version()), C1).1,
+        None,
+        "the original nonce survives the refusal"
+    );
+}
+
+#[test]
+fn policy_persistence_effect_reports_when_the_first_policy_write_failed() {
+    let mut lab = Lab::standard(Mode::Ask);
+    let tool = tool();
+    lab.start_process(&tool);
+    let prompt = prompts(&lab.observe(SourceId::Win32kClipboard, read(&tool, 1)), C1).pop().expect("prompt");
+    lab.journal.lock().fail_appends = true;
+    let fx = lab.decide(C1, &prompt, &prompt.offers[0], lab.version());
+    assert!(
+        fx.iter().any(|effect| matches!(effect, Effect::PersistPolicy { journaled: false, .. })),
+        "the runtime must not treat a missing policy record as a durable fallback"
+    );
+    assert!(lab.core.stats().lost_records > 0);
+}
+
+#[test]
 fn revoke_errors_and_success() {
     let mut lab = Lab::standard(Mode::Ask);
     let tool = tool();
@@ -3277,6 +3360,33 @@ fn the_first_snapshot_is_seen_at_start_and_name_changes_are_journaled_without_na
     let text = serde_json::to_string(&lab.records()).expect("encodes");
     for name in ["alice", "bob", "carol", "HOST-A", "HOST-B"] {
         assert!(!text.contains(name), "{name} journaled");
+    }
+}
+
+#[test]
+fn an_empty_session_snapshot_does_not_make_a_later_remote_logon_a_startup_session() {
+    for initially_empty in [true, false] {
+        let mut lab = Lab::standard(Mode::Ask);
+        let session = |id| SessionInfo {
+            session: id,
+            state: SessionState::Active,
+            remote: true,
+            station: "RDP-Tcp#1".into(),
+            user: None,
+            client_name: None,
+            client_address: Some("198.51.100.9".into()),
+        };
+        if !initially_empty {
+            lab.input(Input::Sessions { sessions: vec![session(1)] });
+        }
+        lab.input(Input::Sessions { sessions: Vec::new() });
+        let before = lab.records().len();
+        lab.input(Input::Sessions { sessions: vec![session(2)] });
+        assert_eq!(
+            session_changes(&lab.records()[before..]),
+            vec![(2, SessionState::Active, Evidence::Observed, [false, false, false])],
+            "a successful empty snapshot is a baseline too; initially_empty={initially_empty}"
+        );
     }
 }
 

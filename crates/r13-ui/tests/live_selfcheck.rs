@@ -65,6 +65,10 @@ struct Finished {
 /// Runs `radar13 args…`, kills it after `limit`, and parses the JSON line it
 /// prints.
 fn run_radar13(args: &[&str], limit: Duration) -> Finished {
+    run_radar13_with_hook(args, limit, |_| {})
+}
+
+fn run_radar13_with_hook(args: &[&str], limit: Duration, hook: impl FnOnce(u32)) -> Finished {
     let mut child = Command::new(env!("CARGO_BIN_EXE_radar13"))
         .args(args)
         .stdin(Stdio::null())
@@ -88,6 +92,7 @@ fn run_radar13(args: &[&str], limit: Duration) -> Finished {
     })
     .collect();
     let start = Instant::now();
+    hook(child.id());
     let status = loop {
         if let Some(status) = child.try_wait().unwrap_or_else(|error| panic!("wait: {error}")) {
             break Some(status);
@@ -116,6 +121,54 @@ fn run_radar13(args: &[&str], limit: Duration) -> Finished {
     assert_eq!(report.pointer("/sound/requests"), Some(&Value::from(0)), "self-check must not call audio: {report:#}");
     assert_eq!(report.pointer("/sound/played"), Some(&Value::from(0)), "self-check must not play audio: {report:#}");
     Finished { code: status.code().unwrap_or(-1), report }
+}
+
+fn fault_recovery(kind: &str, page: &str) {
+    use std::os::windows::process::CommandExt;
+
+    let png = shot_path(&format!("{}.png", unique(&format!("recover-{kind}"))));
+    let finished = run_radar13_with_hook(
+        &["--demo", "--self-check", png.to_str().expect("PNG path"), "--self-check-ms", "10000", "--page", page],
+        Duration::from_secs(40),
+        |host| {
+            let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/common/browser_fault.ps1");
+            let fault = Command::new("powershell.exe")
+                .args(["-NoProfile", "-NonInteractive", "-File"])
+                .arg(script)
+                .args(["-HostProcessId", &host.to_string(), "-Kind", kind])
+                .creation_flags(0x0800_0000) // CREATE_NO_WINDOW: this helper has no interactive UI.
+                .output()
+                .expect("fault-injection helper");
+            assert!(fault.status.success(), "{}", String::from_utf8_lossy(&fault.stderr));
+        },
+    );
+    // Self-check still reports the injected failure. Recovery must restore
+    // the document without disguising the fault as an error-free run.
+    assert_eq!(finished.code, 1, "{}", finished.report);
+    assert!(
+        (1..=3).contains(&finished.report["blocked"]["browser_restarts"].as_u64().unwrap_or(0)),
+        "{}",
+        finished.report
+    );
+    assert!(finished.report["blocked"]["process_failures"].as_u64().unwrap_or(0) >= 1);
+    assert_eq!(finished.report["page_report"]["ready_state"], "complete", "{}", finished.report);
+    assert!(finished.report["page_report"]["text_chars"].as_u64().unwrap_or(0) >= 50);
+    assert_eq!(finished.report["png_written"], true);
+    assert_eq!(finished.report["profile_removed"], true);
+    assert_eq!(finished.report["capture_excluded"], false);
+    assert!(finished.report["hardening"].as_object().expect("hardening steps").values().all(|value| value == true));
+}
+
+#[test]
+#[ignore = "live: starts WebView2 and terminates its own self-check renderer"]
+fn live_main_recovers_after_its_renderer_exits() {
+    fault_recovery("renderer", "main");
+}
+
+#[test]
+#[ignore = "live: starts WebView2 and terminates its own self-check browser process"]
+fn live_popup_recovers_after_its_browser_exits() {
+    fault_recovery("browser", "popup");
 }
 
 fn kinds(report: &Value) -> Vec<String> {

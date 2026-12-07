@@ -55,7 +55,7 @@
 //! | `ResolveIdentity { query }` | resolve the process or image (path, hash, signature, session, window) and answer with `IdentityResolved` |
 //! | `SetNetworkBlocked { targets }` | make the set of network blocks exactly `targets`: each a program path, for every user or for one account (its SID) |
 //! | `RunSelfTest { source, test }` | run the harmless canary for the source and answer with `SelfTest` |
-//! | `PersistPolicy { snapshot }` | replace the stored policy snapshot atomically |
+//! | `PersistPolicy { snapshot, journaled }` | replace the stored policy snapshot atomically; confirm journal durability if the snapshot write fails |
 //! | `ReadSetting { request }` | read the net-event keywords and the saved original value; answer with `SettingRead` before any other input |
 //! | `ApplySetting { request, facts, plan }` | carry out the plan's steps in order (save the original once, set or clear bit `0x20` only, delete the saved file), stopping at the first failure; answer with `SettingApplied` before any other input |
 //! | `ReplyControl { control, reply }` | send the answer to the waiting control connection |

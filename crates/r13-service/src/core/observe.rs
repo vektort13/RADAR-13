@@ -100,7 +100,7 @@
 //!
 //! | case | record | evidence | flags |
 //! |---|---|---|---|
-//! | a session the previous snapshot did not list, in the first snapshot of the run (the map of sessions is empty) | `SessionChanged` with its state | `observed` | `seen_at_start` |
+//! | a session the previous snapshot did not list, in the first successful snapshot of the run | `SessionChanged` with its state | `observed` | `seen_at_start` |
 //! | a session the previous snapshot did not list, later | `SessionChanged` with its state | `observed` | none |
 //! | a listed session whose state, protocol, client address, user or client name changed | `SessionChanged` with its state | `observed` | `user_changed`, `client_name_changed` as they apply |
 //! | a session the new snapshot no longer lists | `SessionChanged` with state `ended`, its last protocol and address | `derived` (from two snapshots) | none |
@@ -586,7 +586,12 @@ impl Core {
                     Some(resolution) => {
                         Need::ready(Known::from_resolution(resolution, entry.session(), entry.image.clone()))
                     }
-                    None if entry.unresolvable => Need::ready(Known::fallback(entry.image.clone(), entry.session())),
+                    None if entry.unresolved_at_mono_ns.is_some_and(|failed| {
+                        now.mono_ns.saturating_sub(failed) < super::IDENTITY_RETRY_MS * 1_000_000
+                    }) =>
+                    {
+                        Need::ready(Known::fallback(entry.image.clone(), entry.session()))
+                    }
                     None => Need::Query(IdentityQuery::Process(subject)),
                 },
                 None => Need::Query(IdentityQuery::Process(subject)),
@@ -628,7 +633,7 @@ impl Core {
                 IdentityQuery::Image(image) => self.pending.remember_image(image.clone(), found.clone(), now.mono_ns),
             }
         } else if let IdentityQuery::Process(key) = &query {
-            self.processes.mark_unresolvable(*key);
+            self.processes.mark_unresolvable(*key, now.mono_ns);
         }
         if let IdentityQuery::Process(key) = &query
             && key.is_exact()
@@ -1101,7 +1106,8 @@ impl Core {
             next.pop_last();
         }
         // The first snapshot of this run: every session in it already existed.
-        let at_start = self.sessions.is_empty();
+        let at_start = !self.sessions_seen;
+        self.sessions_seen = true;
         let mut changed: Vec<(SessionInfo, Evidence, SessionFlags)> = Vec::new();
         for info in next.values() {
             let flags = match self.sessions.get(&info.session) {

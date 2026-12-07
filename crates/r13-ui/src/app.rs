@@ -70,12 +70,13 @@ use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
     CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW, GetSystemMetrics,
-    IsIconic, IsWindowVisible, KillTimer, MINMAXINFO, MSG, PostMessageW, PostQuitMessage, SHOW_WINDOW_CMD, SM_CXICON,
-    SM_CXSMICON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_HIDE, SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, SWP_NOACTIVATE,
-    SWP_NOZORDER, SetTimer, SetWindowPos, ShowWindow, TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP,
-    WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONUP, WM_MOVE, WM_NCDESTROY,
-    WM_SETTINGCHANGE, WM_SHOWWINDOW, WM_SIZE, WM_TIMER, WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    IsIconic, IsWindowVisible, KillTimer, MB_ICONERROR, MB_OK, MINMAXINFO, MSG, MessageBoxW, PostMessageW,
+    PostQuitMessage, SHOW_WINDOW_CMD, SM_CXICON, SM_CXSMICON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_HIDE,
+    SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOZORDER, SetTimer, SetWindowPos, ShowWindow,
+    TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_DPICHANGED,
+    WM_GETMINMAXINFO, WM_LBUTTONUP, WM_MOVE, WM_NCDESTROY, WM_SETTINGCHANGE, WM_SHOWWINDOW, WM_SIZE, WM_TIMER, WM_USER,
+    WS_CAPTION, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WS_POPUP, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 use windows::core::{PCWSTR, w};
 
@@ -87,6 +88,7 @@ use crate::layout::Layout;
 use crate::link::worker::{LinkHandle, WorkerConfig, system_challenges};
 use crate::link::{HostEvent, PageId};
 use crate::origin::{MAIN_PAGE_URL, POPUP_PAGE_URL};
+use crate::recovery::{FailureAction, ProcessFailure, Recovery, Tick as RecoveryTick};
 use crate::selfcheck::{self, Run, Step};
 use crate::settings::{self, Locale, Settings};
 use crate::sound::AlertSounds;
@@ -105,6 +107,8 @@ const WM_APP_MENU: u32 = WM_APP + 5;
 const TIMER_SELF_CHECK: usize = 1;
 /// A bounded, asynchronous content exit before hiding a window to the tray.
 const TIMER_WINDOW_HIDE: usize = 2;
+/// Polls recovery deadlines without blocking service messages or input.
+const TIMER_BROWSER_RECOVERY: usize = 3;
 const WINDOW_HIDE_MS: u32 = 120;
 // Fixed scripts only: no service data or page input enters script source.
 const WINDOW_SHOW_SCRIPT: &str = "window.dispatchEvent(new CustomEvent('r13:window-show',{detail:{durationMs:180}}));";
@@ -147,9 +151,9 @@ fn register_exit_message() {
 /// What the window side reacts to.
 #[derive(Debug)]
 pub enum Event {
-    EnvironmentReady(Result<ICoreWebView2Environment, String>),
-    BrowserReady(PageId, Result<Browser, String>),
-    Browser(PageId, BrowserEvent),
+    EnvironmentReady(u64, Result<ICoreWebView2Environment, String>),
+    BrowserReady(PageId, u64, Result<Browser, String>),
+    Browser(PageId, u64, BrowserEvent),
     Resized(HWND),
     VisibilityChanged(HWND),
     Moved(HWND),
@@ -357,6 +361,7 @@ struct Counters {
     page_messages_ignored: u64,
     page_refusals: u64,
     process_failures: u64,
+    browser_restarts: u64,
     docs_opened: u64,
 }
 
@@ -392,6 +397,7 @@ impl Counters {
             "page_messages_ignored": self.page_messages_ignored,
             "page_refusals": self.page_refusals,
             "process_failures": self.process_failures,
+            "browser_restarts": self.browser_restarts,
         })
     }
 }
@@ -402,6 +408,8 @@ struct Surface {
     page: PageId,
     browser: Option<Browser>,
     creating: bool,
+    loading: bool,
+    unresponsive_since: Option<Instant>,
     /// Reopening cancels this deadline. No sleeps or animation callbacks
     /// hold up the STA, service messages, or a security decision.
     hide: HideTransition,
@@ -468,6 +476,8 @@ pub struct App {
     feed: PageFeed,
     link: Option<LinkHandle>,
     environment: Option<ICoreWebView2Environment>,
+    user_data: PathBuf,
+    recovery: Recovery,
     main: Surface,
     popup: Option<Surface>,
     tray: Option<Tray>,
@@ -671,7 +681,17 @@ pub fn run(setup: Setup) -> Result<Outcome, String> {
         feed,
         link,
         environment: None,
-        main: Surface { hwnd: main_hwnd, page, browser: None, creating: true, hide: HideTransition::default() },
+        main: Surface {
+            hwnd: main_hwnd,
+            page,
+            browser: None,
+            creating: true,
+            loading: true,
+            unresponsive_since: None,
+            hide: HideTransition::default(),
+        },
+        user_data: setup.user_data.clone(),
+        recovery: Recovery::new(Instant::now()),
         popup: None,
         tray,
         _icon_big: icon_big,
@@ -688,17 +708,36 @@ pub fn run(setup: Setup) -> Result<Outcome, String> {
     };
     APP.with(|slot| *slot.borrow_mut() = Some(app));
 
+    // SAFETY: a timer on our own window; recovery deadlines run only on this UI thread.
+    if unsafe { SetTimer(Some(main_hwnd), TIMER_BROWSER_RECOVERY, 250, None) } == 0 {
+        APP.with(|slot| slot.borrow_mut().take());
+        return Err("browser recovery timer could not be created".to_string());
+    }
     let started = webview::create_environment(&setup.user_data, self_check.is_some(), |result| {
-        post_deferred(Event::EnvironmentReady(result));
+        post_deferred(Event::EnvironmentReady(1, result));
     });
     if let Err(error) = started {
-        APP.with(|slot| slot.borrow_mut().take());
-        return Err(error);
+        post_deferred(Event::EnvironmentReady(1, Err(error)));
     }
 
     let mut message = MSG::default();
     // SAFETY: the standard message loop of this thread.
-    while unsafe { GetMessageW(&mut message, None, 0, 0) }.as_bool() {
+    loop {
+        // GetMessage returns -1 on failure, not a message to dispatch.
+        // Treating every nonzero BOOL as success can replay an old MSG.
+        // SAFETY: message is valid for writes; this is the UI thread's message loop.
+        let received = unsafe { GetMessageW(&mut message, None, 0, 0) };
+        if received.0 == -1 {
+            APP.with(|slot| {
+                if let Some(app) = slot.borrow_mut().as_mut() {
+                    app.fatal("the window message loop failed");
+                }
+            });
+            break;
+        }
+        if received.0 == 0 {
+            break;
+        }
         // SAFETY: as above.
         unsafe {
             let _ = TranslateMessage(&message);
@@ -735,14 +774,38 @@ impl App {
     }
 
     fn handle(&mut self, event: Event) {
+        // COM completions may arrive while the windows are being destroyed.
+        // A late controller must be closed, never installed into a closing host.
+        if self.quitting && !matches!(&event, Event::Destroyed(_)) {
+            if let Event::BrowserReady(_, _, Ok(browser)) = event {
+                browser.close();
+            }
+            return;
+        }
         match event {
-            Event::EnvironmentReady(Ok(environment)) => {
+            Event::EnvironmentReady(generation, result) => {
+                if !self.recovery.accepts(generation) {
+                    return;
+                }
+                let environment = match result {
+                    Ok(environment) => environment,
+                    Err(error) => {
+                        self.recover_browser(&error);
+                        return;
+                    }
+                };
                 self.environment = Some(environment);
                 self.create_browser(self.main.page);
+                if self.popup.is_some() {
+                    self.create_browser(PageId::Popup);
+                }
             }
-            Event::EnvironmentReady(Err(error)) => self.fatal(&error),
-            Event::BrowserReady(page, result) => self.browser_ready(page, result),
-            Event::Browser(page, event) => self.browser_event(page, event),
+            Event::BrowserReady(page, generation, result) => self.browser_ready(page, generation, result),
+            Event::Browser(page, generation, event) => {
+                if self.recovery.accepts(generation) {
+                    self.browser_event(page, event);
+                }
+            }
             Event::Resized(hwnd) | Event::VisibilityChanged(hwnd) => {
                 if let Some(browser) = self.surface_by_hwnd(hwnd).and_then(|s| s.browser.as_ref()) {
                     browser.sync_parent(hwnd);
@@ -778,6 +841,7 @@ impl App {
             Event::Timer { hwnd, id } => match id {
                 TIMER_SELF_CHECK if hwnd == self.main.hwnd => self.self_check_tick(),
                 TIMER_WINDOW_HIDE => self.hide_tick(hwnd),
+                TIMER_BROWSER_RECOVERY if hwnd == self.main.hwnd => self.browser_recovery_tick(),
                 _ => {}
             },
             Event::MotionPolicyChanged => {
@@ -836,6 +900,9 @@ impl App {
         };
         surface.creating = true;
         let hwnd = surface.hwnd;
+        surface.loading = true;
+        let generation = self.recovery.generation();
+        self.recovery.loading(Instant::now());
         let base = match page {
             PageId::Main => MAIN_PAGE_URL,
             PageId::Popup => POPUP_PAGE_URL,
@@ -849,16 +916,22 @@ impl App {
             dev: self.options.dev,
             listen_console: self.run.is_some(),
         };
-        let sink: webview::Sink = Rc::new(|page, event| post_deferred(Event::Browser(page, event)));
+        let sink: webview::Sink = Rc::new(move |page, event| post_deferred(Event::Browser(page, generation, event)));
         let started = webview::create_browser(&environment, hwnd, options, sink, move |result| {
-            post_deferred(Event::BrowserReady(page, result));
+            post_deferred(Event::BrowserReady(page, generation, result));
         });
         if let Err(error) = started {
-            self.fatal(&error);
+            self.recover_browser(&error);
         }
     }
 
-    fn browser_ready(&mut self, page: PageId, result: Result<Browser, String>) {
+    fn browser_ready(&mut self, page: PageId, generation: u64, result: Result<Browser, String>) {
+        if !self.recovery.accepts(generation) || self.quitting {
+            if let Ok(browser) = result {
+                browser.close();
+            }
+            return;
+        }
         match result {
             Ok(browser) => {
                 if let Some(surface) = self.surface_mut(page) {
@@ -866,8 +939,9 @@ impl App {
                     surface.browser = Some(browser);
                     surface.creating = false;
                 }
+                self.browser_healthy();
             }
-            Err(error) => self.fatal(&error),
+            Err(error) => self.recover_browser(&error),
         }
     }
 
@@ -875,23 +949,130 @@ impl App {
         match event {
             BrowserEvent::Loading => {
                 self.feed.page_loading(page);
+                self.recovery.loading(Instant::now());
+                if let Some(surface) = self.surface_mut(page) {
+                    surface.loading = true;
+                    surface.unresponsive_since = None;
+                }
             }
             BrowserEvent::NavigationCompleted { success } => {
                 if let Some(run) = self.run.as_mut() {
                     run.on_navigation_completed(success);
                 }
+                let was_loading = self.surface(page).is_some_and(|surface| surface.loading);
+                if success {
+                    if let Some(surface) = self.surface_mut(page) {
+                        surface.loading = false;
+                        surface.unresponsive_since = None;
+                    }
+                    self.browser_healthy();
+                } else if was_loading {
+                    self.recover_browser("the local interface could not be loaded");
+                }
             }
             BrowserEvent::Blocked(blocked) => self.counters.count(blocked),
-            BrowserEvent::WebMessage(json) => self.page_message(page, &json),
-            BrowserEvent::ProcessFailed => {
+            BrowserEvent::WebMessage(json) => {
+                if let Some(surface) = self.surface_mut(page) {
+                    surface.unresponsive_since = None;
+                }
+                self.page_message(page, &json);
+            }
+            BrowserEvent::ProcessFailed(kind) => {
                 self.counters.process_failures = self.counters.process_failures.saturating_add(1);
                 if let Some(run) = self.run.as_mut() {
                     run.fail("a browser process failed");
+                }
+                let now = Instant::now();
+                match kind {
+                    ProcessFailure::BrowserExited | ProcessFailure::RendererExited => {
+                        self.recover_browser("the interface browser process stopped");
+                    }
+                    ProcessFailure::RendererUnresponsive => {
+                        if let Some(surface) = self.surface_mut(page) {
+                            let first = *surface.unresponsive_since.get_or_insert(now);
+                            if now.saturating_duration_since(first) >= Duration::from_secs(10) {
+                                self.recover_browser("the interface renderer stopped responding");
+                            }
+                        }
+                    }
+                    ProcessFailure::Auxiliary => {}
                 }
             }
             BrowserEvent::Console(line) => {
                 if let Some(run) = self.run.as_mut() {
                     run.on_console(line);
+                }
+            }
+        }
+    }
+
+    fn browser_healthy(&mut self) {
+        if [Some(&self.main), self.popup.as_ref()].into_iter().flatten().all(|surface| {
+            surface.browser.is_some()
+                && !surface.creating
+                && !surface.loading
+                && (self.options.demo || self.feed.is_ready(surface.page))
+        }) {
+            self.recovery.healthy(Instant::now());
+        }
+    }
+
+    /// Retires the entire process group once: a main-browser failure is
+    /// delivered to both windows, and they must not race to replace it.
+    fn recover_browser(&mut self, reason: &str) {
+        match self.recovery.failed(Instant::now()) {
+            FailureAction::AlreadyWaiting => return,
+            FailureAction::Exhausted => {
+                self.fatal(&format!("the interface could not recover after three attempts: {reason}"));
+                if self.run.is_none() {
+                    let message = match self.settings.locale {
+                        Some(Locale::En) => w!("The RADAR-13 interface could not recover. Restart RADAR-13."),
+                        _ => w!("Не удалось восстановить интерфейс RADAR-13. Перезапустите RADAR-13."),
+                    };
+                    // The worker and controllers are already stopped. Only a
+                    // terminal failure needs acknowledgement; retries stay silent.
+                    // SAFETY: fixed text and no parent window (already destroyed).
+                    let _ = unsafe { MessageBoxW(None, message, w!("RADAR-13"), MB_OK | MB_ICONERROR) };
+                }
+                return;
+            }
+            FailureAction::Scheduled => {}
+        }
+        for page in [PageId::Main, PageId::Popup] {
+            // Invalidates replies to requests from the retired document before
+            // any controller is closed. Decisions are never sent a second time.
+            self.feed.page_loading(page);
+        }
+        for surface in [Some(&mut self.main), self.popup.as_mut()].into_iter().flatten() {
+            surface.creating = false;
+            surface.loading = true;
+            surface.unresponsive_since = None;
+            if surface.hide.cancel() {
+                // A user's pending Close still takes effect if its renderer died.
+                // SAFETY: timer and visibility changes concern our own window.
+                unsafe {
+                    let _ = KillTimer(Some(surface.hwnd), TIMER_WINDOW_HIDE);
+                    let _ = ShowWindow(surface.hwnd, SW_HIDE);
+                }
+            }
+            if let Some(browser) = surface.browser.take() {
+                browser.close();
+            }
+        }
+        self.environment = None;
+    }
+
+    fn browser_recovery_tick(&mut self) {
+        match self.recovery.tick(Instant::now()) {
+            RecoveryTick::None => {}
+            RecoveryTick::TimedOut => self.recover_browser("interface initialization timed out"),
+            RecoveryTick::Restart => {
+                self.counters.browser_restarts = self.counters.browser_restarts.saturating_add(1);
+                let generation = self.recovery.generation();
+                if let Err(error) = webview::create_environment(&self.user_data, self.run.is_some(), move |result| {
+                    post_deferred(Event::EnvironmentReady(generation, result));
+                }) {
+                    self.recover_browser(&error);
                 }
             }
         }
@@ -920,6 +1101,7 @@ impl App {
                 if let Some(run) = self.run.as_mut() {
                     run.on_bridge_ready(now);
                 }
+                self.browser_healthy();
             }
             PageEnvelope::Send { page_request, message } => {
                 let addr = self.feed.addr(page);
@@ -1196,6 +1378,8 @@ impl App {
                         page: PageId::Popup,
                         browser: None,
                         creating: false,
+                        loading: true,
+                        unresponsive_since: None,
                         hide: HideTransition::default(),
                     });
                     self.create_browser(PageId::Popup);
@@ -1283,6 +1467,9 @@ impl App {
 
     /// Releases what holds threads, processes or the tray. Idempotent.
     fn shut_down(&mut self) {
+        // SAFETY: the timer belongs to this host window. Late queued ticks are
+        // also ignored by handle once quitting is set.
+        let _ = unsafe { KillTimer(Some(self.main.hwnd), TIMER_BROWSER_RECOVERY) };
         self.sounds.stop();
         if let Some(mut link) = self.link.take() {
             link.shutdown(Duration::from_secs(3));

@@ -662,6 +662,12 @@ impl Core {
             reply(fx, self.store.version(), None, Some(error));
             return;
         }
+        if self.journal_failing {
+            let error =
+                ipc_error(IpcErrorCode::Unavailable, "the policy journal is unavailable; no decision was applied");
+            reply(fx, self.store.version(), None, Some(error));
+            return;
+        }
 
         let store = &self.store;
         let boot = &self.config.boot;
@@ -746,6 +752,13 @@ impl Core {
             let why = "the rule applies to every user or was created by another user";
             return reply(fx, version, refuse(IpcErrorCode::ElevationRequired, why));
         }
+        if self.journal_failing {
+            return reply(
+                fx,
+                version,
+                refuse(IpcErrorCode::Unavailable, "the policy journal is unavailable; no rule was revoked"),
+            );
+        }
         match self.store.revoke(rule, &actor) {
             Ok(changes) => {
                 self.policy_changed(changes, now, fx);
@@ -762,15 +775,16 @@ impl Core {
         if changes.is_empty() {
             return;
         }
+        let mut journaled = true;
         for change in changes {
-            self.journal(RecordBody::Policy { change }, now, fx);
+            journaled &= self.journal(RecordBody::Policy { change }, now, fx).is_some();
         }
-        self.persist_policy(fx);
+        fx.push(Effect::PersistPolicy { snapshot: Box::new(self.store.snapshot()), journaled });
         self.update_blocked(now, fx);
     }
 
     pub(super) fn persist_policy(&mut self, fx: &mut Vec<Effect>) {
-        fx.push(Effect::PersistPolicy { snapshot: Box::new(self.store.snapshot()) });
+        fx.push(Effect::PersistPolicy { snapshot: Box::new(self.store.snapshot()), journaled: !self.journal_failing });
     }
 
     /// Recomputes the block list and sends it when it changed.

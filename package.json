@@ -14,6 +14,8 @@
     "ui:serve": "node tools/ui/serve.mjs",
     "ui:shots": "node tools/ui/shots.mjs",
     "ui:popups": "node tools/ui/verify-popups.mjs",
+    "ui:reconnect": "node tools/ui/verify-reconnect.mjs",
+    "ui:popup-retries": "node tools/ui/verify-popup-retries.mjs",
     "ui:test": "node --test \"ui/tests/**/*.test.mjs\"",
     "ui:contrast": "node tools/ui/contrast.mjs"
   },

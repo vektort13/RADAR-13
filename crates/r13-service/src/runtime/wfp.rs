@@ -478,6 +478,7 @@ pub fn file_name_of(path: &str) -> String {
 /// Most Win32 paths remembered with the NT path they resolved to: one per
 /// application a block set can hold.
 pub const MAX_KNOWN_APPS: usize = MAX_BLOCKED_APPS;
+const _: () = assert!(MAX_BLOCKED_APPS >= r13_policy::store::MAX_RULES);
 /// How often the paths of the current block request that did not resolve
 /// (and may later) are resolved again and the request applied again.
 pub const RESOLVE_AGAIN: Duration = Duration::from_secs(10);
@@ -583,8 +584,13 @@ pub fn kept_for(path: &str, known: &KnownApps, stored: &[String]) -> Vec<String>
 /// sorted), machine-wide when the block names no account, for the account
 /// otherwise. A block whose account is not a valid SID is left out, never
 /// widened to every user; the second value counts them. Equal targets are
-/// kept once, and at most [`MAX_BLOCKED_APPS`] are returned. Pure.
-pub fn block_targets(targets: &[NetBlock], paths: &[String], ids_of: &[Vec<AppId>]) -> (Vec<BlockTarget>, usize) {
+/// kept once. A set beyond [`MAX_BLOCKED_APPS`] is refused whole, before
+/// any filtering-platform transaction can remove existing restrictions.
+pub fn block_targets(
+    targets: &[NetBlock],
+    paths: &[String],
+    ids_of: &[Vec<AppId>],
+) -> Result<(Vec<BlockTarget>, usize), WfpError> {
     let mut desired = Vec::new();
     let mut unique = std::collections::BTreeSet::new();
     let mut invalid_accounts = 0usize;
@@ -600,12 +606,14 @@ pub fn block_targets(targets: &[NetBlock], paths: &[String], ids_of: &[Vec<AppId
         };
         for app in ids_of.get(index).into_iter().flatten() {
             if unique.insert((app.nt_path().to_lowercase(), user.clone())) {
+                if desired.len() >= MAX_BLOCKED_APPS {
+                    return Err(WfpError::TooManyApps { limit: MAX_BLOCKED_APPS });
+                }
                 desired.push(BlockTarget { app: app.clone(), user: user.clone() });
             }
         }
     }
-    desired.truncate(MAX_BLOCKED_APPS);
-    (desired, invalid_accounts)
+    Ok((desired, invalid_accounts))
 }
 
 /// Applies `targets` (step 5): resolves their paths, keeps the filters of
@@ -614,6 +622,9 @@ pub fn block_targets(targets: &[NetBlock], paths: &[String], ids_of: &[Vec<AppId
 /// Returns the change and whether some path should be resolved again
 /// ([`RESOLVE_AGAIN`]).
 fn apply(engine: &Engine, targets: &[NetBlock], known: &mut KnownApps) -> Result<(BlockChange, bool), WfpError> {
+    if targets.len() > MAX_BLOCKED_APPS {
+        return Err(WfpError::TooManyApps { limit: MAX_BLOCKED_APPS });
+    }
     let mut paths: Vec<String> = targets.iter().map(|target| target.path.clone()).collect();
     paths.sort_unstable();
     paths.dedup();
@@ -651,7 +662,7 @@ fn apply(engine: &Engine, targets: &[NetBlock], known: &mut KnownApps) -> Result
             ids.extend(nt_paths.iter().filter_map(|nt_path| AppId::from_nt_path(nt_path)));
         }
     }
-    let (desired, invalid_accounts) = block_targets(targets, paths, &ids_of);
+    let (desired, invalid_accounts) = block_targets(targets, paths, &ids_of)?;
     if invalid_accounts > 0 {
         diag!("radar13-service: {invalid_accounts} network restriction(s) name an account that is not a valid SID");
     }
@@ -1524,7 +1535,7 @@ mod tests {
             block(r"c:\tools\c.exe", Some(SID_A)),
             block(r"c:\tools\missing.exe", None),
         ];
-        let (targets, invalid) = block_targets(&requested, &paths, &ids_of);
+        let (targets, invalid) = block_targets(&requested, &paths, &ids_of).expect("within capacity");
         let sid = |text: &str| UserSid::parse(text).expect("a valid SID");
         assert_eq!(
             targets,
@@ -1538,7 +1549,31 @@ mod tests {
         assert!(!targets.contains(&BlockTarget::machine_wide(b.clone())));
         // The same block twice is one target.
         let twice = vec![block(r"c:\tools\a.exe", None), block(r"c:\tools\a.exe", None)];
-        assert_eq!(block_targets(&twice, &paths, &ids_of).0, vec![BlockTarget::machine_wide(a)]);
+        assert_eq!(
+            block_targets(&twice, &paths, &ids_of).expect("duplicates fit").0,
+            vec![BlockTarget::machine_wide(a)]
+        );
+    }
+
+    #[test]
+    fn every_policy_rule_fits_and_oversize_targets_are_never_silently_truncated() {
+        let paths = vec![r"c:\tools\a.exe".to_string()];
+        let ids_of = vec![vec![app(r"\device\harddiskvolume3\tools\a.exe")]];
+        let requested: Vec<_> = (0..=MAX_BLOCKED_APPS)
+            .map(|index| block(&paths[0], Some(&format!("S-1-5-21-1-2-3-{}", index + 1000))))
+            .collect();
+        for count in [4096, 4097, r13_policy::store::MAX_RULES] {
+            let (targets, invalid) = block_targets(&requested[..count], &paths, &ids_of).expect("policy fits");
+            assert_eq!(targets.len(), count);
+            assert_eq!(invalid, 0);
+        }
+        assert_eq!(
+            block_targets(&requested, &paths, &ids_of),
+            Err(WfpError::TooManyApps { limit: MAX_BLOCKED_APPS }),
+            "a request that cannot be applied whole must never replace the old set with a prefix"
+        );
+        let repeated = vec![requested[0].clone(); MAX_BLOCKED_APPS + 1];
+        assert_eq!(block_targets(&repeated, &paths, &ids_of).expect("one unique target").0.len(), 1);
     }
 
     #[test]

@@ -17,12 +17,14 @@ use std::rc::Rc;
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{
     COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, COREWEBVIEW2_COLOR, COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY,
-    COREWEBVIEW2_PERMISSION_STATE_DENY, COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT,
-    COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL,
-    CreateCoreWebView2EnvironmentWithOptions, ICoreWebView2, ICoreWebView2_3, ICoreWebView2_4, ICoreWebView2_10,
-    ICoreWebView2_13, ICoreWebView2_18, ICoreWebView2_22, ICoreWebView2_27, ICoreWebView2Controller,
-    ICoreWebView2Controller2, ICoreWebView2Environment, ICoreWebView2EnvironmentOptions, ICoreWebView2Settings3,
-    ICoreWebView2Settings4, ICoreWebView2Settings5, ICoreWebView2Settings6, ICoreWebView2Settings8,
+    COREWEBVIEW2_PERMISSION_STATE_DENY, COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT, COREWEBVIEW2_PROCESS_FAILED_KIND,
+    COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED, COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
+    COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
+    COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL, CreateCoreWebView2EnvironmentWithOptions, ICoreWebView2,
+    ICoreWebView2_3, ICoreWebView2_4, ICoreWebView2_10, ICoreWebView2_13, ICoreWebView2_18, ICoreWebView2_22,
+    ICoreWebView2_27, ICoreWebView2Controller, ICoreWebView2Controller2, ICoreWebView2Environment,
+    ICoreWebView2EnvironmentOptions, ICoreWebView2Settings3, ICoreWebView2Settings4, ICoreWebView2Settings5,
+    ICoreWebView2Settings6, ICoreWebView2Settings8,
 };
 use webview2_com::{
     AddScriptToExecuteOnDocumentCreatedCompletedHandler, BasicAuthenticationRequestedEventHandler,
@@ -41,6 +43,7 @@ use windows::core::{BOOL, HSTRING, Interface, PCWSTR, PWSTR, w};
 use crate::bridge::MAX_WEB_MESSAGE_BYTES;
 use crate::link::PageId;
 use crate::origin::{VIRTUAL_HOST, is_allowed_message_source, is_allowed_url};
+use crate::recovery::ProcessFailure;
 
 /// Extra Chromium switches: no background traffic of the browser engine,
 /// and every host name resolves to "not found", so nothing in the browser
@@ -89,13 +92,22 @@ pub enum BrowserEvent {
     Blocked(Blocked),
     /// A web message from the virtual host's top-level document, as JSON text.
     WebMessage(String),
-    ProcessFailed,
+    ProcessFailed(ProcessFailure),
     /// A console error (self-check only).
     Console(String),
 }
 
 /// Where browser events go.
 pub type Sink = Rc<dyn Fn(PageId, BrowserEvent)>;
+
+fn process_failure(kind: COREWEBVIEW2_PROCESS_FAILED_KIND) -> ProcessFailure {
+    match kind {
+        COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED => ProcessFailure::BrowserExited,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED => ProcessFailure::RendererExited,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE => ProcessFailure::RendererUnresponsive,
+        _ => ProcessFailure::Auxiliary,
+    }
+}
 
 /// How to set up one browser.
 #[derive(Clone, Debug)]
@@ -431,8 +443,13 @@ fn configure(
     step("navigation_completed", unsafe { webview.add_NavigationCompleted(&handler, &mut token) }.is_ok());
 
     let s = sink_for(sink);
-    let handler = ProcessFailedEventHandler::create(Box::new(move |_, _| {
-        s(page, BrowserEvent::ProcessFailed);
+    let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
+        let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND(-1);
+        if let Some(args) = args {
+            // SAFETY: event arguments belong to this callback on the UI thread.
+            let _ = unsafe { args.ProcessFailedKind(&mut kind) };
+        }
+        s(page, BrowserEvent::ProcessFailed(process_failure(kind)));
         Ok(())
     }));
     // SAFETY: COM call registering the handler.
@@ -741,6 +758,35 @@ fn parent_is_renderable(hwnd: HWND) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_main_process_failures_require_host_recreation() {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_PROCESS_FAILED_KIND_FRAME_RENDER_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_GPU_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_UTILITY_PROCESS_EXITED,
+        };
+        assert_eq!(
+            process_failure(COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED),
+            ProcessFailure::BrowserExited
+        );
+        assert_eq!(
+            process_failure(COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED),
+            ProcessFailure::RendererExited
+        );
+        assert_eq!(
+            process_failure(COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE),
+            ProcessFailure::RendererUnresponsive
+        );
+        for kind in [
+            COREWEBVIEW2_PROCESS_FAILED_KIND_FRAME_RENDER_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_GPU_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_UTILITY_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND(-1),
+        ] {
+            assert_eq!(process_failure(kind), ProcessFailure::Auxiliary);
+        }
+    }
 
     #[test]
     fn parent_rendering_follows_hidden_minimized_and_restored_window() {

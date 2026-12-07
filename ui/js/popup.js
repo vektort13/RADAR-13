@@ -11,6 +11,7 @@
 // broadcasts prompt_closed to every page (transport/bridge.js, section 4).
 
 import * as clock from "./clock.js";
+import { createReadRequest } from "./read-request.js";
 import { h, mount, renderIfChanged } from "./dom.js";
 import { LOCALES, onLocaleChange, setLocale, translator } from "./i18n/index.js";
 import { canDecide, createStore, recordBySeq, statusOf } from "./store.js";
@@ -55,34 +56,42 @@ const el = {
 
 const prompts = createPromptStack(el.prompts, { store, client, popup: true });
 
-// The cards word a question after its journal record when the record is known.
+// Read retries share the main window's cooldown and connection identity.
+const eventsLoad = createReadRequest({ request: (message) => client.request(message), onChange: schedule });
 let eventsEpoch = null;
-/** Records asked for by sequence number, per epoch: how many times. */
+/** Per-question loads exist only while that question is open, at most three attempts per connection. */
 const askedRecords = new Map();
 const RECORD_ATTEMPTS = 3;
 const NO_FILTER = { capability: null, app: null, min_level: null };
 function ensureEvents(state) {
-  if (state.link.state !== "connected" || state.heartbeat === null) return;
-  const epoch = `${state.heartbeat.boot}:${state.heartbeat.generation}`;
+  if (!canDecide(state) || state.heartbeat === null || state.heartbeatEpoch !== state.linkEpoch) return;
+  const mono = clock.mono();
+  if (!statusOf(state, mono).fresh) return;
+  const epoch = `${state.heartbeat.boot}:${state.heartbeat.generation}:${state.linkEpoch}`;
   if (eventsEpoch !== epoch) {
     eventsEpoch = epoch;
     askedRecords.clear();
-    client.request({ type: "get_events", before_seq: null, limit: 100, filter: NO_FILTER })
-      .catch(() => { eventsEpoch = null; })
-      .finally(schedule);
   }
+  eventsLoad.update(epoch, { type: "get_events", before_seq: null, limit: 100, filter: NO_FILTER }, mono);
+  const openSeqs = new Set(state.prompts.map((entry) => entry.prompt.seq));
+  for (const seq of askedRecords.keys()) if (!openSeqs.has(seq) || recordBySeq(state, seq) !== null) askedRecords.delete(seq);
   // The window opens at the first question, after the records it is about were pushed: on a busy
   // journal they are older than the newest 100. Each open question's own record is asked for
   // directly, so the card can say what happened instead of «needs your decision».
   for (const entry of state.prompts) {
     const seq = entry.prompt.seq;
     if (recordBySeq(state, seq) !== null) continue;
-    const attempts = askedRecords.get(seq) ?? 0;
-    if (attempts < 0 || attempts >= RECORD_ATTEMPTS) continue;
-    askedRecords.set(seq, -(attempts + 1)); // in flight
-    client.request({ type: "get_events", before_seq: seq + 1, limit: 1, filter: NO_FILTER })
-      .then(() => { askedRecords.set(seq, RECORD_ATTEMPTS); }, () => { askedRecords.set(seq, attempts + 1); })
-      .finally(schedule);
+    let pending = askedRecords.get(seq);
+    if (!pending) {
+      pending = { attempts: 0, load: null };
+      pending.load = createReadRequest({ request: (message) => {
+        pending.attempts += 1;
+        return client.request(message);
+      }, onChange: schedule });
+      askedRecords.set(seq, pending);
+    }
+    if (pending.attempts >= RECORD_ATTEMPTS) continue;
+    pending.load.update(epoch, { type: "get_events", before_seq: seq + 1, limit: 1, filter: NO_FILTER }, mono);
   }
 }
 

@@ -82,6 +82,36 @@ fn position(events: &[(Duration, HostEvent)], from: usize, test: impl Fn(&HostEv
 const MAIN: PageAddr = PageAddr { page: PageId::Main, epoch: 1 };
 
 #[test]
+fn a_full_inbox_cannot_drop_the_shutdown_signal() {
+    use std::sync::{Arc, Barrier, mpsc};
+
+    let (entered, first_wake) = mpsc::sync_channel(1);
+    let release = Arc::new(Barrier::new(2));
+    let gate = Arc::clone(&release);
+    let mut handle = LinkHandle::spawn(
+        WorkerConfig::for_pipe(&unique_pipe("shutdown")),
+        system_challenges(),
+        Box::new(move || {
+            let _ = entered.try_send(());
+            gate.wait();
+        }),
+    )
+    .expect("worker");
+    first_wake.recv_timeout(Duration::from_secs(2)).expect("worker reached its first wake");
+    for _ in 0..super::INBOX_CAPACITY {
+        handle.inbox.try_send(super::Inbound::StatusNow).expect("fill the blocked worker's inbox");
+    }
+    assert!(handle.inbox.try_send(super::Inbound::Stop).is_err(), "the ordinary stop message cannot fit");
+    let unblock = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(30));
+        release.wait();
+    });
+    assert!(handle.shutdown(Duration::from_secs(1)), "shutdown must not depend on space in the inbox");
+    unblock.join().expect("release thread");
+    assert!(handle.page_request(MAIN, 1, ClientMessage::GetRules { request: 1, after: None, limit: 1 }).is_err());
+}
+
+#[test]
 #[ignore = "live: creates a named pipe; needs an elevated shell"]
 fn live_welcome_heartbeats_event_then_stale_then_lost() {
     let name = unique_pipe("seq");

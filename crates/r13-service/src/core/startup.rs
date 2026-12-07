@@ -299,6 +299,7 @@ impl Core {
             inbound: super::inbound::Inbound::with_closed_minutes(rebuilt.summarised_minutes),
             setting: super::settings::SettingState::new(rebuilt.provenance),
             sessions: std::collections::BTreeMap::new(),
+            sessions_seen: false,
             beat: 0,
             head,
             blocked: None,

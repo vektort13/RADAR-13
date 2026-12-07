@@ -20,6 +20,8 @@ import { preferences } from "../preferences.js";
 import { appCategory } from "../app-groups.js";
 import { categoryFilter } from "../components/app-groups.js";
 import { activityWindow, buildActivityModel, serviceTimeline } from "../activity.js";
+import * as clock from "../clock.js";
+import { createReadRequest } from "../read-request.js";
 import { selectActivityWindow } from "../chart-series.js";
 import { attentionSummary, buildFeed, WINDOW_MS } from "../feed.js";
 import { fmtClock } from "../format.js";
@@ -42,7 +44,9 @@ export function createOverview(container, app) {
   let rangeMinutes = preferences().graphMinutes;
   let chartDetails = preferences().graphDetails;
   let category = "all";
-  let categoryLoad = { key: null, state: "idle" };
+  const categoryLoad = createReadRequest({ request: (message) => app.client.request(message), onChange: () => {
+    if (last && built) update({ ...last, state: app.store.getState() });
+  } });
   let built = null;
   let chart = null;
   let lit = null;
@@ -172,16 +176,9 @@ export function createOverview(container, app) {
     }
     for (const name of [...built.actHost.classList]) if (name.startsWith("cat--")) built.actHost.classList.remove(name);
     if (category !== "all") built.actHost.classList.add(`cat--${category}`);
-    if (category !== "all" && state.link.state === "connected") {
+    if (category !== "all" && state.link.state === "connected" && state.heartbeatEpoch === state.linkEpoch) {
       const key = [category, Math.floor(nowUtcMs / 60_000), state.heartbeat?.boot, state.heartbeat?.generation, state.linkEpoch].join(":");
-      if (categoryLoad.key !== key) {
-        categoryLoad = { key, state: "loading" };
-        app.client.request({ type: "get_activity", ...activityWindow(nowUtcMs), category }).then(() => {
-          if (categoryLoad.key === key) categoryLoad.state = "done";
-        }, () => { if (categoryLoad.key === key) categoryLoad.state = "failed"; }).finally(() => {
-          if (last && built) update({ ...last, state: app.store.getState() });
-        });
-      }
+      categoryLoad.update(key, { type: "get_activity", ...activityWindow(nowUtcMs), category }, clock.mono());
     }
     const selectedActivity = selectActivityWindow(category === "all" ? state.activity : state.activityGroups?.[category] ?? null, rangeMinutes);
     const silentSince = !status.fresh && typeof status.ageMs === "number" ? nowUtcMs - status.ageMs : null;

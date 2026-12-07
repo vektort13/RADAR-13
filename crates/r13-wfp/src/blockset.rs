@@ -179,11 +179,11 @@
 //!
 //! # Constants
 //!
-//! * [`MAX_BLOCKED_APPS`] = 4096 targets (an application in one scope is
-//!   one target). Four filters each gives 16 384 filters, below
+//! * [`MAX_BLOCKED_APPS`] = 10 000 targets (an application in one scope is
+//!   one target). Four filters each gives 40 000 filters, below
 //!   [`crate::MAX_LISTED_FILTERS`] (65 536), so the set can always be read
-//!   back. A person does not manage thousands of per-program network rules;
-//!   the cap bounds the time one transaction holds the engine's write lock.
+//!   back. This covers the service policy's full rule capacity while
+//!   bounding the time one transaction holds the engine's write lock.
 //! * [`BLOCK_FILTER_WEIGHT`] = 1000. The weight only orders filters inside
 //!   the RADAR-13 sublayer. All filters of a block set are blocks, so where
 //!   two match one attempt (the same application machine-wide and for the
@@ -291,7 +291,7 @@ use crate::user::UserSid;
 /// [`Engine::set_blocked`] and [`Engine::set_blocked_apps`] refuse a longer
 /// list with [`WfpError::TooManyApps`] and change nothing; [`resolve_apps`]
 /// reports every path beyond the cap as unresolved.
-pub const MAX_BLOCKED_APPS: usize = 4096;
+pub const MAX_BLOCKED_APPS: usize = 10_000;
 
 /// Weight of every filter of a block set inside the RADAR-13 sublayer.
 pub const BLOCK_FILTER_WEIGHT: u64 = 1_000;
@@ -1120,7 +1120,7 @@ mod tests {
 
     #[test]
     fn constants_keep_a_full_set_listable() {
-        assert_eq!(MAX_BLOCKED_APPS, 4096);
+        assert_eq!(MAX_BLOCKED_APPS, 10_000);
         assert!(MAX_BLOCKED_APPS * Layer::ALL.len() <= crate::MAX_LISTED_FILTERS);
         assert_eq!(BLOCK_FILTER_WEIGHT, 1000);
         for layer in Layer::ALL {
@@ -1130,6 +1130,19 @@ mod tests {
         }
         let names: std::collections::BTreeSet<_> = Layer::ALL.into_iter().map(block_filter_name).collect();
         assert_eq!(names.len(), 4);
+    }
+
+    #[test]
+    fn growing_past_the_old_4096_target_cap_keeps_existing_filter_ids() {
+        let targets: Vec<_> =
+            (0..4097).map(|index| wide(&format!(r"\device\harddiskvolume3\lab\{index:05}.exe"))).collect();
+        let original = four(10, targets[0].app.nt_path());
+        for count in [4096, 4097] {
+            let plan = plan_targets(&original, &targets[..count]);
+            assert!(plan.remove.is_empty(), "growing the set must retain the existing restriction");
+            assert_eq!(plan.add.len(), (count - 1) * Layer::ALL.len());
+            assert_eq!(complete(&plan.kept[0]), Some(ids(10)));
+        }
     }
 
     #[test]

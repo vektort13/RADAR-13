@@ -75,7 +75,7 @@ pub use pending::{
     IDENTITY_WAIT_MS, IMAGE_CACHE_TTL_MS, MAX_AWAITING_PROCESS, MAX_IMAGE_CACHE, MAX_OUTSTANDING_RESOLUTIONS,
     MAX_PENDING, MAX_PENDING_PER_QUERY, RESOLUTION_TIMEOUT_MS,
 };
-pub use procs::{EXITED_RETENTION_MS, MAX_EXITED_PROCESSES, MAX_PROCESSES};
+pub use procs::{EXITED_RETENTION_MS, IDENTITY_RETRY_MS, MAX_EXITED_PROCESSES, MAX_PROCESSES};
 pub use requests::MAX_LIST_REPLY_BYTES;
 pub use selftest::{
     CANARY_RETENTION_MS, MAX_CANARIES, SELFTEST_DELIVERY_MS, SELFTEST_INTERVAL_MS, SELFTEST_REPORT_TIMEOUT_MS,
@@ -225,6 +225,8 @@ pub struct Core {
     inbound: inbound::Inbound,
     setting: settings::SettingState,
     sessions: BTreeMap<u32, SessionInfo>,
+    /// A successful WTS snapshot has established this run's baseline, even when empty.
+    sessions_seen: bool,
     beat: u64,
     head: ChainPoint,
     blocked: Option<Vec<NetBlock>>,

@@ -140,7 +140,7 @@ use std::time::{Duration, Instant};
 
 use r13_journal::store::write_anchor;
 use r13_journal::{Config, EventLogWitness, Integrity, JournalWriter, OpenReport};
-use r13_model::{Mode, ProcessKey, SourceId, Timestamp, reason};
+use r13_model::{IpcError, IpcErrorCode, Mode, ProcessKey, ServerMessage, SourceId, Timestamp, reason};
 use r13_wfp::WfpMode;
 use r13_winsec::TokenInfo;
 use r13_winsec::pipe::serve::ServeHandle;
@@ -268,6 +268,43 @@ struct RuntimeStats {
     journal_sync_errors: u64,
     sensor_threads_restarted: u64,
     control_replies_lost: u64,
+}
+
+/// One confirmed storage path is enough: snapshots are atomically replaced,
+/// while journaled policy records can reconstruct the new policy after restart.
+struct PolicyStorage {
+    snapshot_error: Option<String>,
+    journal_error: Option<String>,
+    durable: bool,
+}
+
+fn confirm_policy_storage(
+    snapshot: Result<(), String>,
+    journaled: bool,
+    sync_journal: impl FnOnce() -> Result<(), String>,
+) -> PolicyStorage {
+    let Err(error) = snapshot else {
+        return PolicyStorage { snapshot_error: None, journal_error: None, durable: true };
+    };
+    let journal =
+        if journaled { sync_journal() } else { Err("not every policy change reached the journal".to_string()) };
+    PolicyStorage { snapshot_error: Some(error), durable: journal.is_ok(), journal_error: journal.err() }
+}
+
+/// The rule may exist in memory, so an unconfirmed durable write is an
+/// unknown outcome, never a successful acknowledgement or a claimed rollback.
+fn confirm_decision_storage(message: &mut ServerMessage, unconfirmed_version: Option<u64>) {
+    if let ServerMessage::DecisionResult { policy_version, rule, error, scope, .. } = message
+        && error.is_none()
+        && unconfirmed_version == Some(*policy_version)
+    {
+        *rule = None;
+        *scope = None;
+        *error = Some(IpcError {
+            code: IpcErrorCode::Unavailable,
+            message: "the policy storage could not confirm durability; the decision outcome is unknown".into(),
+        });
+    }
 }
 
 /// Everything the running service owns.
@@ -758,27 +795,31 @@ impl Runtime {
     /// Carries out effects in order; `true` after `Stop`.
     fn execute(&mut self, effects: Vec<Effect>) -> bool {
         let mut stop = false;
+        let mut unconfirmed_policy_version = None;
         for effect in effects {
             self.stats.effects = self.stats.effects.saturating_add(1);
             match effect {
-                Effect::Send { client, message } => match r13_policy::frame::encode(&*message) {
-                    Ok(frame) => match self.hub.send(client, frame) {
-                        Queued::Queued { frames, bytes } => {
-                            self.stats.frames_queued = self.stats.frames_queued.saturating_add(1);
-                            if frames >= BACKLOG_REPORT_FRAMES {
-                                self.queue.push_back(Input::ClientBacklog {
-                                    client,
-                                    queued_frames: frames,
-                                    queued_bytes: bytes,
-                                });
+                Effect::Send { client, mut message } => {
+                    confirm_decision_storage(&mut message, unconfirmed_policy_version);
+                    match r13_policy::frame::encode(&*message) {
+                        Ok(frame) => match self.hub.send(client, frame) {
+                            Queued::Queued { frames, bytes } => {
+                                self.stats.frames_queued = self.stats.frames_queued.saturating_add(1);
+                                if frames >= BACKLOG_REPORT_FRAMES {
+                                    self.queue.push_back(Input::ClientBacklog {
+                                        client,
+                                        queued_frames: frames,
+                                        queued_bytes: bytes,
+                                    });
+                                }
                             }
-                        }
-                        Queued::Overflow | Queued::Unknown => {
-                            self.stats.frames_refused = self.stats.frames_refused.saturating_add(1);
-                        }
-                    },
-                    Err(_) => self.stats.encode_errors = self.stats.encode_errors.saturating_add(1),
-                },
+                            Queued::Overflow | Queued::Unknown => {
+                                self.stats.frames_refused = self.stats.frames_refused.saturating_add(1);
+                            }
+                        },
+                        Err(_) => self.stats.encode_errors = self.stats.encode_errors.saturating_add(1),
+                    }
+                }
                 Effect::Disconnect { client, reason } => {
                     // A hello timeout flushes like any other disconnect: what is
                     // queued (error replies at most) goes out within 2 s.
@@ -810,10 +851,25 @@ impl Runtime {
                         self.queue.push_back(Input::Sensor { source, signal: canary::refused(test) });
                     }
                 }
-                Effect::PersistPolicy { snapshot } => {
-                    if let Err(error) = store::write_policy(self.data.root(), &snapshot) {
+                Effect::PersistPolicy { snapshot, journaled } => {
+                    let stored =
+                        confirm_policy_storage(store::write_policy(self.data.root(), &snapshot), journaled, || {
+                            let mut guard = lock_writer(&self.writer);
+                            let writer = guard.as_mut().ok_or_else(|| "journal writer is not available".to_string())?;
+                            writer.sync().map_err(|error| error.to_string())
+                        });
+                    if let Some(error) = stored.snapshot_error {
                         self.stats.persist_errors = self.stats.persist_errors.saturating_add(1);
                         diag!("radar13-service: policy snapshot: {error}");
+                    }
+                    if !stored.durable {
+                        unconfirmed_policy_version = Some(snapshot.version);
+                        diag!(
+                            "radar13-service: policy durability unconfirmed: {}",
+                            stored.journal_error.unwrap_or_default()
+                        );
+                    } else if unconfirmed_policy_version == Some(snapshot.version) {
+                        unconfirmed_policy_version = None;
                     }
                 }
                 Effect::ReadSetting { request } => {
@@ -838,10 +894,18 @@ impl Runtime {
     }
 
     fn on_tick(&mut self, now: Timestamp) {
-        if let Some(writer) = lock_writer(&self.writer).as_mut()
-            && writer.sync_if_due(now).is_err()
-        {
+        // Release the writer lock before the core handles the failure: that
+        // path may try to journal its health transition through the same lock.
+        let sync_error = lock_writer(&self.writer).as_mut().and_then(|writer| writer.sync_if_due(now).err());
+        if let Some(error) = sync_error {
             self.stats.journal_sync_errors = self.stats.journal_sync_errors.saturating_add(1);
+            if self.stats.journal_sync_errors == 1 {
+                diag!("radar13-service: journal background sync: {error}");
+            }
+            self.queue.push_front(Input::Sensor {
+                source: SourceId::Journal,
+                signal: SensorSignal::Failed { reason: error.code().to_string() },
+            });
         }
         self.watchdog();
         if self.board.take_changed() && self.startup_printed {
@@ -1200,6 +1264,64 @@ fn inbound_stop_json(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn accepted_decision(version: u64) -> ServerMessage {
+        ServerMessage::DecisionResult {
+            request: 7,
+            policy_version: version,
+            rule: Some(r13_model::RuleId(3)),
+            error: None,
+            scope: Some(r13_model::RuleScope::Machine),
+        }
+    }
+
+    #[test]
+    fn decision_acknowledgement_requires_a_confirmed_snapshot_or_journal() {
+        for (snapshot_ok, journaled, sync_ok, accepted) in [
+            (true, false, false, true),
+            (false, true, true, true),
+            (false, true, false, false),
+            (false, false, true, false),
+        ] {
+            let called = std::cell::Cell::new(false);
+            let snapshot = if snapshot_ok { Ok(()) } else { Err("injected snapshot write failure".into()) };
+            let stored = confirm_policy_storage(snapshot, journaled, || {
+                called.set(true);
+                if sync_ok { Ok(()) } else { Err("injected journal sync failure".into()) }
+            });
+            assert_eq!(stored.durable, accepted);
+            assert_eq!(called.get(), !snapshot_ok && journaled);
+            let mut reply = accepted_decision(9);
+            confirm_decision_storage(&mut reply, (!stored.durable).then_some(9));
+            let ServerMessage::DecisionResult { rule, error, scope, .. } = reply else { panic!("decision result") };
+            if accepted {
+                assert_eq!(rule, Some(r13_model::RuleId(3)));
+                assert!(error.is_none());
+                assert_eq!(scope, Some(r13_model::RuleScope::Machine));
+            } else {
+                assert_eq!((rule, scope), (None, None));
+                let error = error.expect("unconfirmed storage cannot produce a successful answer");
+                assert_eq!(error.code, IpcErrorCode::Unavailable);
+                assert!(error.message.contains("outcome is unknown"));
+            }
+        }
+    }
+
+    #[test]
+    fn storage_confirmation_never_overwrites_an_existing_refusal_or_another_policy_version() {
+        let mut refused = accepted_decision(9);
+        let ServerMessage::DecisionResult { rule, error, scope, .. } = &mut refused else { panic!("decision result") };
+        *rule = None;
+        *scope = None;
+        *error = Some(IpcError { code: IpcErrorCode::PolicyRefused, message: "policy refusal".into() });
+        let before = refused.clone();
+        confirm_decision_storage(&mut refused, Some(9));
+        assert_eq!(refused, before);
+        let mut newer = accepted_decision(10);
+        let before = newer.clone();
+        confirm_decision_storage(&mut newer, Some(9));
+        assert_eq!(newer, before);
+    }
 
     #[test]
     fn flavours_choose_their_object_set() {

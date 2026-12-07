@@ -44,6 +44,10 @@ jobs:
         run: cargo test --workspace --locked
       - name: Interface tests
         run: npm run ui:test
+      - name: Interface recovery
+        run: npm run ui:reconnect
+      - name: Popup recovery
+        run: npm run ui:popup-retries
       - name: Documentation
         run: npm run docs:check
       - name: Publication inventory

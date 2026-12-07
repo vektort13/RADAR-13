@@ -12,6 +12,8 @@ import {
 } from "../js/store.js";
 import { errorKeepsPrompt } from "../js/sentences.js";
 import { IPC_ERROR_CODES, PROMPT_CLOSED_REASONS, SOURCES } from "../js/model.js";
+import { createClient } from "../js/transport/index.js";
+import { createReadRequest } from "../js/read-request.js";
 
 const demo = (name) => JSON.parse(readFileSync(new URL(`../demo/${name}.json`, import.meta.url), "utf8"));
 const BUSY = demo("busy");
@@ -34,6 +36,37 @@ function connected() {
 }
 
 const beat = (n, extra = {}) => ({ type: "heartbeat", heartbeat: { ...HEARTBEAT, beat: HEARTBEAT.beat + n, ...extra } });
+
+test("a late previous-minute reply cannot rewind the all-category activity chart", async () => {
+  let state = connected();
+  let receive;
+  const sent = [];
+  const transport = { kind: "bridge", start: (listener) => { receive = listener; }, post: (message) => sent.push(message), stop() {} };
+  const client = createClient(transport, { isConnected: () => true, onEnvelope: (env) => { state = envelope(state, env, 2000); } });
+  const load = createReadRequest({ request: (message) => client.request(message) });
+  const sample = BUSY.find((message) => message.type === "activity");
+  const read = (from) => ({ type: "get_activity", from_utc_ms: from, to_utc_ms: from + sample.bucket_ms * sample.buckets.length, bucket_ms: sample.bucket_ms });
+  client.start();
+  try {
+    load.update("previous minute", read(sample.from_utc_ms), 0);
+    load.update("current minute", read(sample.from_utc_ms + 60_000), 1);
+    const requests = sent.filter((message) => message.t === "send").map((envelope) => envelope.message);
+    assert.equal(requests.length, 2, "minute rollover overlaps the still-pending older read");
+    assert.ok(requests.every((request) => Number.isSafeInteger(request.request)), "wire request IDs are numeric, not lexical keys");
+    assert.ok(requests[1].request > requests[0].request);
+    receive({ t: "msg", message: { ...sample, request: requests[1].request, from_utc_ms: sample.from_utc_ms + 60_000 } });
+    const current = state.activity;
+    receive({ t: "msg", message: { ...sample, request: requests[0].request } });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(state.activity, current, "the later-arriving previous minute cannot replace the newer graph");
+    assert.equal(state.activity.from_utc_ms, sample.from_utc_ms + 60_000);
+    assert.equal(load.state, "done", "the older completion cannot change the current read status");
+    assert.equal(client.lateCount(), 0, "both replies are valid pending replies, so the reducer must preserve ordering");
+  } finally {
+    client.stop();
+  }
+});
 
 // ---------------------------------------------------------------- freshness
 

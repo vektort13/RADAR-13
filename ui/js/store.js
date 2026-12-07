@@ -223,6 +223,9 @@ function reduceMessage(state, message, mono, utc) {
         if (previous && previous.request > message.request) return state;
         return { ...state, activityGroups: { ...state.activityGroups, [message.category]: { ...message, receivedAtUtc: utc } } };
       }
+      // Minute rollover can start the next chart read before the previous
+      // one finishes. Request IDs increase for this page's entire lifetime.
+      if (state.activity && state.activity.request > message.request) return state;
       return { ...state, activity: { ...message, receivedAtUtc: utc } };
     case "apps":
       return { ...state, data: { ...state.data, apps: message } };

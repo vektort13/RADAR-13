@@ -821,7 +821,7 @@ test("unavailable keeps the prompt and claims neither success nor failure; no_re
   assert.equal(errorKeepsPrompt("invalid_request"), true);
   for (const locale of LOCALES) {
     const text = ipcErrorText("unavailable", T[locale]);
-    assert.match(text, locale === "ru" ? /неизвестно/ : /unknown/);
+    assert.match(text, locale === "ru" ? /[Рр]езультат неизвестен/ : /unknown/);
     assert.doesNotMatch(text, locale === "ru" ? /не применено|применено\./ : /was not applied|was applied\./);
     assert.match(ipcErrorText("no_reply", T[locale]), new RegExp(`${REQUEST_TIMEOUT_MS / 1000} s|${REQUEST_TIMEOUT_MS / 1000} с`));
   }

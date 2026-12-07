@@ -143,6 +143,7 @@ mod icon;
 mod layout;
 mod link;
 mod origin;
+mod recovery;
 mod selfcheck;
 mod settings;
 mod sound;

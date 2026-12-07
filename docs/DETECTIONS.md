@@ -3,11 +3,13 @@
   <a href="DETECTIONS.ru.md"><img src="../.github/assets/language-ru.svg" alt="Русский" width="118" height="32"></a>
 </p>
 
-# Detection catalogue
+# Detection catalog
 
 RADAR-13 connects sensitive Windows activity with the application, executable identity and timeline behind it. Clipboard access, keyboard input subscriptions, blocked connection attempts and remote sessions become a history you can investigate and act on.
 
 **Observed activity** records events reported by Windows. **Behavioral patterns** connect related events in time. **Identity and integrity indicators** provide the context for an informed decision.
+
+[Observed activity](#observed-activity) · [Behavioral patterns](#behavioral-patterns) · [Identity and integrity](#identity-and-monitoring-integrity) · [Decisions and settings](#decisions-and-settings)
 
 ## Observed activity
 
@@ -66,6 +68,7 @@ Shell and script-host executable names: `powershell.exe`, `pwsh.exe`, `cmd.exe`,
 
 | Signal | What RADAR-13 shows | Why it matters |
 |---|---|---|
+| **Explainable attention levels** | Clipboard, input and blocked-network findings receive a 0–100 attention score with contributing factors: Info below 30, Attention at 30–59 and Suspicious from 60. | Prioritize findings and inspect the factors behind their level. |
 | **Executable fingerprints** | SHA-256 and MD5 alongside the executable name, full path and available file version. SHA-256 binds content-specific rules. | Identify the exact file behind an event and compare it with an earlier decision. |
 | **Signature and publisher** | Trusted, unsigned, untrusted or unknown Authenticode status, plus the signer when available. | See the publisher identity and the result of Windows signature validation. |
 | **Execution location** | Windows, Program Files, ProgramData, user profile, temporary, other or unclassified location. Location contributes to attention scoring. | Put sensitive activity in the context of where the executable runs. |
@@ -84,8 +87,34 @@ Shell and script-host executable names: `powershell.exe`, `pwsh.exe`, `cmd.exe`,
 | **Timeline anomalies** | Backward wall-clock changes and backward monotonic time within the same service run. | Preserve context when timestamps move backwards. |
 | **Filter-store diagnostics — service log** | Missing or extra persistent RADAR-13 filters found when the service applies its requested filter set, together with the repair diagnostic. | Investigate differences between the requested network restrictions and the filter store. |
 
+## Decisions and settings
+
+| Record | What RADAR-13 shows | Why it matters |
+|---|---|---|
+| **Application-rule history** | Rule creation, revocation and expiry, with the rule identity, scope and acting account where recorded. | Follow how an application's saved decisions changed. |
+| **Protection-mode changes** | The preceding and new mode, with the account that requested the change. | Place monitoring and rule decisions in their policy context. |
+| **Windows event-reporting changes** | An administrator's change to WFP port-scan event reporting, the before/after setting values and the acting account. | Follow changes that affect incoming-event coverage. |
+| **Journal retention** | Removed segment and record ranges, removed bytes and the first retained record. | Trace automatic history retention and the point where the retained journal begins. |
+
+<details>
+<summary><strong>Windows event sources</strong></summary>
+
+| Source | Activity |
+|---|---|
+| Win32k ETW · clipboard | Clipboard read/write calls and their normalized context. |
+| Win32k ETW · input | Windows hooks, Raw Input registrations and background key-state polling. |
+| Kernel Process ETW | Process creation and exit; declared parent and actual creator context. |
+| Terminal Services snapshots | Remote-session state, client-address and user/client-change context. |
+| Windows Filtering Platform · application rules | Connection attempts refused by RADAR-13 filters and interrupted existing connections. |
+| Windows Filtering Platform · inbound drops | Windows-refused incoming packets, scan findings and minute summaries. |
+| Local journal | Record integrity, checkpoints, retained-history anchors and continuity. |
+
+Executable metadata, process accounts, hosted services and driver inventory enrich the event history through Windows file, security and service-management APIs.
+
+</details>
+
 ### Developer reference
 
-[Observation model](../crates/r13-model/src/observation.rs) · [Attention factors](../crates/r13-analytics/src/risk.rs) · [Behavioral correlations](../crates/r13-analytics/src/dossier.rs) · [Port-scan detection](../crates/r13-analytics/src/scan.rs) · [Journal and health monitoring](../crates/r13-journal/src/)
+[Observation model](../crates/r13-model/src/observation.rs) · [Attention factors](../crates/r13-analytics/src/risk.rs) · [Behavioral correlations](../crates/r13-analytics/src/dossier.rs) · [Port-scan detection](../crates/r13-analytics/src/scan.rs) · [Journal records](../crates/r13-model/src/journal.rs) · [Journal and health monitoring](../crates/r13-journal/src/)
 
 [Back to RADAR-13](../README.md)
