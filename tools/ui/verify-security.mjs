@@ -139,6 +139,75 @@ try {
     assert.ok(sends.every((message) => message.type.startsWith("get_")), "notification exceptions never write service decisions or rules");
     await muted.close();
   }
+  for (const theme of ["light", "space"]) for (const locale of ["ru", "en"]) {
+    const t = createTranslator(locale), optional = await browser.newPage();
+    optional.on("pageerror", (error) => errors.push(error.message));
+    await optional.evaluateOnNewDocument((value) => localStorage.setItem("radar13.appearance.v1", JSON.stringify({ theme: value, motion: false })), theme);
+    for (const scale of [1, 2]) {
+      await optional.setViewport({ width: scale === 1 ? 1350 : 675, height: scale === 1 ? 900 : 450, deviceScaleFactor: scale });
+      const url = `${server.url}/?demo=1&freeze=1&scene=optional_security&lang=${locale}`;
+      await optional.goto(`${url}#/overview`, { waitUntil: "networkidle0" });
+      await optional.waitForSelector(".overview-summary__health.s-narrowed");
+      assert.equal(await optional.$(".nav__health-count"), null, "optional absence never increments the failure badge");
+      assert.equal(await optional.$(".overview-summary__issue.s-problem"), null);
+      assert.equal(await optional.$(".act__plot .c-gap--hard,.act__plot .c-gap--partial"), null, "optional absence alone cannot make the global graph red");
+      assert.ok(await optional.$eval(".overview-summary__notes", (node) => node.textContent.includes("Sysmon")));
+      await fit(optional, `${theme}/${locale}/${scale}/optional overview`);
+      await optional.goto(`${url}#/health`, { waitUntil: "networkidle0" });
+      await optional.waitForSelector(".health-source-group .health-src");
+      assert.ok(await optional.$$eval(".health-src", (rows, word) => rows.some((node) => node.textContent.includes("Sysmon")
+        && node.classList.contains("s-narrowed") && node.textContent.includes(word)), t("srcstate.unavailable")), "Sysmon remains unavailable in the limited-coverage source group");
+      assert.equal(await optional.$(".health-issues .health-src"), null);
+      await fit(optional, `${theme}/${locale}/${scale}/optional sources`);
+      await optional.$eval('[data-focus-key="health-tab:coverage"]', (node) => node.click());
+      await optional.waitForSelector(".health-cov__svg");
+      assert.equal(await optional.$(".health-cov__svg .c-gap--hard,.health-cov__svg .c-gap--partial"), null);
+      assert.ok(await optional.$(".health-cov__svg .c-gap--narrowed"), "per-source coverage still marks missing optional observation");
+      await fit(optional, `${theme}/${locale}/${scale}/optional coverage`);
+      await optional.goto(`${url}#/history`, { waitUntil: "networkidle0" });
+      await optional.waitForSelector(".hist-open.s-narrowed");
+      assert.ok(await optional.$$eval(".hist-open", (rows, word) => rows.some((node) => node.textContent.includes("Sysmon")
+        && node.classList.contains("s-narrowed") && node.textContent.includes(word)), t("srcstate.unavailable")));
+      assert.equal(await optional.$(".hist-open.s-problem"), null);
+      await fit(optional, `${theme}/${locale}/${scale}/optional history`);
+    }
+    await optional.close();
+  }
+  for (const mode of ["query", "loss"]) {
+    const failed = await browser.newPage();
+    failed.on("pageerror", (error) => errors.push(error.message));
+    await failed.setRequestInterception(true);
+    failed.on("request", async (request) => {
+      if (!request.url().includes("/demo/optional-security.json")) return request.continue();
+      const messages = JSON.parse(fs.readFileSync("ui/demo/optional-security.json", "utf8"));
+      for (const message of messages) {
+        const health = message.heartbeat?.sources.find((entry) => entry.source === "system_monitor");
+        if (health) { if (mode === "query") health.reason = "security.log_unavailable"; else health.lost_events = 2; }
+        if (mode === "query") for (const record of message.records ?? []) {
+          const kind = record.body.observation?.kind;
+          if (kind?.type === "source_state_changed" && kind.source === "system_monitor") kind.reason = "security.log_unavailable";
+        }
+      }
+      if (mode === "loss") {
+        const heartbeat = messages.find((message) => message.heartbeat).heartbeat;
+        const events = messages.find((message) => message.type === "events");
+        const record = structuredClone(events.records[0]);
+        record.seq = 40000; record.at.utc_ms = heartbeat.utc_ms;
+        record.body.observation.source = "system_monitor";
+        record.body.observation.kind = { type: "coverage_gap", source: "system_monitor", from_utc_ms: heartbeat.utc_ms - 60_000,
+          to_utc_ms: heartbeat.utc_ms, lost_events: 2, reason: "events_lost" };
+        events.records.unshift(record);
+      }
+      await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify(messages) });
+    });
+    const url = `${server.url}/?demo=1&freeze=1&scene=optional_security&lang=en`;
+    await failed.goto(`${url}#/overview`, { waitUntil: "networkidle0" });
+    await failed.waitForSelector(".overview-summary__health.s-problem");
+    assert.equal(await failed.$eval(".nav__health-count", (node) => node.textContent), "1", `${mode}: the genuine failure stays counted`);
+    await failed.goto(`${url}#/health?tab=coverage`, { waitUntil: "networkidle0" });
+    await failed.waitForSelector(".health-cov__svg .c-gap--hard");
+    await failed.close();
+  }
   assert.deepEqual(errors, []);
-  console.log(`PASS ${layouts.length} layouts, 7 family filters each; stale OS inspection, original evidence, hostile metadata; 4 confirmed notification mute/remove layouts; no service writes`);
+  console.log(`PASS ${layouts.length} layouts, 7 family filters each; stale OS inspection, original evidence, hostile metadata; 4 confirmed notification mute/remove layouts; 8 optional-source layouts and genuine query/loss controls; no service writes`);
 } finally { await browser.close(); await server.close(); }

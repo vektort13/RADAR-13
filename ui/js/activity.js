@@ -113,6 +113,7 @@ import { narrowedSpanResolver } from "./partial.js";
  */
 export function gapKindOf(state, narrowed = false) {
   if (state === "working" || state === "integrity_unverified") return null;
+  if (narrowed && state === "unavailable") return "narrowed";
   if (state === "partial") return narrowed ? "narrowed" : "partial";
   if (state === "stale") return "soft";
   return "hard";
@@ -253,7 +254,7 @@ export function buildActivityModel({ activity, heartbeat, nowUtcMs, silentSinceU
 
 /** Gap kind of a coverage span: its state, and for `partial` whether its reason is known to be quiet. */
 function spanKind(span, narrowedSpan) {
-  return gapKindOf(span.state, span.state === "partial" && narrowedSpan(span.source, span.from_utc_ms, span.to_utc_ms));
+  return gapKindOf(span.state, ["partial", "unavailable"].includes(span.state) && narrowedSpan(span.source, span.from_utc_ms, span.to_utc_ms, span.state));
 }
 
 /**

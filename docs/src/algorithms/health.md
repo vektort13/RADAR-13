@@ -164,9 +164,9 @@ updated: 2026-12-08
 |---|---|
 | `security.sampled` | Штатные границы выборки или атрибуции |
 | `security.partial` | Доступна часть каналов, проверок или областей; осталась очередь |
-| `security.audit_unavailable` | Нужная категория аудита отключена или её состояние недоступно |
+| `security.audit_unavailable` | Нативный запрос подтвердил, что нужная категория аудита отключена |
 | `security.log_unavailable` | Каналы журналов Windows недоступны |
-| `security.sysmon_unavailable` | Существующий канал Sysmon недоступен |
+| `security.sysmon_unavailable` | Windows сообщила, что канал Sysmon отсутствует |
 | `security.query_failed` | Нативный запрос не завершился успешно |
 | `security.watch_overflow` | Потеряны файловые уведомления |
 

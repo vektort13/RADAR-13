@@ -32,9 +32,9 @@ function reasonNode(reason, t) {
 }
 
 /** The mark of a source state (null: not reported, unknown); a partial state by its reason (partial.js). */
-function segMark(state, reason = null) {
+function segMark(state, reason = null, source = null) {
   if (state === null || state === undefined) return "unknown";
-  return sourceStateMark(state, reason);
+  return sourceStateMark(state, reason, source);
 }
 
 /** The interface class that goes with a mark. */
@@ -475,7 +475,7 @@ function capabilityTable(rows, ctx) {
   const sources = (row) => {
     if (row.sources.length === 0) return h("span", { class: "health-cap__nosrc" }, t("health.cap.nosrc"));
     return h("ul", { class: "health-cap__chips" }, row.sources.map((entry) => {
-      const markName = row.known ? segMark(entry.state, entry.reason) : "unknown";
+      const markName = row.known ? segMark(entry.state, entry.reason, entry.source) : "unknown";
       const word = row.known ? (entry.state ? plain(sourceStateWord(entry.state, t)) : t("health.src.not_reported")) : t("srcstate.unknown");
       return h("li", { class: ["health-chip", `s-${markTone(markName)}`] },
         mark(markName, { size: 14 }), h("span", null, namePart(sourceName(entry.source, t))), h("span", { class: "sr" }, ` — ${word}`));

@@ -23,7 +23,7 @@ test("every reason code of the vocabulary is classified, and the table names no 
 });
 
 test("known configuration limits and sampled security observation are quiet", () => {
-  assert.deepEqual(Object.keys(REASON_KINDS).filter((code) => REASON_KINDS[code] === "quiet"), ["wfp.scan_events_off", "security.sampled", "security.sysmon_unavailable"]);
+  assert.deepEqual(Object.keys(REASON_KINDS).filter((code) => REASON_KINDS[code] === "quiet"), ["wfp.scan_events_off", "security.sampled", "security.sysmon_unavailable", "security.audit_unavailable"]);
   assert.equal(partialKind("wfp.scan_events_off"), "quiet");
   for (const code of ["events_lost", "etw.events_lost", "selftest.failed", "selftest.overdue", "integrity.unverified"]) {
     assert.equal(partialKind(code), "problem", code);

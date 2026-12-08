@@ -475,6 +475,12 @@ fn truth(s: &str) -> bool {
     matches!(s.to_ascii_lowercase().as_str(), "true" | "-1" | "1")
 }
 
+fn audit_policy_result(information: Option<&[u32]>) -> Result<(), String> {
+    let Some(information) = information.filter(|flags| !flags.is_empty()) else {
+        return Err("security.query_failed".into());
+    };
+    if information.iter().all(|flags| flags & 1 != 0) { Ok(()) } else { Err("security.audit_unavailable".into()) }
+}
 /// Whether the subcategories supplying our Security records have success auditing.
 pub(super) fn audit_coverage() -> Result<(), String> {
     #[repr(C)]
@@ -499,13 +505,14 @@ pub(super) fn audit_coverage() -> Result<(), String> {
     let mut pointer = std::ptr::null_mut();
     // SAFETY: the API allocates `ids.len()` entries; read them while owned, then AuditFree once.
     if unsafe { AuditQuerySystemPolicy(ids.as_ptr(), ids.len() as u32, &mut pointer) } == 0 || pointer.is_null() {
-        return Err("security.audit_unavailable".into());
+        return audit_policy_result(None);
     }
     // SAFETY: The successful audit query allocated one policy record for each requested GUID.
-    let complete = unsafe { std::slice::from_raw_parts(pointer, ids.len()) }.iter().all(|p| p.information & 1 != 0);
+    let information: Vec<_> =
+        unsafe { std::slice::from_raw_parts(pointer, ids.len()) }.iter().map(|p| p.information).collect();
     // SAFETY: The successful audit query allocated this block and it is released exactly once after use.
     unsafe { AuditFree(pointer.cast()) };
-    if complete { Ok(()) } else { Err("security.audit_unavailable".into()) }
+    audit_policy_result(Some(&information))
 }
 pub(super) fn os_status() -> SecurityStatus {
     let mut checks = vec![];
@@ -1112,6 +1119,13 @@ pub(super) fn wmi_snapshot() -> Snapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn audit_disabled_is_distinct_from_an_unavailable_policy_query() {
+        assert_eq!(audit_policy_result(Some(&[1, 3, 1, 1, 1])), Ok(()));
+        assert_eq!(audit_policy_result(Some(&[1, 4, 1, 1, 1])), Err("security.audit_unavailable".into()));
+        assert_eq!(audit_policy_result(None), Err("security.query_failed".into()));
+        assert_eq!(audit_policy_result(Some(&[])), Err("security.query_failed".into()));
+    }
     #[test]
     fn task_metadata_retains_target_and_privileges_without_argument_contents() {
         let xml = r#"<Task><Principals><Principal><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals><Actions><Exec><Command>C:\Users\Public\tool.exe</Command><Arguments>--password PRIVATE_CANARY</Arguments></Exec></Actions></Task>"#;

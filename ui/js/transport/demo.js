@@ -86,6 +86,7 @@ export const SCENES = Object.freeze({
   // model v5: the service ended without a stop record and started again: a red gap with its reason
   crash: { file: "crash.json" },
   security: { file: "security.json", prompts: false },
+  optional_security: { file: "optional-security.json", prompts: false },
 });
 
 export const DEFAULT_SCENE = "busy";

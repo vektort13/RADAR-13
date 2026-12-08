@@ -1,0 +1,1180 @@
+[
+ {
+  "type": "welcome",
+  "protocol": 1,
+  "service_version": "0.1.0",
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 22250,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38213,
+   "journal_head": "bcb6f395d15666ab2d9d6d4feb5b6693335a58f8a0f57785ab7619080b690414",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796547794000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566140400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "os_protection",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "persistence",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "windows_security",
+     "state": "partial",
+     "since_utc_ms": 1796562840000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566382000,
+     "lost_events": 0,
+     "reason": "security.audit_unavailable"
+    },
+    {
+     "source": "system_monitor",
+     "state": "unavailable",
+     "since_utc_ms": 1796562840000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": null,
+     "lost_events": 0,
+     "reason": "security.sysmon_unavailable"
+    },
+    {
+     "source": "process_access",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "file_activity",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "process_execution",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "observe",
+     "sources": [
+      "persistence"
+     ]
+    }
+   ]
+  },
+  "session": 1,
+  "dev_mode": true
+ },
+ {
+  "type": "status",
+  "request": 0,
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 22250,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38213,
+   "journal_head": "bcb6f395d15666ab2d9d6d4feb5b6693335a58f8a0f57785ab7619080b690414",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796547794000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566140400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "os_protection",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "persistence",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "windows_security",
+     "state": "partial",
+     "since_utc_ms": 1796562840000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566382000,
+     "lost_events": 0,
+     "reason": "security.audit_unavailable"
+    },
+    {
+     "source": "system_monitor",
+     "state": "unavailable",
+     "since_utc_ms": 1796562840000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": null,
+     "lost_events": 0,
+     "reason": "security.sysmon_unavailable"
+    },
+    {
+     "source": "process_access",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "file_activity",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "process_execution",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "observe",
+     "sources": [
+      "persistence"
+     ]
+    }
+   ]
+  },
+  "digest_pending": 0,
+  "counters": {
+   "lost_records": 0,
+   "dossier_skipped": 0,
+   "prompts_refused": 0,
+   "digest_evicted": 0,
+   "processes_refused": 0
+  }
+ },
+ {
+  "type": "events",
+  "request": 0,
+  "records": [
+   {
+    "schema": 2,
+    "seq": 38001,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796562840000,
+     "mono_ns": "18638000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796562840000,
+       "mono_ns": "18638000000000"
+      },
+      "source": "windows_security",
+      "evidence": "observed",
+      "kind": {
+       "type": "source_state_changed",
+       "source": "windows_security",
+       "from": "working",
+       "to": "partial",
+       "reason": "security.audit_unavailable"
+      }
+     },
+     "app": null,
+     "risk": null,
+     "verdict": null,
+     "session": null
+    },
+    "prev": "f48baaba48bb829ef7aa70cf4e96e0cff9316ff35720dd1c019d8d767a494cfc",
+    "hash": "af867ffbb90a85db2a555e10583126187b5f15e399735287d1b77f1cfea83aef"
+   },
+   {
+    "schema": 2,
+    "seq": 38000,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796562840000,
+     "mono_ns": "18638000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796562840000,
+       "mono_ns": "18638000000000"
+      },
+      "source": "system_monitor",
+      "evidence": "observed",
+      "kind": {
+       "type": "source_state_changed",
+       "source": "system_monitor",
+       "from": "working",
+       "to": "unavailable",
+       "reason": "security.sysmon_unavailable"
+      }
+     },
+     "app": null,
+     "risk": null,
+     "verdict": null,
+     "session": null
+    },
+    "prev": "f48baaba48bb829ef7aa70cf4e96e0cff9316ff35720dd1c019d8d767a494cfc",
+    "hash": "af867ffbb90a85db2a555e10583126187b5f15e399735287d1b77f1cfea83aef"
+   }
+  ],
+  "more": false
+ },
+ {
+  "type": "activity",
+  "request": 0,
+  "from_utc_ms": 1796562840000,
+  "bucket_ms": 60000,
+  "buckets": [
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     },
+     {
+      "capability": "kbd.raw",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     },
+     {
+      "capability": "clip.read",
+      "count": 2
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 10
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 13
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   }
+  ],
+  "coverage": [
+   {
+    "source": "system_monitor",
+    "state": "unavailable",
+    "from_utc_ms": 1796562840000,
+    "to_utc_ms": 1796566382000
+   },
+   {
+    "source": "windows_security",
+    "state": "partial",
+    "from_utc_ms": 1796562840000,
+    "to_utc_ms": 1796566382000
+   }
+  ],
+  "journal_start": {
+   "seq": 1,
+   "utc_ms": 1793005391000
+  }
+ }
+]

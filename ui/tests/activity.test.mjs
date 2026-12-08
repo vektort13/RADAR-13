@@ -331,7 +331,7 @@ test("the inbound lane: a gap of wfp_inbound or the journal is a gap of the lane
 test("a partial span inside a time of a quiet reason is narrowed: hatched in cobalt, still a gap, never a quiet zero", () => {
   assert.equal(gapKindOf("partial", true), "narrowed");
   assert.equal(gapKindOf("stale", true), "soft", "only a partial span can be narrowed");
-  assert.equal(gapKindOf("unavailable", true), "hard");
+  assert.equal(gapKindOf("unavailable", true), "narrowed", "verified optional-source absence stays a gap, shown calmly");
   const change = (seq, atMin, to, reason) => ({
     seq, at: { utc_ms: FROM + atMin * MIN, mono_ns: "1" },
     body: { type: "observation", observation: { source: "wfp_inbound", evidence: "observed",

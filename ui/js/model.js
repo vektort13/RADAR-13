@@ -526,17 +526,17 @@ export function sourcesOf(heartbeat, capability) {
  * @param {string|null} [reason]  SourceHealth.reason; without it a partial source is a problem
  * @returns {"live"|"narrowed"|"problem"|"unknown"}
  */
-export function sourceStateClass(state, reason = null) {
+export function sourceStateClass(state, reason = null, source = null) {
   if (state === "working") return "live";
   if (state === "stale") return "unknown";
-  if (isNarrowed(state, reason)) return "narrowed";
+  if (isNarrowed(state, reason, source)) return "narrowed";
   return "problem";
 }
 
 /** Name of the mark that goes with a source state (and, for `partial`, its reason). */
-export function sourceStateMark(state, reason = null) {
+export function sourceStateMark(state, reason = null, source = null) {
   if (state === "working") return "live";
-  if (isNarrowed(state, reason)) return "narrowed";
+  if (isNarrowed(state, reason, source)) return "narrowed";
   if (state === "partial") return "partial";
   if (state === "stale") return "unknown";
   return "problem";

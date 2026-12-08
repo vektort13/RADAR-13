@@ -14,6 +14,11 @@ fn wide(s: &str) -> Vec<u16> {
 fn error(e: windows::core::Error) -> String {
     format!("security.eventlog_failed:{:08x}", e.code().0)
 }
+/// Only the documented missing-channel error denotes an absent optional source.
+pub(super) fn missing_channel(reason: &str) -> bool {
+    reason.strip_prefix("security.eventlog_failed:").and_then(|code| u32::from_str_radix(code, 16).ok())
+        == Some(windows::Win32::Foundation::ERROR_EVT_CHANNEL_NOT_FOUND.to_hresult().0 as u32)
+}
 struct Handle(EVT_HANDLE);
 impl Drop for Handle {
     fn drop(&mut self) {
@@ -540,6 +545,16 @@ impl Decoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_the_exact_missing_channel_hresult_is_optional_absence() {
+        use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, ERROR_EVT_CHANNEL_NOT_FOUND, ERROR_INVALID_DATA};
+        assert!(missing_channel(&error(windows::core::Error::from_hresult(ERROR_EVT_CHANNEL_NOT_FOUND.to_hresult()))));
+        for code in [ERROR_ACCESS_DENIED, ERROR_INVALID_DATA] {
+            assert!(!missing_channel(&error(windows::core::Error::from_hresult(code.to_hresult()))));
+        }
+        assert!(!missing_channel("security.eventlog_failed:80073a9f:extra"));
+        assert!(!missing_channel("security.log_unavailable"));
+    }
     #[test]
     fn structured_xml_entities_and_provider_are_preserved_without_actor_guess() {
         let xml = r#"<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing"/><EventID>4698</EventID><EventRecordID>9007199254740993</EventRecordID><TimeCreated SystemTime="1970-01-01T00:00:01.000Z"/><Channel>Security</Channel><Execution ProcessID="4"/></System><EventData><Data Name="TaskName">A&amp;B</Data><Data Name="SubjectUserSid">S-1-5-18</Data></EventData></Event>"#;

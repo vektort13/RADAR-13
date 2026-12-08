@@ -261,25 +261,28 @@ fn logs(ctx: &SensorContext, sysmon: bool) -> RunEnd {
             errors.push(e)
         }
         if readable == 0 {
-            return failure(
-                ctx,
-                &mut d,
-                source,
-                if sysmon { "security.sysmon_unavailable".into() } else { "security.log_unavailable".into() },
-            );
+            return failure(ctx, &mut d, source, log_failure_reason(sysmon, &errors).into());
         }
         d.status(
             ctx,
             source,
-            errors
-                .first()
-                .map(|e| if e == "security.audit_unavailable" { e.clone() } else { "security.partial".into() }),
+            errors.first().map(|e| match e.as_str() {
+                "security.audit_unavailable" | "security.query_failed" => e.clone(),
+                _ => "security.partial".into(),
+            }),
         );
         if wait(ctx, &mut d, Duration::from_secs(2)) {
             break;
         }
     }
     stopped(ctx, &mut d, source)
+}
+fn log_failure_reason(sysmon: bool, errors: &[String]) -> &'static str {
+    if sysmon && errors.len() == 1 && eventlog::missing_channel(&errors[0]) {
+        "security.sysmon_unavailable"
+    } else {
+        "security.log_unavailable"
+    }
 }
 /// Structured Security/System/Defender/task/WMI event logs.
 pub fn run_logs(ctx: &SensorContext) -> RunEnd {
@@ -289,6 +292,7 @@ pub fn run_logs(ctx: &SensorContext) -> RunEnd {
 pub fn run_sysmon(ctx: &SensorContext) -> RunEnd {
     logs(ctx, true)
 }
+
 /// Sampled credential-process handle grants, independently polled.
 pub fn run_access(ctx: &SensorContext) -> RunEnd {
     let mut sampler = match process_access::Sampler::new() {
@@ -341,4 +345,19 @@ pub fn run_files(ctx: &SensorContext) -> RunEnd {
         }
     }
     stopped(ctx, &mut d, SourceId::FileActivity)
+}
+
+#[cfg(test)]
+mod log_health_tests {
+    use super::*;
+    #[test]
+    fn sysmon_query_and_access_failures_remain_problems() {
+        let absent = vec!["security.eventlog_failed:80073a9f".into()];
+        let denied = vec!["security.eventlog_failed:80070005".into()];
+        assert_eq!(log_failure_reason(true, &absent), "security.sysmon_unavailable");
+        assert_eq!(log_failure_reason(false, &absent), "security.log_unavailable");
+        assert_eq!(log_failure_reason(true, &denied), "security.log_unavailable");
+        assert_eq!(log_failure_reason(true, &[]), "security.log_unavailable");
+        assert_eq!(log_failure_reason(true, &[absent[0].clone(), denied[0].clone()]), "security.log_unavailable");
+    }
 }

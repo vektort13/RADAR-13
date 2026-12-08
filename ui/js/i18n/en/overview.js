@@ -112,7 +112,7 @@ export default {
   "overview.act.key.hard": "not observed",
   "overview.act.key.partial": "observation incomplete: events lost or a failure",
   "overview.act.key.soft": "observation not confirmed",
-  "overview.act.key.narrowed": "observation narrowed by a setting",
+  "overview.act.key.narrowed": "limited observation coverage",
   "overview.act.key.stopped": "the service was stopped",
   // where the journal's first record lies (model v5): before it RADAR-13 recorded nothing
   "overview.act.jstart": "the journal begins at {time}",
@@ -134,11 +134,11 @@ export default {
   "overview.act.tip.hard": "No monitoring: {list}.",
   "overview.act.tip.partial": "Observed incompletely: {list}.",
   "overview.act.tip.soft": "Not confirmed that it observed: {list}.",
-  "overview.act.tip.narrowed": "Observation narrowed by a setting: {list}.",
+  "overview.act.tip.narrowed": "Limited observation coverage: {list}.",
   "overview.act.tip.lane.hard": "not observed",
   "overview.act.tip.lane.incomplete": "incomplete",
   "overview.act.tip.lane.unconfirmed": "not confirmed",
-  "overview.act.tip.lane.narrowed": "narrowed by a setting",
+  "overview.act.tip.lane.narrowed": "limited coverage",
   "overview.act.tip.lane.stopped": "service stopped",
   "overview.act.tip.lane.before": "no journal yet",
   "overview.act.tip.attention": {
@@ -160,7 +160,7 @@ export default {
   "overview.act.table.hard": "not observed: {list}",
   "overview.act.table.partial": "incomplete: {list}",
   "overview.act.table.soft": "not confirmed: {list}",
-  "overview.act.table.narrowed": "narrowed by a setting: {list}",
+  "overview.act.table.narrowed": "limited coverage: {list}",
   "overview.act.table.open": "minute running",
   // the time the service explains (model v5), short: every minute of the stretch repeats it
   "overview.act.table.svc.before": "the journal begins at {time}",

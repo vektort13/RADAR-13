@@ -275,7 +275,7 @@ function gapItem(gap, ctx) {
   // the service stopped on purpose (a stop record that is not a fatal stop): not observed, but known and
   // deliberate — the quiet cobalt hatch and the narrowed mark, with the stop reason; so are the seconds a
   // source took to connect after a start (history-model.js `startup`); any other gap is red
-  const quiet = (gap.kind === "service" && gap.clean === true) || (gap.kind === "source" && gap.startup === true);
+  const quiet = (gap.kind === "service" && gap.clean === true) || (gap.kind === "source" && (gap.startup === true || gap.narrowed === true));
   if (gap.kind === "service") {
     title = t(gap.clean ? "history.gap.stopped" : "history.gap.unclean");
     detail.push(t(gap.clean ? "history.gap.stopped.note" : "history.gap.unclean.note"));
@@ -655,8 +655,8 @@ export function createHistory(container, app) {
       }
       if (open.length === 0) return null;
       // a source without a recent confirmation is unknown (dotted), one that does not observe is a problem (hatch)
-      return h("ul", { class: "hist-open-list", "aria-label": t("history.now.label") }, open.map((gap) => h("li", { class: ["hist-open", gap.state === "stale" ? "s-unknown" : "s-problem"] },
-        mark(gap.state === "stale" ? "unknown" : "problem", { size: 16 }),
+      return h("ul", { class: "hist-open-list", "aria-label": t("history.now.label") }, open.map((gap) => h("li", { class: ["hist-open", gap.narrowed ? "s-narrowed" : gap.state === "stale" ? "s-unknown" : "s-problem"] },
+        mark(gap.narrowed ? "narrowed" : gap.state === "stale" ? "unknown" : "problem", { size: 16 }),
         h("span", null,
           parts(t.parts("history.now.gap", { source: sourceName(gap.source, t), state: sourceStateWord(gap.state, t), time: fmtMoment(gap.since, nowUtcMs) }), { t }),
           reasonTail(gap.reason, t)))));

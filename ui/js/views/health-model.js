@@ -161,7 +161,7 @@ export function coverageLanes({ activity, heartbeat, status, nowUtcMs, sources, 
     };
     for (const span of activity.coverage ?? []) {
       if (span.source !== source) continue;
-      const kind = kindOf(span.state, span.state === "partial" && narrowedSpan(source, span.from_utc_ms, span.to_utc_ms));
+      const kind = kindOf(span.state, ["partial", "unavailable"].includes(span.state) && narrowedSpan(source, span.from_utc_ms, span.to_utc_ms, span.state));
       if (!kind) continue;
       // the source coming up after a deliberate start is the tail of that stop (activity.js startupOf)
       const startup = startupOf(timeline, span);
@@ -175,12 +175,12 @@ export function coverageLanes({ activity, heartbeat, status, nowUtcMs, sources, 
     const health = (heartbeat?.sources ?? []).find((entry) => entry.source === source) ?? null;
     if (status.fresh) {
       const since = typeof health?.since_utc_ms === "number" ? health.since_utc_ms : from;
-      if (health && isNarrowed(health.state, health.reason)) {
+      if (health && !(health.state === "unavailable" && health.lost_events > 0) && isNarrowed(health.state, health.reason, source)) {
         // since_utc_ms dates the state, not the reason: quiet only from where the loaded records say so
         // (partial.js, the knowledge horizon); before that the reason is not known, which is a problem
-        const quietFrom = Math.max(since, narrowedSpan.openSince(source) ?? Infinity);
-        add(kindOf("partial", false), since, Math.min(quietFrom, to));
-        if (quietFrom < to) add(kindOf("partial", true), quietFrom, to);
+        const quietFrom = Math.max(since, narrowedSpan.openSince(source, health.state) ?? Infinity);
+        add(kindOf(health.state, false), since, Math.min(quietFrom, to));
+        if (quietFrom < to) add(kindOf(health.state, true), quietFrom, to);
       } else {
         const kind = health ? kindOf(health.state, false) : "hard";
         if (kind) add(kind, since, to);
@@ -293,7 +293,7 @@ export function capabilityRows(heartbeat, status) {
     const known = status.fresh && heartbeat !== null;
     // Marked when what the capability depends on does not all work (a source not reported counts as not working);
     // a source narrowed by a setting is not a problem and does not mark it.
-    const impaired = known && lastKnown !== "none" && sources.some((entry) => entry.state !== "working" && !isNarrowed(entry.state, entry.reason));
+    const impaired = known && lastKnown !== "none" && sources.some((entry) => entry.state !== "working" && !isNarrowed(entry.state, entry.reason, entry.source));
     return {
       capability, known, enforcement: known ? lastKnown : null, lastKnown,
       rank: lastKnown === null ? 0 : enforcementRank(lastKnown), sources, impaired,

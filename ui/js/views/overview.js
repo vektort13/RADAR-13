@@ -42,7 +42,7 @@ function renderSummary(slot, { state, status, nowUtcMs, attention, journalStart 
     JSON.stringify(attention), pending, journalStart, windows.reported, windows.fresh, windows.disabled, windows.unknown,
     coverage.rows.map((row) => `${row.source}:${row.state}:${row.present}:${row.lastKnown?.lost_events ?? 0}`).join("|")].join(":");
   renderIfChanged(slot, signature, () => {
-    const healthState = !status.fresh ? "unknown" : impaired.length ? "problem" : "live";
+    const healthState = !status.fresh ? "unknown" : impaired.length ? "problem" : narrowed.length ? "narrowed" : "live";
     const health = !status.fresh ? t("overview.unknown.how.say")
       : impaired.length ? t("overview.summary.impaired", { n: impaired.length })
         : t("overview.summary.working", { n: coverage.working, total: coverage.total });

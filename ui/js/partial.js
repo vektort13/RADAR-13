@@ -29,7 +29,7 @@
 
 /** @typedef {"quiet"|"problem"} PartialKind */
 
-const QUIET = ["wfp.scan_events_off", "security.sampled", "security.sysmon_unavailable"];
+const QUIET = ["wfp.scan_events_off", "security.sampled", "security.sysmon_unavailable", "security.audit_unavailable"];
 
 const PROBLEM = [
   "ok", "not_subscribed", "not_implemented", "stopped", "failed", "events_lost", "selftest.overdue", "selftest.failed",
@@ -53,7 +53,7 @@ const PROBLEM = [
   "link.refused", "link.ui_backlog", "link.undecodable_frames",
   "pipe.access_denied", "pipe.bad_frame", "pipe.busy", "pipe.closed", "pipe.connect_failed", "pipe.not_a_pipe",
   "pipe.not_found", "pipe.read_failed", "pipe.server_identity", "pipe.server_unverifiable", "pipe.write_failed",
-  "security.log_unavailable", "security.audit_unavailable", "security.partial", "security.query_failed", "security.watch_overflow",
+  "security.log_unavailable", "security.partial", "security.query_failed", "security.watch_overflow",
   "security.access_denied", "security.not_available", "security.capacity",
 ];
 
@@ -74,8 +74,17 @@ export function partialKind(reason) {
 }
 
 /** Whether a source in this state for this reason is narrowed by a setting (a quiet partial). */
-export function isNarrowed(state, reason) {
+export function isNarrowed(state, reason, source = null) {
+  // These codes describe confirmed configuration, only on their own source.
+  // An absent optional channel stays unavailable; it never becomes working.
+  if (reason === "security.sysmon_unavailable") return source === "system_monitor" && (state === "partial" || state === "unavailable");
+  if (reason === "security.audit_unavailable") return source === "windows_security" && state === "partial";
   return state === "partial" && partialKind(reason) === "quiet";
+}
+
+/** A closed optional-channel gap is still missing coverage, without a failure claim. */
+export function isNarrowedGap(kind) {
+  return kind?.type === "coverage_gap" && !(kind.lost_events > 0) && isNarrowed("unavailable", kind.reason, kind.source);
 }
 
 /**
@@ -107,7 +116,7 @@ export function isNarrowed(state, reason) {
  * @returns {((source: string, fromUtcMs: number, toUtcMs: number) => boolean) & { openSince: (source: string) => number|null }}
  */
 export function narrowedSpanResolver(records, heartbeat) {
-  /** @type {Map<string, [number, number][]>} */
+  /** @type {Map<string, { from: number, to: number, state: string }[]>} */
   const quiet = new Map();
   /** @type {Map<string, [number, number][]>} */
   const lost = new Map();
@@ -124,8 +133,10 @@ export function narrowedSpanResolver(records, heartbeat) {
       changes.get(kind.source).push(record);
     } else if (kind?.type === "coverage_gap" && typeof kind.source === "string"
       && Number.isFinite(kind.from_utc_ms) && Number.isFinite(kind.to_utc_ms)) {
-      if (!lost.has(kind.source)) lost.set(kind.source, []);
-      lost.get(kind.source).push([kind.from_utc_ms, kind.to_utc_ms]);
+      if (!isNarrowedGap(kind)) {
+        if (!lost.has(kind.source)) lost.set(kind.source, []);
+        lost.get(kind.source).push([kind.from_utc_ms, kind.to_utc_ms]);
+      }
     }
   }
   const beat = new Map();
@@ -134,37 +145,39 @@ export function narrowedSpanResolver(records, heartbeat) {
   for (const source of new Set([...changes.keys(), ...beat.keys()])) {
     const spans = [];
     let open = null;
+    let openState = null;
     for (const record of (changes.get(source) ?? []).sort((a, b) => a.seq - b.seq)) {
       const kind = record.body.observation.kind;
       const at = record.at?.utc_ms ?? 0;
-      const narrowed = isNarrowed(kind.to, kind.reason);
-      if (narrowed && open === null) open = at;
-      else if (!narrowed && open !== null) {
-        spans.push([open, at]);
+      const narrowed = isNarrowed(kind.to, kind.reason, source);
+      if (open !== null && (!narrowed || kind.to !== openState)) {
+        spans.push({ from: open, to: at, state: openState });
         open = null;
+        openState = null;
       }
+      if (narrowed && open === null) { open = at; openState = kind.to; }
     }
     const health = beat.get(source) ?? null;
     const since = Number.isFinite(health?.since_utc_ms) ? health.since_utc_ms : null;
-    if (health && isNarrowed(health.state, health.reason)) {
+    if (health && !(health.state === "unavailable" && health.lost_events > 0) && isNarrowed(health.state, health.reason, source)) {
       // no loaded change opened it: quiet only from the later of the state's start and the knowledge horizon
-      const start = open ?? Math.max(since ?? horizon, horizon);
+      const start = open !== null && openState === health.state ? open : Math.max(since ?? horizon, horizon);
       if (Number.isFinite(start)) {
-        spans.push([start, Infinity]);
-        openFrom.set(source, start);
+        spans.push({ from: start, to: Infinity, state: health.state });
+        openFrom.set(`${source}:${health.state}`, start);
       }
-    } else if (open !== null) spans.push([open, since !== null && since >= open ? since : Infinity]);
+    } else if (open !== null) spans.push({ from: open, to: since !== null && since >= open ? since : Infinity, state: openState });
     if (spans.length > 0) quiet.set(source, spans);
   }
 
   const SLACK_MS = 1_000;
-  const resolve = (source, fromUtcMs, toUtcMs) => {
+  const resolve = (source, fromUtcMs, toUtcMs, state = "partial") => {
     const spans = quiet.get(source);
     if (!spans || !(toUtcMs > fromUtcMs)) return false;
     if ((lost.get(source) ?? []).some(([from, to]) => from < toUtcMs && fromUtcMs < to)) return false;
-    return spans.some(([from, to]) => from <= fromUtcMs + SLACK_MS && toUtcMs - SLACK_MS <= to);
+    return spans.some((span) => span.state === state && span.from <= fromUtcMs + SLACK_MS && toUtcMs - SLACK_MS <= span.to);
   };
-  resolve.openSince = (source) => openFrom.get(source) ?? null;
+  resolve.openSince = (source, state = "partial") => openFrom.get(`${source}:${state}`) ?? null;
   return resolve;
 }
 

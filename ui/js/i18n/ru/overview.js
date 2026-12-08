@@ -113,7 +113,7 @@ export default {
   "overview.act.key.hard": "не наблюдали",
   "overview.act.key.partial": "наблюдение неполное: потери или сбой",
   "overview.act.key.soft": "наблюдение не подтверждено",
-  "overview.act.key.narrowed": "наблюдение сужено настройкой",
+  "overview.act.key.narrowed": "ограниченный охват наблюдения",
   "overview.act.key.stopped": "служба была остановлена",
   // where the journal's first record lies (model v5): before it RADAR-13 recorded nothing
   "overview.act.jstart": "журнал начинается в {time}",
@@ -135,11 +135,11 @@ export default {
   "overview.act.tip.hard": "Нет наблюдения: {list}.",
   "overview.act.tip.partial": "Наблюдали не полностью: {list}.",
   "overview.act.tip.soft": "Не подтверждено, что наблюдение шло: {list}.",
-  "overview.act.tip.narrowed": "Наблюдение сужено настройкой: {list}.",
+  "overview.act.tip.narrowed": "Ограниченный охват наблюдения: {list}.",
   "overview.act.tip.lane.hard": "не наблюдали",
   "overview.act.tip.lane.incomplete": "неполно",
   "overview.act.tip.lane.unconfirmed": "не подтверждено",
-  "overview.act.tip.lane.narrowed": "сужено настройкой",
+  "overview.act.tip.lane.narrowed": "ограниченный охват",
   "overview.act.tip.lane.stopped": "служба остановлена",
   "overview.act.tip.lane.before": "журнал ещё не вёлся",
   "overview.act.tip.attention": {
@@ -162,7 +162,7 @@ export default {
   "overview.act.table.hard": "не наблюдали: {list}",
   "overview.act.table.partial": "неполное: {list}",
   "overview.act.table.soft": "не подтверждено: {list}",
-  "overview.act.table.narrowed": "сужено настройкой: {list}",
+  "overview.act.table.narrowed": "ограниченный охват: {list}",
   "overview.act.table.open": "минута идёт",
   // the time the service explains (model v5), short: every minute of the stretch repeats it
   "overview.act.table.svc.before": "журнал начинается в {time}",

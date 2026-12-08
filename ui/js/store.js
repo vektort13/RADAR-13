@@ -469,7 +469,9 @@ export function sourceRows(state, status) {
       return { source, number: index + 1, present: "unknown", mark: "unknown", state: null, lastKnown: health, known: false };
     }
     return {
-      source, number: index + 1, present: sourceStateClass(health.state, health.reason), mark: sourceStateMark(health.state, health.reason),
+      source, number: index + 1,
+      present: health.lost_events > 0 ? "problem" : sourceStateClass(health.state, health.reason, source),
+      mark: health.lost_events > 0 ? "problem" : sourceStateMark(health.state, health.reason, source),
       state: health.state, lastKnown: health, known: true,
     };
   });

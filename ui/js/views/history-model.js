@@ -21,7 +21,7 @@
 //     (partial.js): narrowed by a setting, or incomplete (a problem).
 
 import { capabilityOf, isStartupGap, riskRank, SERVICE_STOP_FATAL } from "../model.js";
-import { isNarrowed, knowledgeHorizon } from "../partial.js";
+import { isNarrowed, isNarrowedGap, knowledgeHorizon } from "../partial.js";
 import { SECURITY_FAMILIES, securityFamilyOf } from "../security.js";
 
 /** Records asked for per page. */
@@ -183,7 +183,8 @@ export function journalGaps(records) {
       const kind = body.observation.kind;
       if (typeof kind.from_utc_ms === "number" && typeof kind.to_utc_ms === "number") {
         out.push({ kind: "source", from: kind.from_utc_ms, to: kind.to_utc_ms, source: kind.source ?? null, reason: kind.reason ?? null,
-          lost: kind.lost_events ?? null, seq: record.seq, startSeq: null, clean: null, startup: isStartupGap(kind) });
+          lost: kind.lost_events ?? null, seq: record.seq, startSeq: null, clean: null, startup: isStartupGap(kind),
+          ...(isNarrowedGap(kind) ? { narrowed: true } : {}) });
       }
     }
   }
@@ -273,14 +274,14 @@ export function partialSpans(records, heartbeat, fresh, fromUtcMs, nowUtcMs) {
   const open = new Map();
   const out = [];
   const close = (source, current, to, isOpen) =>
-    out.push({ source, from: current.from, to, open: isOpen, reason: current.reason, narrowed: isNarrowed("partial", current.reason) });
+    out.push({ source, from: current.from, to, open: isOpen, reason: current.reason, narrowed: isNarrowed("partial", current.reason, source) });
   for (const record of changes) {
     const kind = record.body.observation.kind;
     const at = record.at?.utc_ms ?? 0;
     const current = open.get(kind.source);
     if (kind.to === "partial") {
       const reason = kind.reason ?? null;
-      if (current && isNarrowed("partial", current.reason) !== isNarrowed("partial", reason)) {
+      if (current && isNarrowed("partial", current.reason, kind.source) !== isNarrowed("partial", reason, kind.source)) {
         close(kind.source, current, at, false);
         open.set(kind.source, { from: at, reason });
       } else if (!current) open.set(kind.source, { from: at, reason });
@@ -298,8 +299,8 @@ export function partialSpans(records, heartbeat, fresh, fromUtcMs, nowUtcMs) {
     const since = Number.isFinite(health.since_utc_ms) ? health.since_utc_ms : null;
     if (health.state === "partial") {
       const reason = health.reason ?? current?.reason ?? null;
-      const narrowedNow = isNarrowed("partial", reason);
-      if (current && isNarrowed("partial", current.reason) !== narrowedNow) {
+      const narrowedNow = isNarrowed("partial", reason, health.source);
+      if (current && isNarrowed("partial", current.reason, health.source) !== narrowedNow) {
         // the change of reason that made it this kind is not loaded: when it happened is not known, so the
         // whole stretch is one span whose reason is not known to be quiet (a problem)
         out.push({ source: health.source, from: current.from, to: nowUtcMs, open: true, reason: narrowedNow ? current.reason : reason, narrowed: false });
@@ -354,7 +355,8 @@ export function openGaps(heartbeat, fresh, relevant = null) {
   if (!fresh || !heartbeat) return [];
   return (heartbeat.sources ?? [])
     .filter((source) => (source.state === "unavailable" || source.state === "stale") && (relevant === null || relevant.includes(source.source)))
-    .map((source) => ({ source: source.source, state: source.state, since: source.since_utc_ms, reason: source.reason }));
+    .map((source) => ({ source: source.source, state: source.state, since: source.since_utc_ms, reason: source.reason,
+      ...(!(source.lost_events > 0) && isNarrowed(source.state, source.reason, source.source) ? { narrowed: true } : {}) }));
 }
 
 /** The calendar day of a moment in the display time zone, as "YYYY-MM-DD". */

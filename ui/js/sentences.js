@@ -48,7 +48,7 @@ import {
   ruleScopeOf, samePid, SESSION_STATES, subjectOf,
 } from "./model.js";
 import { REQUEST_TIMEOUT_MS } from "./transport/timeout.js";
-import { isNarrowed } from "./partial.js";
+import { isNarrowed, isNarrowedGap } from "./partial.js";
 import { SECURITY_ICONS, securityFamilyOf } from "./security.js";
 
 /**
@@ -524,11 +524,11 @@ function describeObservation(record, body, t, ctx, base) {
       out.icon = "shield";
       const to = ["working", "partial", "stale", "unavailable", "integrity_unverified"].includes(kind.to) ? kind.to : "unavailable";
       // a partial state for a quiet reason (partial.js): narrowed by a setting — calm, not a protection problem
-      const narrowed = isNarrowed(to, kind.reason);
+      const narrowed = isNarrowed(to, kind.reason, kind.source);
       out.variant = narrowed ? "source_state_changed.narrowed" : `source_state_changed.${to}`;
       out.state = to === "working" ? "live" : to === "stale" ? "unknown" : narrowed ? "narrowed" : "problem";
       out.source = kind.source ?? out.source;
-      out.significant = to === "unavailable" || to === "integrity_unverified";
+      out.significant = !narrowed && (to === "unavailable" || to === "integrity_unverified");
       const limitedKey = String(kind.reason).startsWith("security.") ? "security.source.limited" : "s.source_narrowed";
       out.sentence = t.parts(narrowed ? limitedKey : `s.source_${to}`, { source: sourceName(kind.source, t) });
       out.meta.push(t.parts("m.source_was", { from: sourceStateWord(kind.from, t) }));
@@ -539,10 +539,11 @@ function describeObservation(record, body, t, ctx, base) {
       // The seconds a source took to connect after the service started (isStartupGap) are no protection
       // problem: worded in the quiet style and left out of the feed. Every other gap is a problem.
       const startup = isStartupGap(kind);
+      const narrowed = isNarrowedGap(kind);
       out.icon = "shield";
       out.variant = startup ? "coverage_gap.startup" : "coverage_gap";
-      out.state = startup ? "narrowed" : "problem";
-      out.significant = !startup;
+      out.state = startup || narrowed ? "narrowed" : "problem";
+      out.significant = !startup && !narrowed;
       out.source = kind.source ?? out.source;
       out.span = { from: kind.from_utc_ms, to: kind.to_utc_ms };
       out.sentence = t.parts("s.gap", { source: sourceName(kind.source, t), range: code(momentRange(kind.from_utc_ms, kind.to_utc_ms, ctx)) });

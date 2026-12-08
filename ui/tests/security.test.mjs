@@ -163,6 +163,7 @@ test("the Overview folds security incident repeats across other activity and kee
   const otherGeneration = record(4, event(), { generation: 2 });
   assert.equal(buildFeed([otherGeneration, record(1)], t, ctx).length, 2);
   assert.equal(attentionSummary([otherGeneration, record(1)], t, ctx).total, 2);
-  for (const reason of ["security.sampled", "security.sysmon_unavailable"]) assert.equal(isNarrowed("partial", reason), true);
+  assert.equal(isNarrowed("partial", "security.sampled"), true);
+  assert.equal(isNarrowed("partial", "security.sysmon_unavailable", "system_monitor"), true);
   for (const reason of ["security.query_failed", "security.watch_overflow", "security.log_unavailable"]) assert.equal(isNarrowed("partial", reason), false);
 });
