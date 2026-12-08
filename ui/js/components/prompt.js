@@ -30,6 +30,7 @@ import { REQUEST_TIMEOUT_MS } from "../transport/timeout.js";
 import { appCategory, CATEGORY_ICON } from "../app-groups.js";
 import { icon, mark } from "./marks.js";
 import { cancelMotion, enterMotion, leaveMotion } from "../motion.js";
+import { identityHint } from "./identity-tip.js";
 
 /** Milliseconds left to answer: on the monotonic clock when the store measured the deadline. */
 export function remainingMs(entry, nowUtcMs, monoNow = clock.mono()) {
@@ -76,6 +77,22 @@ const REMOVE_ACCEPTED_MS = 2600;
 const REMOVE_CLOSED_MS = 12_000;
 const STACK_MIN_PX = 280;     // in a low window the stack keeps at least this much height, even over the band
 const CHOICES_PER_PAGE = 4;
+
+/** Preserve service indices while placing whole choices into one horizontal row. */
+export function partitionPromptChoices(widths, availableWidth, gap = 7, limit = CHOICES_PER_PAGE) {
+  const pages = [];
+  let page = [], used = 0;
+  for (let index = 0; index < widths.length; index++) {
+    const width = widths[index];
+    if (page.length > 0 && (page.length >= limit || used + gap + width > availableWidth)) {
+      pages.push(page); page = []; used = 0;
+    }
+    used += (page.length > 0 ? gap : 0) + width;
+    page.push(index);
+  }
+  if (page.length > 0) pages.push(page);
+  return pages.length > 0 ? pages : [[]];
+}
 
 /** Short visible labels retain the decision, capability and duration of the actual service offer. */
 export function compactOfferText(offer, ctx, t) {
@@ -146,6 +163,46 @@ export function createPromptStack(container, app) {
   let detailKey = null;
   let detailPage = 0;
   let choicePage = 0;
+  let choiceSizing = null;
+  const choiceCanvas = document.createElement("canvas").getContext("2d");
+
+  function pagesFor(prompt, context, t) {
+    if (!choiceSizing || !choiceCanvas) return partitionPromptChoices(prompt.offers.map(() => 1), Infinity);
+    const measure = (text, font, spacing) => {
+      choiceCanvas.font = font;
+      return choiceCanvas.measureText(text).width + Math.max(0, [...text].length - 1) * spacing;
+    };
+    const widths = prompt.offers.map((offer) => {
+      const text = compactOfferText(offer, context, t);
+      return Math.ceil(Math.max(measure(text.label, choiceSizing.labelFont, choiceSizing.labelSpacing),
+        measure(text.term, choiceSizing.termFont, choiceSizing.termSpacing)) + choiceSizing.padding + 4);
+    });
+    return partitionPromptChoices(widths, choiceSizing.width, choiceSizing.gap);
+  }
+
+  /** Re-measure only after layout/font changes; a second render settles before paint. */
+  function fitChoices() {
+    const row = container.querySelector(".pcard__actions");
+    const button = row?.querySelector(".pcard__choice");
+    const label = button?.querySelector(".pcard__choice-label");
+    const term = button?.querySelector(".pcard__choice-term");
+    if (!row || !button || !label) return false;
+    const rowCss = getComputedStyle(row), buttonCss = getComputedStyle(button);
+    const labelCss = getComputedStyle(label), termCss = getComputedStyle(term ?? label);
+    const font = (css) => `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    const next = {
+      width: row.clientWidth, gap: parseFloat(rowCss.columnGap) || 0,
+      padding: [buttonCss.paddingLeft, buttonCss.paddingRight, buttonCss.borderLeftWidth, buttonCss.borderRightWidth].reduce((sum, value) => sum + (parseFloat(value) || 0), 0),
+      labelFont: font(labelCss), termFont: font(termCss),
+      labelSpacing: parseFloat(labelCss.letterSpacing) || 0, termSpacing: parseFloat(termCss.letterSpacing) || 0,
+      fonts: document.fonts?.status ?? "loaded",
+    };
+    next.key = JSON.stringify(next);
+    if (choiceSizing?.key === next.key) return false;
+    choiceSizing = next;
+    return true;
+  }
+  document.fonts?.ready.then(() => { choiceSizing = null; refresh(); });
 
   /** Where the top of the stack goes, and whether the card fits there without covering the band. */
   function measure() {
@@ -378,7 +435,7 @@ export function createPromptStack(container, app) {
       const identity = prompt.app ? h("div", { class: ["pcard__identity", `cat--${appCategory(prompt.app)}`] },
         h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[appCategory(prompt.app)] ?? "process", { size: 20 })),
         h("div", { class: "pcard__identity-text" },
-          h("strong", { class: "pcard__name" }, extText(fileNameOf(prompt.app.path ?? "") || "?", { max: 32, t })),
+          identityHint(h("strong", { class: "pcard__name" }, extText(fileNameOf(prompt.app.path ?? "") || "?", { max: 32, t })), prompt.app, { t }),
           h("span", { class: `pcard__signature sig--${signature.state}`, title: t(signature.titleKey) },
             icon(signature.state === "trusted" ? "seal" : signature.state === "unknown" ? "sigunknown" : "unsigned", { size: 13 }), t(signature.key)))) : null;
       let critical = null;
@@ -391,12 +448,14 @@ export function createPromptStack(container, app) {
       else if (entry.phase === "sending") critical = t("prompt.compact.sending");
       else if (prompt.offers.length === 0) critical = t("offer.none");
       else if (prompt.timing === "before" && band.state === "unknown") critical = t("prompt.say.before_unconfirmed");
-      const choicePages = Math.max(1, Math.ceil(prompt.offers.length / CHOICES_PER_PAGE));
+      const context = { timing: prompt.timing, primary: prompt.capability, nowUtcMs, enforcement };
+      const pages = pagesFor(prompt, context, t);
+      const choicePages = pages.length;
       choicePage = Math.min(choicePage, choicePages - 1);
-      const choices = prompt.offers.slice(choicePage * CHOICES_PER_PAGE, (choicePage + 1) * CHOICES_PER_PAGE);
-      const actions = active && choices.length > 0 ? h("div", { class: "pcard__actions" }, choices.map((offer, offset) => {
-        const index = choicePage * CHOICES_PER_PAGE + offset;
-        const ctx = { timing: prompt.timing, primary: prompt.capability, nowUtcMs, enforcement };
+      const choices = pages[choicePage];
+      const actions = active && choices.length > 0 ? h("div", { class: "pcard__actions" }, choices.map((index) => {
+        const offer = prompt.offers[index];
+        const ctx = context;
         const text = compactOfferText(offer, ctx, t);
         return h("button", { class: ["btn", "pcard__choice", index === primary ? "btn--primary" : null], type: "button",
           disabled: !idle || !connected ? true : null, "aria-label": offerLabel(offer, ctx, t),
@@ -517,7 +576,7 @@ export function createPromptStack(container, app) {
     }
     const fromRecords = titleMemo.parts;
     const signature = [
-      t.locale, collapsed, folded, inline, canDecide(state), detailKey, detailPage, choicePage, window.innerWidth, ...fromRecords,
+      t.locale, collapsed, folded, inline, canDecide(state), detailKey, detailPage, choicePage, choiceSizing?.key, window.innerWidth, ...fromRecords,
       ...entries.map((entry) => [entry.prompt.seq, entry.prompt.nonce, entry.phase, entry.notice, entry.error, entry.closed, entry.rule, entry.ruleScope, entry.chosen, entry.record ? 1 : 0,
         ...[entry.prompt.capability, ...entry.prompt.offers.map((offer) => offer.capability)].map((capability) => enforcement(capability))].join(":")),
     ].join("|");
@@ -586,6 +645,7 @@ export function createPromptStack(container, app) {
     if (frontChanged && front && app.popup) window.scrollTo(0, 0);
 
     place();
+    if (fitChoices()) { refresh(); return; }
     if (rebuilt && nextMotionIdentity !== motionIdentity) enterMotion(container.firstElementChild, "prompt");
     motionIdentity = nextMotionIdentity;
 

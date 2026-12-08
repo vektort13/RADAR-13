@@ -100,7 +100,7 @@ Applications, rules and graphs share six color-coded groups: system components, 
 
 **Windows 11 x64, version 24H2 or later.** One installer includes RADAR-13 and the full Microsoft Edge WebView2 Runtime. Installation works offline; WebView2 is installed only if missing.
 
-1. Download [RADAR-13-0.1.4-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.4/RADAR-13-0.1.4-setup-x64.exe).
+1. Download [RADAR-13-0.1.5-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.5/RADAR-13-0.1.5-setup-x64.exe).
 2. Run it and approve the administrator prompt.
 3. Choose your language and click **Install**.
 
@@ -110,7 +110,7 @@ Open RADAR-13 from the Start menu or system tray. The interface runs with admini
 
 Run the new installer to update while retaining your journal and rules. Remove RADAR-13 through **Windows Settings → Apps → Installed apps**. See the [installation guide](docs/README.md#installation).
 
-The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.4/SHA256SUMS.txt).
+The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.5/SHA256SUMS.txt).
 
 ## Build from source
 

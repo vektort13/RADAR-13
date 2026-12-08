@@ -16,6 +16,8 @@
     "ui:popups": "node tools/ui/verify-popups.mjs",
     "ui:reconnect": "node tools/ui/verify-reconnect.mjs",
     "ui:popup-retries": "node tools/ui/verify-popup-retries.mjs",
+    "ui:decision-layout": "node tools/ui/verify-prompt-buttons.mjs --scales 100,200 --scene busy --no-shots",
+    "ui:identity-hints": "node tools/ui/verify-identity-hints.mjs",
     "ui:test": "node --test \"ui/tests/**/*.test.mjs\"",
     "ui:contrast": "node tools/ui/contrast.mjs"
   },

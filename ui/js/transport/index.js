@@ -16,7 +16,7 @@ import { createDemoTransport } from "./demo.js";
 import { checkHostEnvelope, checkPageClientMessage, UI_ACTIONS } from "./envelope.js";
 import { REQUEST_TIMEOUT_MS } from "./timeout.js";
 
-export const UI_VERSION = "0.1.4";
+export const UI_VERSION = "0.1.5";
 /** Every request, a decision included, waits this long (transport/timeout.js). */
 export const DEFAULT_TIMEOUT_MS = REQUEST_TIMEOUT_MS;
 /** Matches the native host's limit; an unavailable service cannot grow the page queue indefinitely. */

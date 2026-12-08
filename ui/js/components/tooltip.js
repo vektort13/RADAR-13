@@ -11,29 +11,50 @@
 // technology through the element's own label or description.
 
 import { h, mount } from "../dom.js";
-import { enterMotion, leaveMotion } from "../motion.js";
+import { cancelMotion, enterMotion, leaveMotion } from "../motion.js";
 
 const GAP = 12;
 let box = null;
+let anchor = null;
+let observer = null;
+let guards = false;
 
 function ensure() {
   if (box && box.isConnected) return box;
   const slot = document.getElementById("tip") ?? document.body;
   box = h("div", { class: "tip", role: "tooltip", id: "r13-tip", hidden: true });
   slot.appendChild(box);
+  if (!guards) {
+    guards = true;
+    const dismiss = () => hideTip({ immediate: true });
+    window.addEventListener("scroll", dismiss, { capture: true, passive: true });
+    window.addEventListener("resize", dismiss);
+    window.addEventListener("blur", dismiss);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") dismiss(); });
+  }
   return box;
 }
 
 /**
  * Shows the tooltip.
  * @param {string|Node} content
- * @param {{ x?: number, y?: number, anchor?: Element, state?: string }} where
+ * @param {{ x?: number, y?: number, anchor?: Element, state?: string, variant?: string }} where
  */
 export function showTip(content, where = {}) {
   const el = ensure();
+  anchor = where.anchor ?? null;
+  observer?.disconnect();
+  if (anchor && globalThis.MutationObserver) {
+    observer = new MutationObserver(() => {
+      if (anchor && (!anchor.isConnected || !anchor.getClientRects().length || anchor.closest("[hidden], [inert]"))) hideTip({ immediate: true });
+    });
+    // Watching the anchor's ancestor chain catches removal without observing
+    // every mutation in charts, counters, or the tooltip itself.
+    for (let node = anchor; node; node = node.parentElement) observer.observe(node, { childList: true, attributes: true, attributeFilter: ["hidden", "inert"] });
+  }
   const opening = el.hidden || el.classList.contains("motion-leaving");
   mount(el, typeof content === "string" ? document.createTextNode(content) : content);
-  el.className = where.state ? `tip s-${where.state}` : "tip";
+  el.className = ["tip", where.state ? `s-${where.state}` : null, where.variant === "identity" ? "tip--identity" : null].filter(Boolean).join(" ");
   el.hidden = false;
   // Measure at the origin, then place.
   el.style.transform = "translate(0px, 0px)";
@@ -59,14 +80,37 @@ export function showTip(content, where = {}) {
   if (opening) enterMotion(el, "tooltip");
 }
 
-export function hideTip() {
-  if (!box || box.hidden || box.classList.contains("motion-leaving")) return;
+export function hideTip({ anchor: owner = null, immediate = false } = {}) {
+  if (owner && owner !== anchor) return;
+  anchor = null;
+  observer?.disconnect();
+  if (!box || box.hidden) return;
   const el = box;
+  if (immediate) {
+    cancelMotion(el);
+    el.hidden = true;
+    el.classList.remove("motion-leaving");
+    return;
+  }
+  if (el.classList.contains("motion-leaving")) return;
   el.classList.add("motion-leaving");
   leaveMotion(el, "tooltip", () => {
     el.hidden = true;
     el.classList.remove("motion-leaving");
   });
+}
+
+/** A non-interactive tooltip whose lifetime belongs to its original label. */
+export function contentHint(element, content, { description = "", focusTarget = element, variant = null } = {}) {
+  if (description) focusTarget.setAttribute("aria-description", description);
+  const show = () => { if (element.isConnected) showTip(typeof content === "function" ? content() : content, { anchor: element, variant }); };
+  const hide = () => hideTip({ anchor: element, immediate: true });
+  element.addEventListener("pointerenter", show);
+  element.addEventListener("pointerleave", hide);
+  element.addEventListener("pointercancel", hide);
+  focusTarget.addEventListener("focus", show);
+  focusTarget.addEventListener("blur", hide);
+  return element;
 }
 
 /**
@@ -80,9 +124,9 @@ export function hint(element, text) {
   element.setAttribute("aria-description", text);
   const show = () => showTip(text, { anchor: element });
   element.addEventListener("pointerenter", show);
-  element.addEventListener("pointerleave", hideTip);
+  element.addEventListener("pointerleave", () => hideTip({ anchor: element }));
   element.addEventListener("focus", show);
-  element.addEventListener("blur", hideTip);
+  element.addEventListener("blur", () => hideTip({ anchor: element }));
   element.addEventListener("keydown", (event) => {
     if (event.key === "Escape") hideTip();
   });

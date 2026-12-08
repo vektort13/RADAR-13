@@ -29,6 +29,7 @@ import { attentionSummary } from "../feed.js";
 import { describeRecord, sourceName, sourceReasonLabel, sourceStateWord, stateWordKey } from "../sentences.js";
 import { mergeRecords, processNameResolver, scanEventsOffResolver } from "../store.js";
 import { CAPABILITY_ICON, icon, mark } from "../components/marks.js";
+import { identityParts } from "../components/identity-tip.js";
 import { segmented } from "../components/segmented.js";
 import { emptyState, loadingState } from "../components/states.js";
 import {
@@ -245,6 +246,11 @@ function rowItem(record, ctx) {
   const described = ctx.describe(record);
   const kind = category(described, t);
   const at = record.at?.utc_ms;
+  const say = h("button", {
+    class: "ev__say", type: "button", "aria-haspopup": "dialog",
+    dataset: { focusKey: `hist:${record.seq}` }, on: { click: () => ctx.openRecord(record.seq) },
+  });
+  say.append(identityParts(described.sentence, { record, t, focusTarget: say }));
   // integrity not verified: a problem, but the source observed — the solid problem line, not the hatch
   const integrity = described.variant === "source_state_changed.integrity_unverified" ? "is-integrity" : null;
   return h("li", { class: ["ev", "hist-ev", `s-${described.state}`, integrity], dataset: { seq: record.seq } },
@@ -256,10 +262,7 @@ function rowItem(record, ctx) {
         mark(described.state, { size: 14 }),
         h("span", { class: "sword" }, t(stateWordKey(described))),
         h("span", { class: "ev__cap" }, icon(kind.icon, { size: 14 }), kind.label)),
-      h("button", {
-        class: "ev__say", type: "button", "aria-haspopup": "dialog",
-        dataset: { focusKey: `hist:${record.seq}` }, on: { click: () => ctx.openRecord(record.seq) },
-      }, parts(described.sentence, { t })),
+      say,
       described.meta.length > 0
         ? h("details", { class: "event-details" },
           h("summary", { title: t("details") }, icon("info", { size: 14 }), h("span", { class: "sr" }, t("details"))),

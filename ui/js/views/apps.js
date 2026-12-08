@@ -36,6 +36,7 @@ import { CAPABILITIES, enforcementOf, isAnotherUser, MAX_RULES_PER_REPLY, pathCl
 import { describeRecord, signatureWording } from "../sentences.js";
 import { currentPolicyVersion, processNameResolver, recordBySeq } from "../store.js";
 import { signerMark } from "../components/identity.js";
+import { identityHint, identityParts } from "../components/identity-tip.js";
 import { CAPABILITY_ICON, icon, mark } from "../components/marks.js";
 import { segmented } from "../components/segmented.js";
 import { pageWindow, pager } from "../components/pager.js";
@@ -287,10 +288,10 @@ function appRow(row, ctx, index) {
           h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[row.category], { size: 20 })),
           h("div", { class: "ident__text" },
             h("div", { class: "ident__name" },
-              h("button", {
+              identityHint(h("button", {
                 class: "apps-row__name", type: "button", "aria-expanded": open ? "true" : "false", "aria-controls": open ? dosId : null,
                 dataset: { focusKey: `app:${row.key}` }, on: { click: () => ctx.toggle(row.key) },
-              }, extText(fileNameOf(app.path ?? row.key) || "?", { max: 40, t }), icon("chevron", { size: 14, class: "apps-row__chev" }))),
+              }, extText(fileNameOf(app.path ?? row.key) || "?", { max: 40, t }), icon("chevron", { size: 14, class: "apps-row__chev" })), app, { t, users: summary.running_users })),
             h("div", { class: "ident__line" },
               signerMark(app, t),
               rowPath(app.path, t)),
@@ -384,13 +385,15 @@ function dossier(row, ctx, id) {
   else {
     recent = h("ol", { class: "apps-recs" }, dos.records.map((record) => {
       const described = ctx.describe(record);
+      const say = h("button", {
+        class: "apps-rec__say", type: "button", "aria-haspopup": "dialog",
+        dataset: { focusKey: `rec:${record.seq}` }, on: { click: () => ctx.openRecord(record.seq) },
+      });
+      say.append(identityParts(described.sentence, { record, t, focusTarget: say }));
       return h("li", { class: ["apps-rec", `s-${described.state}`] },
         h("time", { class: "apps-rec__time" }, fmtMoment(record.at?.utc_ms, nowUtcMs)),
         mark(described.state, { size: 14 }),
-        h("button", {
-          class: "apps-rec__say", type: "button", "aria-haspopup": "dialog",
-          dataset: { focusKey: `rec:${record.seq}` }, on: { click: () => ctx.openRecord(record.seq) },
-        }, parts(described.sentence, { t })));
+        say);
     }));
   }
   const records = h("section", { class: "apps-dos__part apps-dos__part--wide", "aria-labelledby": `${id}-recs` },
@@ -536,7 +539,7 @@ function ruleCard(rule, ctx) {
       h("div", { class: "apps-rule__who" },
         h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[appCategory(ruleIdentity(rule, ctx.appsReply?.apps))], { size: 20 })),
         h("div", { class: "apps-rule__app" },
-          h("span", { class: "apps-rule__name" }, extText(rawName || "?", { max: 48, t })),
+          identityHint(h("span", { class: "apps-rule__name" }, extText(rawName || "?", { max: 48, t })), appOf ?? { path: rule.subject?.app }, { t }),
           appOf ? signerMark(appOf, t) : null,
           appOf ? h("div", { class: "ident__meta" }, fingerprint(appOf, t), executionUser(appOf, t)) : null,
           extText(appOf?.path ?? rule.subject?.app ?? "", { path: 64, class: "apps-rule__path", t }))),

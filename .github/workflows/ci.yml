@@ -48,6 +48,10 @@ jobs:
         run: npm run ui:reconnect
       - name: Popup recovery
         run: npm run ui:popup-retries
+      - name: Decision button layout
+        run: npm run ui:decision-layout
+      - name: Program identity hints
+        run: npm run ui:identity-hints
       - name: Documentation
         run: npm run docs:check
       - name: Publication inventory

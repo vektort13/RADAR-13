@@ -20,6 +20,7 @@ import { fileNameOf, hasForeignLetters, safeText } from "../format.js";
 import { signatureWording } from "../sentences.js";
 import { icon } from "./marks.js";
 import { hint } from "./tooltip.js";
+import { identityHint } from "./identity-tip.js";
 
 // The identity tile shows a neutral program glyph, not letters taken from the
 // file name: a monogram of a look-alike name ("pаypal" with a Cyrillic а)
@@ -73,7 +74,7 @@ export function appIdentity(app, options) {
   return h("div", { class: ["ident", `cat--${appCategory(app)}`] },
     h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[appCategory(app)], { size: 20 })),
     h("div", { class: "ident__text" },
-      h("div", { class: "ident__name" }, extText(name || "?", { max: options.nameMax ?? 40, t })),
+      h("div", { class: "ident__name" }, identityHint(extText(name || "?", { max: options.nameMax ?? 40, t }), app, { t })),
       h("div", { class: "ident__line" },
         signerMark(app, t),
         extText(app.path ?? "", { path: options.pathMax ?? 40, class: "ident__path", t })),

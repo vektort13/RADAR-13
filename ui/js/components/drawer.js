@@ -35,6 +35,7 @@ import {
 } from "../sentences.js";
 import { processNameResolver, recordBySeq, scanEventsOffResolver } from "../store.js";
 import { signerMark } from "./identity.js";
+import { identityParts } from "./identity-tip.js";
 import { appCategory } from "../app-groups.js";
 import { categoryBadge, executionUser, fingerprint, trustBadge } from "./app-groups.js";
 import { icon, mark } from "./marks.js";
@@ -366,7 +367,7 @@ export function createDrawer(container, app) {
         h("span", { class: "tok" }, `${t("drawer.kicker")} ${t("drawer.seq", { seq: String(record.seq) })}`),
         h("button", { class: "iconbtn", type: "button", "aria-label": t("drawer.close"), on: { click: close } }, icon("close", { size: 18 }))),
       h("div", { class: "drawer__head" },
-        h("h2", { class: "drawer__title", id: titleId, tabindex: "-1" }, parts(described.sentence, { t })),
+        h("h2", { class: "drawer__title", id: titleId, tabindex: "-1" }, identityParts(described.sentence, { record, t })),
         described.meta.length > 0
           ? h("p", { class: "drawer__meta" }, described.meta.map((fragment, index) => [index > 0 ? " · " : "", parts(fragment, { t })]))
           : null,

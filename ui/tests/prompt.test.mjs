@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compactOfferText, promptDetailChunks } from "../js/components/prompt.js";
+import { compactOfferText, partitionPromptChoices, promptDetailChunks } from "../js/components/prompt.js";
 import { createTranslator } from "../js/i18n/index.js";
 import { fmtMoment } from "../js/format.js";
 
@@ -75,4 +75,40 @@ test("detail pagination has a finite page size for invalid optional limits", () 
   const bounded = promptDetailChunks(boundarySpace, 24);
   assert.equal(bounded.join(""), boundarySpace);
   assert.ok(bounded.every((page) => [...page].length <= 24));
+});
+
+test("decision pages fit whole buttons at exact width boundaries and keep at most four choices", () => {
+  assert.deepEqual(partitionPromptChoices([100, 100, 100], 314, 7), [[0, 1, 2]]);
+  assert.deepEqual(partitionPromptChoices([100, 100, 100], 313, 7), [[0, 1], [2]]);
+  assert.deepEqual(partitionPromptChoices([10, 10, 10, 10, 10], 1000), [[0, 1, 2, 3], [4]]);
+  assert.deepEqual(partitionPromptChoices([600, 80], 400), [[0], [1]]);
+  assert.deepEqual(partitionPromptChoices([], 400), [[]]);
+});
+
+test("resizing decision pages preserves service order, original indices and complete request fields", () => {
+  const prompt = {
+    seq: 73, nonce: "same-question", subject: { hash: "original-app", user: "account-1" },
+    offers: [
+      { capability: "clip.read", decision: "allow", term: { type: "until_reboot", boot: "original-boot" } },
+      { capability: "clip.read", decision: "allow", term: forever },
+      { capability: "net", decision: "deny", term: forever },
+      { capability: "screen", decision: "allow", term: { type: "until_reboot", boot: "original-boot" } },
+      { capability: "remote", decision: "allow", term: until },
+      { capability: "kbd.poll", decision: "ask", term: forever },
+    ],
+  };
+  const original = structuredClone(prompt);
+  const widths = [131, 131, 135, 165, 174, 103];
+  const expected = prompt.offers.map((offer, index) => ({ index, seq: prompt.seq, nonce: prompt.nonce, subject: prompt.subject, ...offer }));
+  for (const width of [410, 362, 560, 300, 410]) {
+    const pages = partitionPromptChoices(widths, width);
+    const commands = pages.flatMap((page) => page.map((index) => ({ index, seq: prompt.seq, nonce: prompt.nonce, subject: prompt.subject, ...prompt.offers[index] })));
+    assert.deepEqual(commands, expected);
+    assert.deepEqual(pages.flat(), [0, 1, 2, 3, 4, 5]);
+    for (const page of pages) {
+      assert.ok(page.length <= 4);
+      assert.ok(page.length === 1 || page.reduce((sum, index) => sum + widths[index], 0) + 7 * (page.length - 1) <= width);
+    }
+  }
+  assert.deepEqual(prompt, original);
 });

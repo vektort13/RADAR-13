@@ -79,10 +79,49 @@ export function inspectPopup() {
   const actions = [...document.querySelectorAll(".pcard__actions .pcard__choice")].filter(visible);
   const tops = new Set(actions.map((el) => Math.round(el.getBoundingClientRect().top)));
   if (tops.size > 1) problems.push("decision buttons wrap to more than one row");
+  const orderedActions = [...actions].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  for (let index = 1; index < orderedActions.length; index++) {
+    if (orderedActions[index - 1].getBoundingClientRect().right > orderedActions[index].getBoundingClientRect().left + 1) problems.push("decision button targets overlap");
+  }
   for (const el of actions) {
     const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const content = {
+      left: box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+      right: box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
+      top: box.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop),
+      bottom: box.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom),
+    };
+    const row = el.closest(".pcard__actions").getBoundingClientRect();
+    if (box.left < row.left - 1 || box.right > row.right + 1 || box.top < row.top - 1 || box.bottom > row.bottom + 1) problems.push(`decision button outside its row: ${el.textContent}`);
+    const lineTops = new Map([...el.querySelectorAll(".pcard__choice-label, .pcard__choice-term")].map((line) => [line, []]));
+    for (const line of lineTops.keys()) {
+      if (!["nowrap", "pre"].includes(getComputedStyle(line).whiteSpace)) problems.push(`decision text permits wrapping: ${line.textContent.trim()}`);
+    }
+    // Inline spans have no useful clientWidth; measure every rendered text fragment.
+    // An inherited nowrap can spill into a neighbour while staying inside the viewport.
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim() || node.parentElement.closest("svg, .sr, .sr-only, .visually-hidden, [aria-hidden='true']")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const textBox of range.getClientRects()) {
+        if (textBox.width === 0 || textBox.height === 0) continue;
+        const line = node.parentElement.closest(".pcard__choice-label, .pcard__choice-term");
+        lineTops.get(line)?.push(textBox.top);
+        if (textBox.left < content.left - 1 || textBox.right > content.right + 1 || textBox.top < content.top - 1 || textBox.bottom > content.bottom + 1) problems.push(`decision text outside button content: ${node.textContent.trim()}`);
+      }
+    }
+    for (const [line, tops] of lineTops) {
+      if (tops.length && Math.max(...tops) - Math.min(...tops) > 1) problems.push(`decision text wraps to more than one line: ${line.textContent.trim()}`);
+    }
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     if (!hit || hit !== el && !el.contains(hit)) problems.push(`decision button covered: ${el.textContent}`);
+    if (!el.disabled) for (const x of [box.left + Math.min(4, box.width / 4), box.right - Math.min(4, box.width / 4)]) {
+      const edge = document.elementFromPoint(x, box.top + box.height / 2);
+      if (!edge || edge !== el && !el.contains(edge)) problems.push(`decision button edge covered: ${el.textContent}`);
+    }
   }
   if (/\[\[[^\]]+\]\]/.test(document.body.innerText)) problems.push("untranslated dictionary key");
   return { problems: [...new Set(problems)], document: { width: innerWidth, height: innerHeight, scrollWidth: root.scrollWidth, scrollHeight: root.scrollHeight }, seq: cards[0]?.dataset.seq ?? null,

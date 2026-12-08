@@ -12,6 +12,7 @@ import { fmtClock, fmtWeight } from "../format.js";
 import { recordTimeLabel, riskAlternatives, riskReasons, stateWordKey, unknownCodeParts } from "../sentences.js";
 import { CAPABILITY_ICON, icon, mark } from "./marks.js";
 import { hint } from "./tooltip.js";
+import { identityParts } from "./identity-tip.js";
 
 const MAX_REASONS = 4;
 
@@ -69,7 +70,8 @@ function buildRow(row, model, t) {
     class: "ev__say", type: "button", "aria-haspopup": "dialog",
     dataset: { focusKey: `ev:${row.seq}`, seq: row.seq },
     on: { click: () => model.onOpen(row.seq, row.count) },
-  }, parts(described.sentence, { t }));
+  });
+  say.append(identityParts(described.sentence, { record: row.record, t, focusTarget: say }));
   // integrity not verified: a problem, but the source observed — the solid problem line, not the hatch
   const integrity = described.variant === "source_state_changed.integrity_unverified" ? "is-integrity" : null;
   const item = h("li", { class: ["ev", `s-${described.state}`, integrity], id: `ev-${row.seq}`, dataset: { seq: row.seq } },
