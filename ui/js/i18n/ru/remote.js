@@ -3,6 +3,16 @@
 
 export default {
   "remote.title": "Удалённый доступ и сеть",
+  "remote.tab.sessions": "Сеансы",
+  "remote.tab.network": "Сеть",
+  "remote.tab.inbound": "Входящие",
+  "remote.health.details": "Датчики и возможности",
+  "remote.health.lost": "потеряно событий: {n}",
+  "remote.sess.system": "Служебные сеансы и ожидание подключений · {n}",
+  "remote.sess.system_table": "Служебные сеансы Windows",
+  "remote.sess.no_people": "В полученном списке нет пользовательских сеансов.",
+  "remote.sess.snapshot": "Последний известный список · {time}",
+  "remote.net.details": "Как применяются ограничения",
 
   // ---- цитроновое поле: подключён ли кто-то удалённо прямо сейчас
   "remote.what.kicker": "Удалённые подключения",

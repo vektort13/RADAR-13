@@ -98,6 +98,10 @@ try {
     await inspect("history");
     await route("#/remote", ".remote__main");
     await inspect("remote");
+    await click("remote-tab:network");
+    await inspect("network");
+    await click("remote-tab:inbound");
+    await inspect("inbound");
     await route("#/health", ".health-src");
     await inspect("health");
     await click("health-tab:coverage");
@@ -106,8 +110,10 @@ try {
     await inspect("capabilities");
     await route("#/settings", ".settings-card");
     await inspect("settings");
-    await click("settings-tab:controls");
-    await inspect("controls");
+    await click("settings-tab:notifications");
+    await inspect("notifications");
+    await click("settings-tab:advanced");
+    await inspect("advanced");
     await click("settings-tab:about");
     await inspect("about");
     const writes = (await takeSends(page)).filter((message) => !message.type.startsWith("get_"));

@@ -2,6 +2,15 @@
 
 export default {
   "overview.title": "Обзор",
+  "overview.summary.label": "События и наблюдение",
+  "overview.summary.hour": "за час",
+  "overview.summary.working": "Работают {n} из {total} источников",
+  "overview.summary.impaired": { one: "{n} источник требует внимания", few: "{n} источника требуют внимания", many: "{n} источников требуют внимания" },
+  "overview.minute.label": "Записи выбранной минуты",
+  "overview.minute.available": { one: "В загруженном журнале — {n} запись.", few: "В загруженном журнале — {n} записи.", many: "В загруженном журнале — {n} записей." },
+  "overview.minute.more": "Показаны последние 6.",
+  "overview.minute.empty": "В загруженной части журнала записей за эту минуту нет.",
+  "overview.act.key.coverage": "Интервалы наблюдения",
 
   // ---- ответ 1: что произошло
   "overview.what.kicker": "Внимание · за час",
@@ -115,7 +124,7 @@ export default {
   "overview.act.svc.down.noreason": "Служба не работала с {from} до {to}.",
   "overview.act.key.now": "сейчас",
   "overview.act.key.pin": "запись из ленты ниже",
-  "overview.act.aria": "Активность за последние {minutes} минут, по минутам. {total}. {gaps} Стрелки влево и вправо переходят по минутам.",
+  "overview.act.aria": "Активность за последние {minutes} минут, по минутам. {total}. {gaps} Стрелки влево и вправо переходят по минутам. Enter открывает записи выбранной минуты.",
   "overview.act.aria.gaps": "Есть интервалы без наблюдения.",
   "overview.act.aria.nogaps": "Наблюдение шло весь период.",
   "overview.act.aria.nogaps.since": "С начала журнала наблюдение не прерывалось.",

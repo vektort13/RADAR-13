@@ -350,6 +350,7 @@ export function createActivityChart(host, handlers = {}) {
   }
 
   plot.addEventListener("keydown", (event) => {
+    if (event.target !== plot || event.defaultPrevented) return;
     if (!props?.model || props.view !== "chart") return;
     const count = props.model.buckets.length;
     const start = active >= 0 ? active : Math.max(0, lastCompleteIndex(props.model));
@@ -358,6 +359,12 @@ export function createActivityChart(host, handlers = {}) {
     else if (event.key === "ArrowRight") next = active < 0 ? start : start + 1;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = count - 1;
+    else if (event.key === "Enter" && active >= 0) {
+      event.preventDefault();
+      const bucket = props.model.buckets[active];
+      if (!bucket.future) handlers.onMinute?.(bucket);
+      return;
+    }
     else if (event.key === "Escape") {
       clearActive();
       return;
@@ -399,7 +406,13 @@ export function createActivityChart(host, handlers = {}) {
         items.push(h("span", { class: "act__key" }, h("i", { class: "act__sw act__sw--narrowed" }), t("overview.act.key.stopped")));
       }
     }
-    if (props.pins.length > 0) items.push(h("span", { class: "act__key" }, h("span", { class: "pin", "aria-hidden": "true" }, "1"), t("overview.act.key.pin")));
+    if (!props.details && items.length > 2) {
+      const coverageKeys = items.splice(2);
+      items.push(h("details", { class: "act__coverage-key" },
+        h("summary", null, h("i", { class: "act__sw act__sw--soft" }), t("overview.act.key.coverage")),
+        h("div", { class: "act__coverage-items" }, coverageKeys)));
+    }
+    if (props.details && props.pins.length > 0) items.push(h("span", { class: "act__key" }, h("span", { class: "pin", "aria-hidden": "true" }, "1"), t("overview.act.key.pin")));
     if (!status.fresh && typeof status.ageMs === "number") {
       items.push(h("span", { class: "act__key s-unknown" }, mark("unknown", { size: 14 }), t("overview.act.silent", { time: fmtClock(nowUtcMs - status.ageMs) })));
     }
@@ -680,6 +693,12 @@ export function createActivityChart(host, handlers = {}) {
       setActive(Math.floor((event.clientX - rect.left - plotL) / slot), { x: event.clientX, y: event.clientY });
     });
     hit.addEventListener("pointerleave", () => { if (!byKeyboard) clearActive(); });
+    hit.addEventListener("click", (event) => {
+      const rect = svg.getBoundingClientRect();
+      const index = Math.max(0, Math.min(model.buckets.length - 1, Math.floor((event.clientX - rect.left - plotL) / slot)));
+      const bucket = model.buckets[index];
+      if (!bucket.future) { clearActive(); handlers.onMinute?.(bucket); }
+    });
 
     // pins: a numbered box on the rail, a stem to its minute, the state mark on its lane
     const pinLayer = s("g", null);

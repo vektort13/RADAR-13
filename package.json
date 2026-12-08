@@ -18,6 +18,9 @@
     "ui:popup-retries": "node tools/ui/verify-popup-retries.mjs",
     "ui:decision-layout": "node tools/ui/verify-prompt-buttons.mjs --scales 100,200 --scene busy --no-shots",
     "ui:identity-hints": "node tools/ui/verify-identity-hints.mjs",
+    "ui:apps": "node tools/ui/verify-apps-browser.mjs",
+    "ui:history": "node tools/ui/verify-history.mjs",
+    "ui:overview": "node tools/ui/verify-overview-browser.mjs",
     "ui:test": "node --test \"ui/tests/**/*.test.mjs\"",
     "ui:contrast": "node tools/ui/contrast.mjs"
   },

@@ -3,6 +3,14 @@
 
 export default {
   "history.title": "History",
+  "history.details": "Journal status",
+  "history.status.verified": "Chain verified",
+  "history.status.unknown": "Journal verification unknown",
+  "history.gaps.pending": "Monitoring intervals are not confirmed yet.",
+  "history.f.more": "More filters",
+  "history.loaded.short": { one: "{n} record", other: "{n} records" },
+  "history.loaded.cached": "Offline · saved records",
+  "history.loaded.show_service": "Service records: {n} · show",
 
   // ---- the citron field: what happened in the last 24 hours
   "history.what.label": "What happened in the last 24 hours",
@@ -95,9 +103,9 @@ export default {
 
   // ---- what is not being observed right now
   "history.now.label": "Not observed right now",
-  "history.now.gap": "Now: the “{source}” source — {state} since {time}. While this lasts, the journal has no records from it.",
-  "history.now.unknown": "What is happening now is unknown: the service has not confirmed its state for {age}, since {time}. New records may not arrive.",
-  "history.now.unknown.noage": "What is happening now is unknown: no confirmation from the service.",
+  "history.now.gap": "“{source}”: {state} since {time}.",
+  "history.now.unknown": "No service confirmation for {age}, since {time}.",
+  "history.now.unknown.noage": "No confirmation from the service.",
 
   // ---- how much is shown
   "history.loaded": { one: "Showing {n} record, the oldest from {time}.", other: "Showing {n} records, the oldest from {time}." },

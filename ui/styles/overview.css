@@ -20,6 +20,28 @@
   grid-template-columns: minmax(0, var(--field-max)) minmax(0, var(--field-max)) minmax(var(--side-fluid), 1fr);
   align-items: stretch;
 }
+
+/* The overview gives events and observation one compact, separate summary. */
+.app .overview-summary { padding: 12px 16px; background: var(--paper); border: var(--rule-hair); border-radius: 10px; }
+.app .overview-summary__row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; }
+.app .overview-summary__count, .app .overview-summary__health { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.app .overview-summary__count > .mark { color: var(--s-text); flex: none; }
+.app .overview-summary__count strong { font-weight: 650; font-variant-numeric: tabular-nums; }
+.app .overview-summary__health { color: var(--s-text); font-size: 13px; }
+.app .overview-summary__health:hover { text-decoration: underline; text-underline-offset: 3px; }
+.app .overview-summary__period { font-size: 12px; color: var(--n-600); }
+.app .overview-summary__notes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 10px; font-size: 12px; color: var(--n-600); }
+.app .overview-summary__issue, .app .overview-summary__pending { display: inline-flex; align-items: center; gap: 6px; color: var(--s-text, var(--cobalt-text)); }
+.app .overview-summary__issue:hover, .app .overview-summary__pending:hover { text-decoration: underline; }
+.app .overview-groups { min-width: 0; }
+.app .category-menu { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: var(--rule-hair); border-radius: 8px; color: var(--category, var(--n-700)); cursor: pointer; list-style: none; }
+.app .category-menu::-webkit-details-marker { display: none; }
+.app .overview-groups[open] .category-menu { background: var(--cobalt-soft); }
+.app .overview-groups[open] .category-filter { margin-top: 10px; }
+@media (max-width: 760px) {
+  .app .overview-summary { padding: 10px 12px; }
+  .app .overview-summary__row { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
 .ov__top > :last-child { max-width: calc(var(--side-w) + 200px); }
 .ov__main { min-width: 0; padding-bottom: var(--s-16); }
 .ov__slot { display: grid; min-width: 0; }

@@ -29,8 +29,9 @@ try {
   await takeSends(page);
   await click("settings-density:compact");
   await click("settings:clock");
-  await click("settings:hashes");
   await click("settings:motion");
+  await click("settings-tab:advanced");
+  await click("settings:hashes");
   await click("settings-period:15");
   await click("settings:graphDetails");
   await page.waitForFunction(() => document.body.classList.contains("is-compact") && document.querySelector(".masthead .clock"));
@@ -51,13 +52,14 @@ try {
   assert.ok(await page.$eval(".orbit-radar__sweep", (el) => parseFloat(getComputedStyle(el).animationDuration) < .01));
   const messages = await takeSends(page);
   assert.deepEqual(messages.filter((m) => !["get_events", "get_activity", "get_apps", "get_rules", "get_sessions"].includes(m.type)), [], "appearance and Easter eggs must not mutate the service");
-  await click("settings-tab:appearance");
+  await click("settings-tab:advanced");
   await click("settings-reset");
   await page.waitForFunction(() => !document.body.classList.contains("is-compact"));
+  await click("settings-tab:appearance");
   await click("settings-language:en");
   await page.waitForFunction(() => document.documentElement.lang === "en");
-  await click("settings-tab:controls");
-  await click("settings-link:rules");
+  assert.equal(await page.$('[data-focus-key="settings-tab:controls"]'), null, "settings do not duplicate primary navigation");
+  await page.evaluate(() => { location.hash = "#/apps?tab=rules"; });
   await page.waitForSelector('[data-focus-key="apps-tab:rules"][aria-checked="true"]');
   assert.equal(await page.$eval('[aria-labelledby="apps-list-title"]', (el) => el.hidden), true);
   assert.equal(await page.$eval('[aria-labelledby="apps-rules-title"]', (el) => el.hidden), false);
@@ -154,5 +156,5 @@ try {
   assert.ok(await denied.$eval("body", (el) => el.classList.contains("is-compact")));
   await denied.close();
   assert.deepEqual(errors, []);
-  console.log("Orbit: preferences persistence/recovery/reset/storage denial, default graph, RU/EN, rules and diagnostics navigation, 2 Easter eggs, reduced motion, 4 narrow widths, table and 769-program pagination and absence of service mutations passed.");
+  console.log("Orbit: grouped preferences persistence/recovery/reset/storage denial, default graph, RU/EN, rules and diagnostics navigation, 2 Easter eggs, reduced motion, 4 narrow widths, table and 769-program pagination and absence of service mutations passed.");
 } finally { await browser.close(); await server.close(); }

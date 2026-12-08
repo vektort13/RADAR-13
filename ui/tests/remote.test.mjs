@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  attemptOf, canonicalRemote, gapSpans, groupAttempts, isServicesSession, mergeSpans, networkModel, normalizeSession, personSessions, portSweeps,
+  attemptOf, canonicalRemote, gapSpans, groupAttempts, groupSessions, isServicesSession, mergeSpans, networkModel, normalizeSession, personSessions, portSweeps,
   REMOTE_SOURCES, sessionLanes, sessionsAreCurrent, sessionsOf, sessionStatement, sortSessions, SWEEP_DISTINCT_PORTS, SWEEP_REALERT_MS,
   SWEEP_WINDOW_MS,
 } from "../js/views/remote-model.js";
@@ -45,6 +45,18 @@ const sessionRecord = (seq, atUtcMs, session, state, remote = true) => ({
 const reply = (...sessions) => ({ type: "sessions", request: 1, sessions });
 const raw = (session, state, remote, extra = {}) => ({
   session, state, remote, station: null, user: null, client_name: null, client_address: null, ...extra,
+});
+
+test("session groups fold service/listener rows without hiding active or connected sessions", () => {
+  const sessions = sessionsOf(reply(raw(0, "disconnected", false), raw(1, "active", false), raw(2, "disconnected", true),
+    raw(3, "active", true), raw(65536, "listening", true)));
+  const groups = groupSessions(sessions);
+  assert.deepEqual(groups.people.map((session) => session.session), [3, 2, 1]);
+  assert.deepEqual(groups.system.map((session) => session.session), [0, 65536]);
+  const unusual = groupSessions(sessionsOf(reply(raw(0, "active", false), raw(65536, "connected", true))));
+  assert.equal(unusual.system.length, 0, "a session labelled active or connected must stay visible regardless of its id");
+  assert.equal(unusual.people.length, 2);
+  assert.deepEqual(groupSessions(null), { people: [], system: [] });
 });
 
 // ---------------------------------------------------------------- sessions

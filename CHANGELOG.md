@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.6](https://github.com/vektort13/RADAR-13/releases/tag/v0.1.6) · 2026-12-08
+
+- A wider activity graph with selectable minutes and journal records on demand.
+- Compact program rows and a dedicated dossier with Activity, Rules and Identity tabs.
+- A visible question queue that keeps the main workspace available at every scale.
+- Focused session, network and incoming-traffic views.
+- Sensor problems first, with technical diagnostics available separately.
+- Organized appearance, notification and advanced settings, in English and Russian.
+- Clearer typography and adaptive layouts for Windows display scaling.
+
 ## [0.1.0](https://github.com/vektort13/RADAR-13/releases/tag/v0.1.0) · 2026-12-07
 
 First public release of RADAR-13 by **Vektor T13**.

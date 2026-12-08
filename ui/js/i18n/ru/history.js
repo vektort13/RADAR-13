@@ -3,6 +3,14 @@
 
 export default {
   "history.title": "История",
+  "history.details": "Состояние журнала",
+  "history.status.verified": "Цепочка проверена",
+  "history.status.unknown": "Проверка журнала неизвестна",
+  "history.gaps.pending": "Промежутки наблюдения пока не подтверждены.",
+  "history.f.more": "Ещё фильтры",
+  "history.loaded.short": { one: "{n} запись", few: "{n} записи", many: "{n} записей", other: "{n} записи" },
+  "history.loaded.cached": "Нет связи · сохранённые записи",
+  "history.loaded.show_service": "Служебные: {n} · показать",
 
   // ---- the citron field: what happened in the last 24 hours
   "history.what.label": "Что произошло за последние 24 часа",
@@ -96,9 +104,9 @@ export default {
 
   // ---- what is not being observed right now
   "history.now.label": "Сейчас не наблюдается",
-  "history.now.gap": "Сейчас: источник «{source}» — {state} с {time}. Пока это так, его записей в журнале нет.",
-  "history.now.unknown": "Что происходит сейчас, неизвестно: служба не подтверждала состояние {age}, с {time}. Новые записи могут не прийти.",
-  "history.now.unknown.noage": "Что происходит сейчас, неизвестно: подтверждения от службы нет.",
+  "history.now.gap": "«{source}»: {state} с {time}.",
+  "history.now.unknown": "Нет подтверждения от службы {age}, с {time}.",
+  "history.now.unknown.noage": "Нет подтверждения от службы.",
 
   // ---- how much is shown
   "history.loaded": { one: "Показана {n} запись, старейшая — от {time}.", few: "Показано {n} записи, старейшая — от {time}.", many: "Показано {n} записей, старейшая — от {time}." },

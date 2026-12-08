@@ -1,0 +1,14 @@
+/* Settings groups share the presentation controls defined in orbit.css. */
+.settings-head { margin-bottom: 16px; }
+.settings > .seg { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 16px; }
+.settings > .seg .seg__opt { white-space: nowrap; }
+.settings-card .settings-row:last-child { border-bottom: 0; }
+.settings-note { display: flex; align-items: flex-start; gap: 10px; padding: 20px 0; color: var(--n-700); font-size: 14px; line-height: 1.5; }
+.settings-note .ico { flex: none; margin-top: 2px; color: var(--cobalt-text); }
+.settings-card__foot .btn { white-space: normal; text-align: left; }
+@media (max-width: 760px) {
+  .settings > .seg { width: 100%; }
+  .settings > .seg .seg__opt { flex: 1 1 auto; justify-content: center; }
+  .settings-row .language-switch { flex-wrap: wrap; }
+  .settings-row > .seg { flex-shrink: 1; }
+}

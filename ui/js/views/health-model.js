@@ -92,6 +92,17 @@ export function sourceLedger(state, status) {
   });
 }
 
+/** Keep losses and unconfirmed states visible; a deliberate narrowing is shown separately. */
+export function groupSources(rows) {
+  const attention = [], narrowed = [], working = [];
+  for (const row of rows) {
+    if (!row.known || row.lost > 0 || row.state !== "working" && row.present !== "narrowed") attention.push(row);
+    else if (row.present === "narrowed") narrowed.push(row);
+    else working.push(row);
+  }
+  return { attention, narrowed, working };
+}
+
 // ---------------------------------------------------------------- coverage of the last hour
 
 /**

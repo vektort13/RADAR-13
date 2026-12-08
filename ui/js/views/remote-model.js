@@ -99,6 +99,16 @@ export function personSessions(sessions) {
   return (sessions ?? []).filter((session) => !isServicesSession(session) && !isListener(session));
 }
 
+/** Service/listener rows fold away, but an active or connected session always stays visible. */
+export function groupSessions(sessions) {
+  const people = [], system = [];
+  for (const session of sessions ?? []) {
+    const connected = session.state === "active" || session.state === "connected";
+    (connected || !isServicesSession(session) && !isListener(session) ? people : system).push(session);
+  }
+  return { people, system };
+}
+
 /** Order of the sessions table: active remote first, then other remote, then local, listeners last. */
 export function sortSessions(sessions) {
   const rank = (session) => (isRemoteActive(session) ? 0 : isListener(session) ? 3 : session.remote ? 1 : 2);

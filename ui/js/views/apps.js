@@ -1,15 +1,9 @@
 // RADAR-13 · view 02 «Приложения и правила».
 //
-// Top band, the Overview's skeleton (.ov__top): two answers that are never
-// merged — citron, how many programs need attention; cobalt, the policy mode
-// with the rules counted by decision — and, in the paper column, what a deny
-// can actually do per capability (the heartbeat's enforcement).
-// Below, in the column the prompt cards never cover:
-//   Программы   the get_apps reply: name, signature, location, a compact
-//               matrix of what each program did (count and last use per
-//               capability), running instances and the highest recent risk.
-//               A row opens its dossier in place: identity, activity, its
-//               rules and the recent records (get_events, filter.app).
+// Counts, attention and the policy mode share a compact status line.
+// Program rows keep the name, publisher, group, last activity and one status.
+// Selecting a program opens one dossier with activity, rules and identity;
+// returning preserves the list filters, page and focused row.
 //   Правила     the get_rules reply: decision and capability, what the rule
 //               can actually do (from the heartbeat's enforcement: a deny on a
 //               capability that cannot be stopped is "always warn", never
@@ -27,10 +21,10 @@ import * as clock from "../clock.js";
 import { enterMotion } from "../motion.js";
 import { APP_CATEGORIES, CATEGORY_ICON, appCategory, categoryCounts, grouped, ruleIdentity } from "../app-groups.js";
 import { categoryBadge, categoryFilter, executionUser, fingerprint, trustBadge } from "../components/app-groups.js";
-import { announce, extText, figure, h, mount, parts, renderIfChanged, setVar } from "../dom.js";
+import { announce, extText, h, mount, parts, renderIfChanged } from "../dom.js";
 import { ext } from "../i18n/index.js";
 import {
-  fileNameOf, fmtAge, fmtClock, fmtCountdown, fmtDateTime, fmtHash, fmtInt, fmtMoment, safeText, sameDay, shortHash,
+  fileNameOf, fmtAge, fmtClock, fmtCountdown, fmtDateTime, fmtHash, fmtInt, fmtMoment, safeText, shortHash,
 } from "../format.js";
 import { CAPABILITIES, enforcementOf, isAnotherUser, MAX_RULES_PER_REPLY, pathClassUserWritable, riskRank } from "../model.js";
 import { describeRecord, signatureWording } from "../sentences.js";
@@ -41,12 +35,11 @@ import { CAPABILITY_ICON, icon, mark } from "../components/marks.js";
 import { segmented } from "../components/segmented.js";
 import { pageWindow, pager } from "../components/pager.js";
 import { emptyState, loadingState } from "../components/states.js";
-import { table } from "../components/table.js";
 import { hint } from "../components/tooltip.js";
 import { toast } from "../components/toast.js";
 import {
-  activityByCapability, activityLevel, appOfRule, appRows, appsHash, bindingOf, compactCount, matrixColumns, matrixFamilies,
-  parseAppsHash, revokedReach, revokeGate, revokeNeedsAdmin, revokeOutcome, ruleCounts, ruleEffect, ruleReach, rulesComplete, sortRules,
+  activityByCapability, appOfRule, appRows, appsHash, bindingOf,
+  parseAppsHash, revokedReach, revokeGate, revokeNeedsAdmin, revokeOutcome, ruleEffect, ruleReach, rulesComplete, sortRules,
   termState,
 } from "./apps-model.js";
 import { historyHash } from "./history-model.js";
@@ -81,57 +74,26 @@ function pathClassWord(pathClass, t) {
   return t.has(`pathclass.${pathClass}`) ? t(`pathclass.${pathClass}`) : t("pathclass.unknown");
 }
 
-/** "14:05" today, "05.12" on another day: what fits a matrix cell. */
-function cellTime(utcMs, nowUtcMs) {
-  if (typeof utcMs !== "number") return "";
-  if (sameDay(utcMs, nowUtcMs)) return fmtClock(utcMs, { seconds: false });
-  return fmtMoment(utcMs, nowUtcMs).split(" ")[0];
-}
-
-/** "47 с назад, в 14:12:15" for the unknown presentation. */
+/** Time of the last confirmed state, retained when current data is unknown. */
 function agedText(status, nowUtcMs, t) {
   return typeof status.ageMs === "number" ? t("apps.aged", { age: fmtAge(status.ageMs, t), time: fmtClock(nowUtcMs - status.ageMs) }) : t("apps.aged.none");
 }
 
 // ---------------------------------------------------------------- top band
 
-/**
- * The citron field: how many programs need attention (a suspicion in what was
- * observed, or a question still open). Never merged with the policy field.
- */
-function buildWhat(ctx) {
-  const { t, status, nowUtcMs, appsReply, counts, prompts, load } = ctx;
-  const chips = [];
-  if (appsReply) chips.push(h("li", { class: ["chip", counts.all === 0 ? "is-zero" : null] }, icon("process", { size: 14 }), t("apps.sum.apps", { n: counts.all })));
-  if ((appsReply && status.fresh) || prompts > 0) {
-    chips.push(h("li", { class: ["chip", prompts === 0 ? "is-zero" : null] }, icon("clock", { size: 14 }), t("apps.sum.prompts", { n: prompts })));
-  }
-  if (!status.fresh || !appsReply) {
-    const say = !appsReply && load.apps === "failed" ? t("apps.what.failed.say")
-      : !appsReply && status.fresh ? t("apps.what.loading.say") : t("apps.what.unknown.say");
-    const note = !appsReply && status.fresh ? t(load.apps === "failed" ? "apps.what.failed.note" : "apps.what.loading.note")
-      : [appsReply && load.appsAt !== null ? t("apps.what.unknown.last", { n: counts.attention, time: fmtClock(load.appsAt) }) : null, agedText(status, nowUtcMs, t)]
-        .filter(Boolean).join(" ");
-    return h("article", { class: "ans ans--unknown s-unknown apps-what", "aria-label": t("apps.what.label") },
-      h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("apps.what.kicker")), h("span", { class: "ans__win" }, t("state.unknown"))),
-      h("div", { class: "ans__main" },
-        h("p", { class: "ans__num", "aria-hidden": "true" }, "?"),
-        h("div", { class: "ans__text" },
-          h("h2", { class: "ans__say" }, say),
-          h("p", { class: "ans__note" }, note))),
-      h("ul", { class: "ans__chips" }, chips));
-  }
-  const n = counts.attention;
-  return h("article", { class: "ans ans--what apps-what", "aria-label": t("apps.what.label") },
-    h("header", { class: "ans__head" },
-      h("span", { class: "kicker" }, t("apps.what.kicker")),
-      load.appsAt !== null ? h("span", { class: "ans__win" }, t("apps.what.at", { time: fmtClock(load.appsAt) })) : null),
-    h("div", { class: "ans__main" },
-      h("p", { class: "ans__num", "aria-hidden": "true" }, figure(fmtInt(n, t.locale))),
-      h("div", { class: "ans__text" },
-        h("h2", { class: "ans__say" }, n > 0 ? [h("span", { class: "sr" }, `${n} `), t("apps.what.say", { n })] : t("apps.what.none")),
-        h("p", { class: "ans__note" }, t("apps.what.note")))),
-    h("ul", { class: "ans__chips" }, chips));
+/** Counts and policy are separate facts in one compact status line. */
+function buildSummary(ctx) {
+  const { t, status, nowUtcMs, appsReply, counts, heartbeat, load } = ctx;
+  const known = status.fresh && appsReply;
+  return h("div", { class: "apps-summary", "aria-label": t("apps.what.label") },
+    h("span", { class: "apps-summary__count" }, icon("process", { size: 16 }),
+      appsReply ? [h("span", { class: "apps-summary__full" }, t("apps.sum.apps", { n: counts.all })), h("span", { class: "apps-summary__short" }, t("apps.compact.count", { n: counts.all }))]
+        : t(load.apps === "failed" ? "apps.what.failed.say" : load.apps === "loading" ? "apps.what.loading.say" : "apps.list.title")),
+    h("span", { class: ["apps-summary__attention", known && counts.attention > 0 ? "s-attention" : null] },
+      known ? [h("span", { class: "apps-summary__full" }, t("apps.compact.attention", { n: counts.attention })), h("span", { class: "apps-summary__short" }, t("apps.compact.attention.short", { n: counts.attention }))] : t("apps.compact.unknown")),
+    h("span", { class: "apps-summary__mode" },
+      status.fresh && heartbeat ? [h("span", { class: "apps-summary__full" }, t("apps.compact.mode", { mode: modeWord(heartbeat.mode, t) })), h("span", { class: "apps-summary__short" }, modeWord(heartbeat.mode, t))] : t("apps.mode.unknown.say")),
+    !status.fresh ? h("span", { class: "apps-summary__age" }, agedText(status, nowUtcMs, t)) : null);
 }
 
 // Capabilities that share one enforcement are named by their family when the whole family is there.
@@ -176,45 +138,6 @@ function buildCan(ctx) {
   return [head, h("ul", { class: "apps-can__list", "aria-labelledby": "apps-can-title" }, items)];
 }
 
-function ruleSegs(rules, t) {
-  // a list whose later page did not arrive gives lower bounds, written «≥»
-  const counts = rules ? ruleCounts(rules.rules, rulesComplete(rules)) : null;
-  return h("ol", { class: "ans__segs apps-mode__segs", "aria-label": t("apps.mode.segs") },
-    DECISIONS.map((decision) => h("li", { class: "apps-mode__seg" },
-      h("b", null, counts ? `${counts.atLeast ? "≥ " : ""}${fmtInt(counts[decision], t.locale)}` : "—"),
-      h("span", null, t(`apps.mode.seg.${decision}`, { n: counts ? counts[decision] : 0 })))));
-}
-
-function buildMode(ctx) {
-  const { t, status, heartbeat, rules, nowUtcMs } = ctx;
-  if (!status.fresh || !heartbeat) {
-    const lastMode = heartbeat?.mode ?? rules?.mode ?? null;
-    return h("article", { class: "ans ans--unknown s-unknown apps-mode", "aria-label": t("apps.mode.label") },
-      h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("apps.mode.kicker")), h("span", { class: "ans__win" }, t("state.unknown"))),
-      h("div", { class: "ans__main" },
-        h("p", { class: "ans__num", "aria-hidden": "true" }, "?"),
-        h("div", { class: "ans__text" },
-          h("h2", { class: "ans__say" }, t("apps.mode.unknown.say")),
-          h("p", { class: "ans__note" },
-            lastMode ? t("apps.mode.unknown.last", { mode: modeWord(lastMode, t) }) : t("apps.mode.unknown.none"), " ",
-            agedText(status, nowUtcMs, t)))),
-      ruleSegs(rules, t));
-  }
-  const mode = heartbeat.mode;
-  const known = t.has(`apps.mode.word.${mode}`);
-  return h("article", { class: "ans ans--how on-cobalt apps-mode", "aria-label": t("apps.mode.label") },
-    h("header", { class: "ans__head" },
-      h("span", { class: "kicker" }, t("apps.mode.kicker")),
-      // the policy version is an internal counter: it is named with the rules list's reply and in view 05's identifiers
-      h("span", { class: "ans__win" }, t("overview.how.now"))),
-    h("div", { class: "ans__main" },
-      h("p", { class: "apps-mode__word" }, known ? t(`apps.mode.word.${mode}`) : h("span", { class: "tok" }, safeText(String(mode), { max: 32 }))),
-      h("div", { class: "ans__text" },
-        h("h2", { class: "ans__say" }, known ? t(`apps.mode.say.${mode}`) : t("apps.mode.say.unknown")),
-        h("p", { class: "ans__note" }, known ? t(`apps.mode.note.${mode}`) : t("apps.mode.note.unknown")))),
-    ruleSegs(rules, t));
-}
-
 // ---------------------------------------------------------------- program list
 
 function riskNode(risk, t) {
@@ -227,87 +150,30 @@ function riskNode(risk, t) {
     h("span", { class: "apps-risk__score" }, t("apps.risk.score", { score: String(risk.score) })));
 }
 
-function familyLabel(family, t) {
-  if (t.has(`apps.mx.fam.${family}`)) return t(`apps.mx.fam.${family}`);
-  return t.has(`cap.short.${family}`) ? t(`cap.short.${family}`) : safeText(String(family), { max: 16 });
-}
-
-function matrixHead(families, t) {
-  return h("div", { class: "apps-mx apps-mx--head" }, families.map((family) => {
-    const group = h("div", { class: "apps-mx__fam" },
-      h("span", { class: "apps-mx__famname" }, familyLabel(family.family, t)),
-      family.columns.length > 1
-        ? family.columns.map((column) => h("span", { class: "apps-mx__sub" },
-          t.has(`apps.mx.col.${column.capability}`) ? t(`apps.mx.col.${column.capability}`) : ""))
-        : null);
-    setVar(group, "--n", family.columns.length);
-    return group;
-  }));
-}
-
-function matrixRow(row, families, ctx) {
-  const { t, nowUtcMs } = ctx;
-  const byCap = activityByCapability(row.summary);
-  const labels = [];
-  const groups = families.map((family) => {
-    const group = h("div", { class: "apps-mx__fam" }, family.columns.map((column) => {
-      const entry = byCap.get(column.capability) ?? null;
-      const count = entry?.count ?? 0;
-      const cap = capLabel(column.capability, t);
-      let label = count > 0
-        ? t("apps.mx.cell", { cap, n: count, time: fmtMoment(entry.last_utc_ms, nowUtcMs) })
-        : t("apps.mx.cell.none", { cap });
-      const here = row.rules.filter((rule) => rule.capability === column.capability);
-      if (here.length > 0) label += ` ${here.map((rule) => t("apps.mx.cell.rule", { id: String(rule.id), decision: decisionWord(rule.decision, t) })).join(" ")}`;
-      labels.push(label);
-      const cell = h("span", { class: ["apps-cell", `apps-cell--${activityLevel(count)}`, here.length > 0 ? "has-rule" : null] },
-        count > 0
-          ? [h("b", null, compactCount(count, t.locale)), h("small", null, cellTime(entry.last_utc_ms, nowUtcMs))]
-          : h("i", { class: "apps-cell__none" }, "·"));
-      return hint(cell, label);
-    }));
-    setVar(group, "--n", family.columns.length);
-    return group;
-  });
-  return h("div", { class: "apps-mx", role: "img", "aria-label": `${t("apps.mx.label")}: ${labels.join("; ")}` }, groups);
-}
-
-function appRow(row, ctx, index) {
-  const { t, nowUtcMs, families, ui } = ctx;
-  const summary = row.summary;
-  const app = summary.app;
-  const open = ui.open === row.key;
-  const dosId = `apps-dos-${index}`;
+function appRow(row, ctx) {
+  const { t, nowUtcMs, status } = ctx;
+  const summary = row.summary, app = summary.app;
+  const signature = signatureWording(app);
   const running = Number.isSafeInteger(summary.running_instances) ? summary.running_instances : 0;
-  const attentionLine = row.riskRank >= 2 || row.prompt;
-  return h("li", { class: ["apps-row", `cat--${row.category}`, open ? "is-open" : null, attentionLine ? "s-attention" : null], dataset: { key: row.key } },
-    h("div", { class: "apps-row__head" },
-      h("time", { class: "apps-row__last" }, fmtMoment(summary.last_seen_utc_ms, nowUtcMs)),
-      h("div", { class: "apps-row__id" },
-        h("div", { class: "ident" },
-          h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[row.category], { size: 20 })),
-          h("div", { class: "ident__text" },
-            h("div", { class: "ident__name" },
-              identityHint(h("button", {
-                class: "apps-row__name", type: "button", "aria-expanded": open ? "true" : "false", "aria-controls": open ? dosId : null,
-                dataset: { focusKey: `app:${row.key}` }, on: { click: () => ctx.toggle(row.key) },
-              }, extText(fileNameOf(app.path ?? row.key) || "?", { max: 40, t }), icon("chevron", { size: 14, class: "apps-row__chev" })), app, { t, users: summary.running_users })),
-            h("div", { class: "ident__line" },
-              signerMark(app, t),
-              rowPath(app.path, t)),
-            h("div", { class: "apps-row__where" },
-              fingerprint(app, t), executionUser(app, t, summary.running_users))))),
-      matrixRow(row, ctx.families, ctx),
-      h("div", { class: "apps-row__side" },
-        trustBadge(app, t),
-        riskNode(summary.risk, t),
-        h("span", { class: ["apps-row__inst", running > 0 ? "is-on" : null] }, icon("process", { size: 14 }),
-          row.category === "driver"
-            ? t(typeof app.component_running === "boolean" ? app.component_running ? "identity.driver.running" : "identity.driver.stopped" : "identity.driver.unknown")
-            : running > 0 ? t("apps.row.running", { n: running }) : t("apps.row.stopped")),
-        row.rules.length > 0 ? h("span", { class: "apps-row__rules" }, icon("rule", { size: 14 }), t("apps.row.rules", { n: row.rules.length })) : null,
-        row.prompt ? h("span", { class: "apps-row__ask" }, t("apps.row.prompt")) : null)),
-    open ? dossier(row, ctx, dosId) : null);
+  const statusText = !status.fresh ? t("apps.compact.last_known")
+    : row.prompt ? t("apps.row.prompt")
+      : signature.state === "untrusted" ? t(signature.key)
+        : row.riskRank >= 1 ? capitalize(t(`level.${summary.risk.level}`), t.locale)
+        : row.category === "driver" ? t(typeof app.component_running === "boolean" ? app.component_running ? "identity.driver.running" : "identity.driver.stopped" : "identity.driver.unknown")
+          : t(running > 0 ? "apps.row.running" : "apps.row.stopped", { n: running });
+  const name = identityHint(h("button", {
+    class: "apps-row__name", type: "button", "aria-controls": "apps-inspector",
+    dataset: { focusKey: `app:${row.key}` }, on: { click: () => ctx.toggle(row.key) },
+  }, extText(fileNameOf(app.path ?? row.key) || "?", { max: 40, t })), app, { t, users: summary.running_users });
+  return h("li", { class: ["apps-row", "apps-entry", `cat--${row.category}`], dataset: { key: row.key } },
+    h("div", { class: "apps-entry__row" },
+      h("span", { class: "ident__tile", "aria-hidden": "true" }, icon(CATEGORY_ICON[row.category], { size: 20 })),
+      h("div", { class: "apps-entry__identity" }, name,
+        h("div", { class: "apps-entry__meta" },
+          h("span", { class: "apps-entry__publisher" }, signature.subject ? extText(signature.subject, { max: 32, t }) : t(signature.key)),
+          categoryBadge(row.category, t))),
+      h("time", { class: "apps-entry__last", title: fmtDateTime(summary.last_seen_utc_ms) }, fmtMoment(summary.last_seen_utc_ms, nowUtcMs)),
+      h("span", { class: ["apps-entry__status", status.fresh && (row.attention || signature.state === "untrusted") ? "s-attention" : null] }, statusText)));
 }
 
 /**
@@ -316,13 +182,8 @@ function appRow(row, ctx, index) {
  * is too long itself is cut in its middle so the extension stays. Nothing is cut
  * by CSS: what does not fit wraps. The full path is the title.
  */
-const ROW_PATH_MAX = 44;
-function rowPath(path, t) {
-  return extText(String(path ?? ""), { path: ROW_PATH_MAX, class: "ident__path", t, title: true });
-}
-
 function dossier(row, ctx, id) {
-  const { t, nowUtcMs, heartbeat, status, dos } = ctx;
+  const { t, nowUtcMs, heartbeat, status, dos, ui } = ctx;
   const summary = row.summary;
   const app = summary.app;
   const signature = signatureWording(app);
@@ -357,23 +218,20 @@ function dossier(row, ctx, id) {
     h("h3", { class: "kicker apps-dos__h", id: `${id}-did` }, t("apps.dos.did")),
     entries.length === 0
       ? h("p", { class: "apps-dos__text" }, t("apps.dos.did.none"))
-      : h("div", { class: "apps-dos__tbl" }, table({
-        label: t("apps.dos.did"), tight: true, rows: entries,
-        columns: [
-          { key: "cap", label: t("apps.dos.col.cap"), head: true, render: (entry) => h("span", { class: "apps-dos__cap" }, icon(CAPABILITY_ICON[entry.capability] ?? "info", { size: 14 }), capLabel(entry.capability, t)) },
-          { key: "count", label: t("apps.dos.col.count"), num: true, render: (entry) => fmtInt(entry.count, t.locale) },
-          { key: "last", label: t("apps.dos.col.last"), num: true, render: (entry) => fmtMoment(entry.last_utc_ms, nowUtcMs) },
-          { key: "enf", label: t("apps.dos.col.enf"), className: "apps-dos__enf",
-            render: (entry) => (status.fresh && heartbeat ? enfWord(enforcementOf(heartbeat, entry.capability), t) : h("span", { class: "apps-dos__unknown" }, t("apps.dos.enf.unknown"))) },
-        ],
-      })),
+      : h("ul", { class: "apps-activity-list" }, entries.map((entry) => h("li", null,
+        h("span", { class: "apps-dos__cap" }, icon(CAPABILITY_ICON[entry.capability] ?? "info", { size: 14 }), capLabel(entry.capability, t)),
+        h("b", null, fmtInt(entry.count, t.locale)),
+        h("span", { class: "apps-activity-list__last" }, fmtMoment(entry.last_utc_ms, nowUtcMs)),
+        h("span", { class: "apps-dos__enf" }, status.fresh && heartbeat ? enfWord(enforcementOf(heartbeat, entry.capability), t) : t("apps.dos.enf.unknown"))))),
     h("p", { class: "apps-dos__text" }, t("apps.dos.did.note")));
 
   const rules = sortRules(row.rules);
   const ruleList = h("section", { class: "apps-dos__part", "aria-labelledby": `${id}-rules` },
     h("h3", { class: "kicker apps-dos__h", id: `${id}-rules` }, t("apps.dos.rules")),
-    rules.length === 0
-      ? h("p", { class: "apps-dos__text" }, t("apps.dos.rules.none", { mode: modeWord(ctx.rulesReply?.mode ?? heartbeat?.mode, t) }))
+    !ctx.rulesReply ? h("p", { class: "apps-dos__text", role: "status" }, t("apps.rules.loading"))
+      : !rulesComplete(ctx.rulesReply) ? h("p", { class: "apps-dos__text", role: "status" }, t("apps.rules.partial.note")) : null,
+    ctx.rulesReply && rulesComplete(ctx.rulesReply) && rules.length === 0
+      ? h("p", { class: "apps-dos__text" }, t("apps.dos.rules.none", { mode: modeWord(ctx.rulesReply.mode ?? heartbeat?.mode, t) }))
       : h("ul", { class: "apps-dos__rules" }, rules.map((rule) => h("li", null,
         h("button", { class: "more", type: "button", dataset: { focusKey: `dos-rule:${rule.id}` }, on: { click: () => ctx.goRule(rule.id) } },
           t("apps.dos.rule", { id: String(rule.id), cap: capLabel(rule.capability, t), decision: decisionWord(rule.decision, t) }), icon("arrow", { size: 14 }))))));
@@ -403,8 +261,16 @@ function dossier(row, ctx, id) {
       h("a", { class: "more", href: historyHash({ app: row.key }), dataset: { focusKey: `dos-history:${row.key}` } }, t("apps.dos.history"), icon("arrow", { size: 14 }))));
 
   return h("div", { class: "apps-dos", id, role: "region", "aria-label": t("apps.dos.label", { name: row.name }) },
-    h("div", { class: "apps-dos__grid" }, who, h("div", { class: "apps-dos__col" }, did, ruleList)),
-    records);
+    h("div", { class: "apps-inspector__head" },
+      h("button", { class: "more apps-inspector__back", type: "button", dataset: { focusKey: "apps-back" }, on: { click: ctx.close } }, icon("arrow", { size: 14 }), t("apps.compact.back")),
+      h("h3", { class: "apps-inspector__title", tabindex: "-1", dataset: { focusKey: "apps-inspector-title" } },
+        identityHint(extText(fileNameOf(app.path ?? row.key), { t }), app, { t, users: summary.running_users }))),
+    segmented({ label: t("apps.dos.label", { name: row.name }), value: ui.dossierTab, focusKey: "apps-inspector-tab",
+      options: [{ value: "activity", label: t("apps.compact.activity"), icon: "chart" }, { value: "rules", label: t("apps.tab.rules"), icon: "rule" }, { value: "identity", label: t("apps.compact.identity"), icon: "info" }],
+      onChange: ctx.changeDossierTab }),
+    h("div", { class: "apps-inspector__page" }, ui.dossierTab === "identity" ? who : ui.dossierTab === "rules" ? ruleList : [
+      h("div", { class: "apps-inspector__status" }, status.fresh ? riskNode(summary.risk, t) : t("apps.compact.last_known"), categoryBadge(row.category, t)),
+      did, records]));
 }
 
 // ---------------------------------------------------------------- rules
@@ -504,7 +370,7 @@ function ruleCard(rule, ctx) {
       h("div", { class: "apps-confirm__btns" },
         h("button", {
           class: "btn btn--primary btn--sm", type: "button", disabled: busy || !ctx.canRevoke,
-          dataset: { focusKey: `revoke-yes:${rule.id}` }, on: { click: () => ctx.revoke(rule) },
+          dataset: { focusKey: `revoke-yes:${rule.id}` }, on: { click: () => ctx.revoke(rule, rulesReply.policy_version) },
         }, busy ? t("apps.revoke.sending") : t("apps.revoke.yes")),
         h("button", {
           class: "btn btn--sm", type: "button", disabled: busy,
@@ -541,8 +407,7 @@ function ruleCard(rule, ctx) {
         h("div", { class: "apps-rule__app" },
           identityHint(h("span", { class: "apps-rule__name" }, extText(rawName || "?", { max: 48, t })), appOf ?? { path: rule.subject?.app }, { t }),
           appOf ? signerMark(appOf, t) : null,
-          appOf ? h("div", { class: "ident__meta" }, fingerprint(appOf, t), executionUser(appOf, t)) : null,
-          extText(appOf?.path ?? rule.subject?.app ?? "", { path: 64, class: "apps-rule__path", t }))),
+          categoryBadge(appCategory(ruleIdentity(rule, ctx.appsReply?.apps)), t))),
       h("p", { class: ["apps-rule__effect", effect.state ? `s-${effect.state}` : null, effect.blocks ? "is-blocks" : null] },
         effectMark, h("span", null, t(`apps.effect.${effect.key}`))),
       h("div", { class: "apps-rule__summary" },
@@ -551,6 +416,9 @@ function ruleCard(rule, ctx) {
       h("details", { class: "compact-details apps-rule__details" },
         h("summary", null, icon("rule", { size: 14 }), t("details")),
         h("dl", { class: "apps-rule__facts" },
+        fact(t("drawer.path"), extText(appOf?.path ?? rule.subject?.app ?? "", { t })),
+        appOf ? fact(t("identity.run_as"), executionUser(appOf, t)) : null,
+        appOf?.md5 ? fact(t("identity.md5"), fingerprint(appOf, t)) : null,
         fact(t("apps.bind.label"), bindingNode(rule, binding, appOf, t)),
         fact(t("apps.term.label"), termNode(rule, term, t, nowUtcMs)),
         fact(t("apps.reach.label"), h("b", { class: ["apps-rule__reach", `is-${reach}`] }, icon("user", { size: 14 }), t(`scope.${reach}`))),
@@ -582,7 +450,7 @@ export function createApps(container, app) {
   const ui = {
     tab: new URLSearchParams(location.hash.split("?")[1] ?? "").get("tab") === "rules" ? "rules" : "programs", page: 0,
     query: "", scope: "all", category: "all", ruleCategory: "all", sort: "attention", open: parseAppsHash(location.hash).app,
-    confirm: null, busy: null, notice: null, scrollPending: true, focusAfter: null,
+    confirm: null, busy: null, notice: null, scrollPending: true, focusAfter: null, dossierTab: "activity", listScroll: 0, returnKey: null, filtersOpen: false,
   };
   const load = { apps: "idle", appsAt: null, appsMono: -Infinity, rules: "idle", rulesAt: null, rulesFor: null, rulesMissing: null, epoch: 0 };
   const dos = { key: null, load: "idle", records: [], epoch: 0 };
@@ -689,6 +557,7 @@ export function createApps(container, app) {
   }
 
   function requestDossier(key) {
+    const epoch = ++dos.epoch;
     dos.key = key;
     dos.records = [];
     const state = app.store.getState();
@@ -699,7 +568,6 @@ export function createApps(container, app) {
       return;
     }
     dos.load = "loading";
-    const epoch = ++dos.epoch;
     app.client.request({ type: "get_events", before_seq: null, limit: DOSSIER_LIMIT, filter: { capability: null, app: key, min_level: null } })
       .then((reply) => {
         if (epoch !== dos.epoch) return;
@@ -711,9 +579,24 @@ export function createApps(container, app) {
   }
 
   function toggle(key) {
-    ui.open = ui.open === key ? null : key;
-    history.replaceState(null, "", appsHash(ui.open));
-    if (ui.open !== null) requestDossier(ui.open);
+    ui.listScroll = window.scrollY;
+    ui.open = key;
+    ui.dossierTab = "activity";
+    ui.focusAfter = "apps-inspector-title";
+    history.replaceState(null, "", appsHash(key));
+    requestDossier(key);
+    rerender();
+  }
+
+  function closeDossier() {
+    const key = ui.open;
+    ui.open = null;
+    dos.epoch += 1;
+    dos.key = null;
+    dos.load = "idle";
+    ui.returnKey = key;
+    ui.focusAfter = `app:${key}`;
+    history.replaceState(null, "", appsHash(null));
     rerender();
   }
 
@@ -769,14 +652,14 @@ export function createApps(container, app) {
     if (outcome.reload) requestRules();
   }
 
-  function revoke(rule) {
+  function revoke(rule, policyVersion) {
     const t = last.t;
-    const rules = app.store.getState().data.rules;
-    if (!rules || ui.busy !== null) return;
+    const state = app.store.getState();
+    if (!state.data.rules || ui.busy !== null || !last.status.fresh || state.link.state !== "connected") return;
     ui.busy = rule.id;
     ui.notice = null;
     rerender();
-    app.client.request({ type: "revoke_rule", rule: rule.id, policy_version: rules.policy_version }).then((result) => {
+    app.client.request({ type: "revoke_rule", rule: rule.id, policy_version: policyVersion }).then((result) => {
       if (result.error) {
         refused(rule, String(result.error.code));
         return;
@@ -795,30 +678,29 @@ export function createApps(container, app) {
   }
 
   function build(t) {
-    const whatSlot = h("div", { class: "ov__slot" });
-    const modeSlot = h("div", { class: "ov__slot" });
-    const canSlot = h("section", { class: "srcs apps__can", "aria-labelledby": "apps-can-title" });
+    const summarySlot = h("div");
+    const canSlot = h("div", { class: "apps__can" });
+    const canDetails = h("details", { class: "apps-capabilities compact-details" },
+      h("summary", null, icon("shield", { size: 14 }), t("apps.compact.capabilities")), canSlot);
     const listAside = h("div", { class: "block__aside apps__aside" });
     const tools = h("div", { class: "apps-tools" });
-    const groups = h("div");
+    const groups = h("div", { class: "apps-groups" });
     const countLive = h("p", { class: "sr", role: "status" });
     const listBody = h("div", { class: "apps-wrap" });
     const listNote = h("div", { class: "apps-note" });
+    const inspector = h("section", { class: "apps-inspector", id: "apps-inspector" });
     const rulesAside = h("div", { class: "block__aside apps__aside" });
     const rulesBody = h("div", { class: "apps-rules" });
     const tabs = h("div", { class: "apps-tabs" });
     mount(container,
       h("h1", { class: "sr" }, t("apps.title")),
-      h("div", { class: "ov__top apps__top" }, whatSlot, modeSlot, canSlot),
+      h("div", { class: "apps-header" }, summarySlot),
       tabs,
       h("div", { class: "apps__main" },
         h("section", { class: "block ov__block", "aria-labelledby": "apps-list-title" },
-          h("header", { class: "block__head" },
-            h("span", { class: "kicker block__tag" }, t("apps.list.tag")),
-            h("h2", { class: "block__title", id: "apps-list-title" }, t("apps.list.title"),
-              h("span", { class: "block__sub" }, t("apps.list.sub"))),
-            listAside),
-          tools, groups, countLive, listBody, listNote),
+          h("h2", { class: "sr", id: "apps-list-title" }, t("apps.list.title")),
+          h("div", { class: "apps-program-toolbar" }, tools, groups),
+          countLive, listBody, listNote, inspector),
         h("section", { class: "block ov__block", "aria-labelledby": "apps-rules-title" },
           h("header", { class: "block__head" },
             h("span", { class: "kicker block__tag" }, t("apps.rules.tag")),
@@ -826,7 +708,7 @@ export function createApps(container, app) {
               h("span", { class: "block__sub" }, t("apps.rules.sub"))),
             rulesAside),
           rulesBody)));
-    built = { locale: t.locale, whatSlot, modeSlot, canSlot, listAside, tools, groups, countLive, listBody, listNote, rulesAside, rulesBody, tabs,
+    built = { locale: t.locale, summarySlot, canSlot, canDetails, listAside, tools, groups, countLive, listBody, listNote, inspector, rulesAside, rulesBody, tabs,
       programsPanel: container.querySelector('[aria-labelledby="apps-list-title"]'), rulesPanel: container.querySelector('[aria-labelledby="apps-rules-title"]') };
   }
 
@@ -894,11 +776,9 @@ export function createApps(container, app) {
     const ageKey = status.fresh ? "" : typeof status.ageMs === "number" ? fmtAge(status.ageMs, t) : "-";
     const minute = Math.floor(nowUtcMs / 60_000);
 
-    // ---- top band
-    renderIfChanged(built.whatSlot, [t.locale, status.mode, ageKey, idOf(appsReply), model.counts.all, model.counts.attention, promptKeys.size, load.apps, load.appsAt].join("|"),
-      () => buildWhat({ t, status, nowUtcMs, appsReply, counts: model.counts, prompts: promptKeys.size, load }));
-    renderIfChanged(built.modeSlot, [t.locale, status.mode, ageKey, heartbeat?.mode, heartbeat?.policy_version, idOf(rulesReply)].join("|"),
-      () => buildMode({ t, status, heartbeat, rules: rulesReply, nowUtcMs }));
+    // ---- compact summary and optional capability detail
+    renderIfChanged(built.summarySlot, [t.locale, status.mode, ageKey, idOf(appsReply), heartbeat?.mode, model.counts.attention, load.apps, load.appsAt].join("|"),
+      () => buildSummary({ t, status, nowUtcMs, appsReply, counts: model.counts, heartbeat, load }));
     const canKey = heartbeat ? CAPABILITIES.map((capability) => enforcementOf(heartbeat, capability)).join(",") : "-";
     renderIfChanged(built.canSlot, [t.locale, status.mode, ageKey, canKey].join("|"), () => buildCan({ t, status, heartbeat, nowUtcMs }));
 
@@ -928,9 +808,10 @@ export function createApps(container, app) {
       });
       return [
         h("label", { class: "apps-field apps-field--find" },
-          h("span", { class: "kicker apps-field__label" }, t("apps.find.label")),
+          h("span", { class: "sr" }, t("apps.find.label")),
           h("span", { class: "apps-field__box" }, icon("scope", { size: 14 }), input)),
-        // the order sits next to the search: on a narrow window these two share a line, the scope takes the next
+        h("details", { class: "apps-filter-options compact-details", open: ui.filtersOpen, on: { toggle: (event) => { ui.filtersOpen = event.currentTarget.open; } } },
+          h("summary", null, icon("sliders", { size: 14 }), t("apps.compact.filters")),
         h("label", { class: "apps-field" },
           h("span", { class: "kicker apps-field__label" }, t("apps.sort.label")),
           h("span", { class: "apps-field__box" }, sort, icon("chevron", { size: 14, class: "apps-field__chev" }))),
@@ -947,23 +828,27 @@ export function createApps(container, app) {
               ui.scope = value;
               rerender();
             },
-          })),
+          })), built.canDetails, built.listAside),
       ];
     });
-    renderIfChanged(built.groups, rowsKey, () => appsReply && model.total > 0
-      ? categoryFilter({ value: ui.category, counts: model.categories, t, id: "apps-group", onChange: (value) => { ui.category = value; rerender(); } }) : null);
+    renderIfChanged(built.groups, rowsKey, () => {
+      if (!appsReply || model.total === 0) return null;
+      const select = h("select", { class: "apps-select apps-category-select", "aria-label": t("group.filter"), dataset: { focusKey: "apps-category-select" } },
+        ["all", ...APP_CATEGORIES].map((value) => h("option", { value, selected: value === ui.category }, t(`group.${value}`), " · ", String(model.categories[value] ?? 0))));
+      select.addEventListener("change", () => { ui.category = select.value; rerender(); });
+      return [h("div", { class: "apps-category-wide" }, categoryFilter({ value: ui.category, counts: model.categories, t, id: "apps-group", onChange: (value) => { ui.category = value; rerender(); } })),
+        h("div", { class: ["apps-category-compact", `cat--${ui.category}`] }, select)];
+    });
     // Apps.total (ipc.rs): the programs the service knows; the reply carries the first of them and may be cut
     const knownTotal = appsReply && Number.isInteger(appsReply.total) ? appsReply.total : null;
     const cut = knownTotal !== null && knownTotal > (appsReply.apps?.length ?? 0);
     const countText = appsReply && model.total > 0 ? t("apps.list.count", { shown: model.rows.length, n: cut ? knownTotal : model.total }) : "";
     if (built.countLive.textContent !== countText) built.countLive.textContent = countText;
 
-    const { columns, unobserved } = matrixColumns(appsReply?.apps ?? [], heartbeat);
-    const families = matrixFamilies(columns);
     const dosKey = ui.open === null ? "-" : `${dos.key}:${dos.load}:${dos.records.map((record) => record.seq).join(",")}`;
     const page = pageWindow(model.rows.length, ui.page, 50);
-    const listKey = [rowsKey, page.page, minute, status.mode, ageKey, load.apps, ui.open, dosKey, columns.map((column) => column.capability).join(","), heartbeat?.policy_version].join("|");
-    const rebuilt = renderIfChanged(built.listBody, listKey, () => {
+    const listKey = [rowsKey, page.page, minute, status.mode, ageKey, load.apps].join("|");
+    renderIfChanged(built.listBody, listKey, () => {
       if (!appsReply) {
         if (load.apps === "failed") return emptyState(t("apps.list.failed.title"), t("apps.list.failed.text"));
         if (state.link.state !== "connected") return emptyState(t("apps.list.offline.title"), t("apps.list.offline.text"));
@@ -984,12 +869,13 @@ export function createApps(container, app) {
           }, t("apps.list.reset")))];
       }
       const ctx = {
-        t, nowUtcMs, families, ui, heartbeat, status, dos, rulesReply,
-        toggle, goRule, openRecord: (seq) => app.openRecord(seq, 1), describe: (record) => describe(record, t),
+        t, nowUtcMs, ui, heartbeat, status, dos, rulesReply,
+        toggle, goRule, close: closeDossier,
+        changeDossierTab: (value) => { ui.dossierTab = value; rerender(); },
+        openRecord: (seq) => app.openRecord(seq, 1), describe: (record) => describe(record, t),
       };
-      const list = h("ol", { class: "apps-list", "aria-labelledby": "apps-list-title" }, grouped(model.rows.slice(page.start, page.end), (row) => row.summary.app).map((group) => h("li", { class: ["app-group", `cat--${group.category}`] },
-        h("h3", { class: "app-group__title" }, categoryBadge(group.category, t, group.items.length)),
-        h("ol", null, group.items.map((row) => appRow(row, ctx, model.rows.indexOf(row)))))));
+      const list = h("ol", { class: "apps-list", "aria-labelledby": "apps-list-title" },
+        model.rows.slice(page.start, page.end).map((row) => appRow(row, ctx)));
       const turnPage = (value) => {
         const direction = value > page.page ? "next" : "previous";
         ui.page = value;
@@ -1002,32 +888,35 @@ export function createApps(container, app) {
       return [
         old,
         pager(page, t, turnPage, "apps-page"),
-        h("div", { class: "apps-hrow", "aria-hidden": "true" },
-          h("span", { class: "kicker apps-hrow__last" }, t("apps.mx.last")),
-          h("span", { class: "kicker apps-hrow__app" }, t("apps.mx.app")),
-          matrixHead(families, t),
-          h("span", { class: "kicker apps-hrow__side" }, t("apps.mx.risk"))),
         list,
         pager(page, t, turnPage, "apps-page-bottom"),
         cut ? h("p", { class: "apps-cut" }, icon("info", { size: 14 }),
           h("span", null, t("apps.list.cut", { shown: appsReply.apps.length, n: knownTotal }))) : null,
       ];
     });
-    if (rebuilt && ui.scrollPending && ui.open !== null && appsReply) {
-      // A link to one program (#/apps?app=…): bring its dossier into view once.
-      ui.scrollPending = false;
-      built.listBody.querySelector(".apps-row.is-open")?.scrollIntoView({ block: "start", behavior: "auto" });
-    }
-    renderIfChanged(built.listNote, [t.locale, status.fresh, unobserved.join(","), appsReply ? 1 : 0].join("|"), () => {
-      if (!appsReply) return null;
-      const list = unobserved.map((capability) => capLabel(capability, t)).join(", ");
-      return h("ul", { class: "apps-note__list" },
-        h("li", null, h("span", { class: "apps-cell apps-cell--2 apps-note__sw", "aria-hidden": "true" }), h("span", null, t("apps.list.note.cells"))),
-        h("li", null, h("span", { class: "apps-cell has-rule apps-note__sw", "aria-hidden": "true" }), h("span", null, t("apps.list.note.rule"))),
-        list ? h("li", null, icon("info", { size: 14 }), h("span", null, t(status.fresh ? "apps.list.note.unobserved" : "apps.list.note.unobserved.last", { list }))) : null,
-        h("li", null, icon("remote", { size: 14 }), h("span", null, t("apps.list.note.remote"), " ",
-          h("a", { class: "more", href: "#/remote", dataset: { focusKey: "apps-remote" } }, t("apps.list.note.remote.link"), icon("arrow", { size: 14 })))));
+    const inspecting = ui.open !== null;
+    for (const item of [built.tools, built.groups, built.listBody, built.listNote]) item.hidden = inspecting;
+    built.inspector.hidden = !inspecting;
+    built.programsPanel.classList.toggle("is-inspecting", inspecting);
+    let selected = model.rows.find((row) => row.key === ui.open);
+    if (inspecting && !selected) selected = appRows({ apps: appsReply?.apps ?? [], rules: rulesReply?.rules ?? [], promptKeys }).rows.find((row) => row.key === ui.open);
+    const inspectorKey = [t.locale, ui.open, ui.dossierTab, dosKey, idOf(appsReply), idOf(rulesReply), status.mode, canKey, minute].join("|");
+    renderIfChanged(built.inspector, inspectorKey, () => {
+      if (!inspecting) return null;
+      if (!selected) return [h("button", { class: "more", type: "button", on: { click: closeDossier } }, t("apps.compact.back")),
+        !appsReply ? loadingState(t("apps.list.loading")) : emptyState(t("apps.compact.missing"), t("apps.compact.missing.note"))];
+      return dossier(selected, { t, nowUtcMs, heartbeat, status, dos, ui, rulesReply,
+        goRule, close: closeDossier, changeDossierTab: (value) => { ui.dossierTab = value; rerender(); },
+        openRecord: (seq) => app.openRecord(seq, 1), describe: (record) => describe(record, t) }, "apps-dossier");
     });
+    if (ui.scrollPending && selected && ui.tab === "programs") {
+      ui.scrollPending = false;
+      ui.focusAfter = "apps-inspector-title";
+    }
+    if (!inspecting && ui.returnKey !== null) {
+      window.scrollTo({ top: ui.listScroll, behavior: "auto" });
+      ui.returnKey = null;
+    }
 
     // ---- rules
     renderIfChanged(built.rulesAside, [t.locale, load.rules, load.rulesAt, rulesReply?.policy_version, state.link.state].join("|"), () => [
@@ -1079,13 +968,18 @@ export function createApps(container, app) {
     });
     if (ui.focusAfter !== null) {
       const key = ui.focusAfter;
-      ui.focusAfter = null;
+      let found = false;
       for (const candidate of container.querySelectorAll("[data-focus-key]")) {
         if (candidate.dataset.focusKey === key) {
-          candidate.focus({ preventScroll: false });
+          found = true;
+          if (!candidate.disabled && candidate.getClientRects().length > 0) {
+            candidate.focus({ preventScroll: false });
+            ui.focusAfter = null;
+          } else if (ui.busy === null) ui.focusAfter = null;
           break;
         }
       }
+      if (!found && ui.busy === null) ui.focusAfter = null;
     }
     // the countdowns of time-limited rules move every second without rebuilding the cards
     for (const element of built.rulesBody.querySelectorAll("[data-until]")) {

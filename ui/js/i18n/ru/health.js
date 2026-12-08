@@ -4,6 +4,14 @@
 export default {
   "health.title": "Состояние защиты",
   "health.none": "нет данных",
+  "health.summary.narrowed": "Наблюдение сужено настройкой: {n}",
+  "health.sources.attention": "Требует внимания",
+  "health.sources.narrowed": "Сужено настройкой",
+  "health.sources.working": "Работают без потерь · {n}",
+  "health.impact.sources": "Наблюдение: {list}.",
+  "health.impact.unknown": "Текущее наблюдение не подтверждено.",
+  "health.impact.integrity": "Целостность записей не подтверждена.",
+  "health.diagnostics": "Диагностика службы и журнала",
 
   // ---- кобальтовое поле
   "health.how.kicker": "Датчики",

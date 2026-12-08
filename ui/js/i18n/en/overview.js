@@ -2,6 +2,15 @@
 
 export default {
   "overview.title": "Overview",
+  "overview.summary.label": "Events and observation",
+  "overview.summary.hour": "past hour",
+  "overview.summary.working": "{n} of {total} sources working",
+  "overview.summary.impaired": { one: "{n} source needs attention", other: "{n} sources need attention" },
+  "overview.minute.label": "Selected minute records",
+  "overview.minute.available": { one: "{n} record in the loaded journal.", other: "{n} records in the loaded journal." },
+  "overview.minute.more": "Showing the latest 6.",
+  "overview.minute.empty": "No records for this minute in the loaded part of the journal.",
+  "overview.act.key.coverage": "Observation intervals",
 
   // ---- answer 1: what happened
   "overview.what.kicker": "Attention · past hour",
@@ -114,7 +123,7 @@ export default {
   "overview.act.svc.down.noreason": "Service was down from {from} to {to}.",
   "overview.act.key.now": "now",
   "overview.act.key.pin": "a record in the feed below",
-  "overview.act.aria": "Activity of the last {minutes} minutes, by minute. {total}. {gaps} The left and right arrow keys move by minute.",
+  "overview.act.aria": "Activity of the last {minutes} minutes, by minute. {total}. {gaps} The left and right arrow keys move by minute. Enter opens records for the selected minute.",
   "overview.act.aria.gaps": "There are intervals without observation.",
   "overview.act.aria.nogaps": "Observation ran throughout this period.",
   "overview.act.aria.nogaps.since": "Observation has not stopped since the journal began.",

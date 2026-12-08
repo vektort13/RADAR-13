@@ -70,7 +70,7 @@ Applications, rules and graphs share six color-coded groups: system components, 
 <table>
   <tr>
     <td width="50%"><a href=".github/assets/history.png"><img src=".github/assets/history.png" alt="English event history with detection filters and behavioral findings"></a><br><strong>Follow the finding</strong><br>Search activity and investigate related events.</td>
-    <td width="50%"><a href=".github/assets/app-details.png"><img src=".github/assets/app-details.png" alt="English application dossier showing hashes, execution account and behavioral context"></a><br><strong>Know the executable</strong><br>Path, hashes, account, signature and activity together.</td>
+    <td width="50%"><a href=".github/assets/app-details.png"><img src=".github/assets/app-details.png" alt="English application identity showing hashes, execution account and signature"></a><br><strong>Know the executable</strong><br>Path, hashes, execution account and signature.</td>
   </tr>
   <tr>
     <td><a href=".github/assets/port-scans.png"><img src=".github/assets/port-scans.png" alt="English inbound-network view with port-scan findings"></a><br><strong>See incoming probes</strong><br>Scan findings and compact incoming-drop summaries.</td>
@@ -100,7 +100,7 @@ Applications, rules and graphs share six color-coded groups: system components, 
 
 **Windows 11 x64, version 24H2 or later.** One installer includes RADAR-13 and the full Microsoft Edge WebView2 Runtime. Installation works offline; WebView2 is installed only if missing.
 
-1. Download [RADAR-13-0.1.5-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.5/RADAR-13-0.1.5-setup-x64.exe).
+1. Download [RADAR-13-0.1.6-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.6/RADAR-13-0.1.6-setup-x64.exe).
 2. Run it and approve the administrator prompt.
 3. Choose your language and click **Install**.
 
@@ -110,7 +110,7 @@ Open RADAR-13 from the Start menu or system tray. The interface runs with admini
 
 Run the new installer to update while retaining your journal and rules. Remove RADAR-13 through **Windows Settings → Apps → Installed apps**. See the [installation guide](docs/README.md#installation).
 
-The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.5/SHA256SUMS.txt).
+The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.6/SHA256SUMS.txt).
 
 ## Build from source
 

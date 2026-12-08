@@ -55,7 +55,7 @@ import { activityWindow } from "./activity.js";
 import { createReadRequest } from "./read-request.js";
 import { announce, focusable, h, mount, parts } from "./dom.js";
 import { ext, LOCALES, onLocaleChange, setLocale, translator } from "./i18n/index.js";
-import { canDecide, createStore, statusOf } from "./store.js";
+import { canDecide, coverageSummary, createStore, statusOf } from "./store.js";
 import { createClient, selectTransport, UI_VERSION } from "./transport/index.js";
 import { createDrawer } from "./components/drawer.js";
 import { icon, installSprite } from "./components/marks.js";
@@ -334,7 +334,7 @@ function render() {
   ensureData(state, now);
 
   renderShell(state, t);
-  renderNav(el.nav, route, t);
+  renderNav(el.nav, route, t, state.heartbeat ? coverageSummary(state, status) : null);
   const settingsLink = el.meta.querySelector('[data-focus-key="settings-open"]');
   settingsLink?.setAttribute("aria-current", route === "settings" ? "page" : "false");
   shell.tick(now);

@@ -66,7 +66,7 @@ RADAR-13 — бесплатный монитор безопасности Window
 <table>
   <tr>
     <td width="50%"><a href=".github/assets/history.png"><img src=".github/assets/history.png" alt="История событий с фильтрами и поведенческими находками"></a><br><strong>Проследите находку</strong><br>Поиск активности и изучение связанных событий.</td>
-    <td width="50%"><a href=".github/assets/app-details.png"><img src=".github/assets/app-details.png" alt="Досье программы с хешами, учётной записью и поведенческим контекстом"></a><br><strong>Узнайте исполняемый файл</strong><br>Путь, хеши, пользователь, подпись и активность вместе.</td>
+    <td width="50%"><a href=".github/assets/app-details.png"><img src=".github/assets/app-details.png" alt="Сведения о программе с хешами, учётной записью и подписью"></a><br><strong>Узнайте исполняемый файл</strong><br>Путь, хеши, пользователь и подпись.</td>
   </tr>
   <tr>
     <td><a href=".github/assets/port-scans.png"><img src=".github/assets/port-scans.png" alt="Входящие сетевые события и находки сканирования портов"></a><br><strong>Увидьте входящее сканирование</strong><br>Находки перебора портов и компактные сводки отказов.</td>
@@ -96,7 +96,7 @@ RADAR-13 — бесплатный монитор безопасности Window
 
 **Windows 11 x64, версия 24H2 или новее.** Один установщик содержит RADAR-13 и полный Microsoft Edge WebView2 Runtime. Интернет для установки не нужен; WebView2 устанавливается только при его отсутствии.
 
-1. Скачайте [RADAR-13-0.1.5-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.5/RADAR-13-0.1.5-setup-x64.exe).
+1. Скачайте [RADAR-13-0.1.6-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.6/RADAR-13-0.1.6-setup-x64.exe).
 2. Запустите файл и подтвердите запрос прав администратора.
 3. Выберите язык и нажмите **Установить**.
 
@@ -106,7 +106,7 @@ RADAR-13 — бесплатный монитор безопасности Window
 
 Для обновления запустите новый установщик: журнал и правила сохранятся. Для удаления откройте **Параметры Windows → Приложения → Установленные приложения** и выберите RADAR-13. Подробности — в [руководстве установщика](docs/src/algorithms/installer.md).
 
-SHA-256 установщика опубликован в [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.5/SHA256SUMS.txt).
+SHA-256 установщика опубликован в [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.6/SHA256SUMS.txt).
 
 ## Сборка из исходников
 

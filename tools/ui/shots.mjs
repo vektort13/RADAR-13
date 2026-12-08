@@ -71,7 +71,7 @@ const SHOTS = [
   ...[800, 1024, 1440, 1920].flatMap((width) => ["ru", "en"].map((locale) => ({ name: `orbit-settings-${width}-${locale}`, query: `scene=busy&lang=${locale}#/settings`, width, height: 900 }))),
   ...["ru", "en"].flatMap((locale) => [
     { name: `orbit-about-1440-${locale}`, query: `scene=busy&lang=${locale}#/settings`, width: 1440, height: 900, action: "settings-about" },
-    { name: `orbit-controls-1024-${locale}`, query: `scene=busy&lang=${locale}#/settings`, width: 1024, height: 900, action: "settings-controls" },
+    { name: `orbit-advanced-1024-${locale}`, query: `scene=busy&lang=${locale}#/settings`, width: 1024, height: 900, action: "settings-advanced" },
     ...[1024, 1440].map((width) => ({ name: `orbit-rules-${width}-${locale}`, query: `scene=busy&lang=${locale}#/apps?tab=rules`, width, height: 900 })),
   ]),
   { name: "busy-1024-ru", query: "scene=busy", width: 1024, height: 900 },
@@ -542,11 +542,15 @@ async function run() {
 
       const query = [shot.demo === false ? null : "demo=1", "freeze=1", shot.query].filter(Boolean).join("&");
       await page.goto(`${server.url}/${shot.page ?? "index.html"}?${query}`, { waitUntil: "networkidle0" });
-      await page.waitForSelector(shot.page === "popup.html" ? ".pcard, .popup__idle" : ".ans, .panel, .settings", { timeout: 8000 }).catch(() => errors.push("nothing rendered"));
+      await page.waitForSelector(shot.page === "popup.html" ? ".pcard, .popup__idle" : "#view .block, #view .panel, #view .settings", { timeout: 8000 }).catch(() => errors.push("nothing rendered"));
       await settle(page);
 
-      if (shot.action === "settings-about" || shot.action === "settings-controls") {
-        await page.click(`[data-focus-key="settings-tab:${shot.action === "settings-about" ? "about" : "controls"}"]`);
+      if (shot.scroll === "#remote-in-title" || shot.scroll === "#remote-net-title") {
+        await page.click(`[data-focus-key="remote-tab:${shot.scroll === "#remote-in-title" ? "inbound" : "network"}"]`);
+        await settle(page);
+      }
+      if (shot.action === "settings-about" || shot.action === "settings-advanced") {
+        await page.click(`[data-focus-key="settings-tab:${shot.action === "settings-about" ? "about" : "advanced"}"]`);
         await settle(page);
       } else if (shot.action === "drawer" || shot.action === "drawer-net") {
         const preferred = shot.action === "drawer-net" ? ".ev.s-prevented .ev__say" : ".ev.s-attention .ev__say";

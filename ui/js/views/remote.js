@@ -1,47 +1,23 @@
-// RADAR-13 · view 04 «Удалённый доступ и сеть».
-//
-// Top band, built by the same hand as the Overview: the citron field answers
-// "is anyone connected remotely right now?", the cobalt field "how do we see
-// remote access and the network?", and the paper column says what is seen and
-// what is not (a third-party remote-control tool is not a Windows session; an
-// installed agent is not an active session).
-//
-// Below, in the column the prompt cards never cover:
-//   Сеансы Windows        the get_sessions reply as a table, with the time of the reply
-//   Сеансы за час         lanes per remote session from the journal, gaps hatched,
-//                         and the session records with pins that tie them to the lanes
-//   Сетевые попытки       its whole presentation follows the enforcement of "net" in the
-//                         heartbeat: "none" is a calm panel and nothing else; otherwise the
-//                         attempts grouped per application, the deny → allow → retry model,
-//                         the three statements of decision 0010, and port-sweep suspicions.
-//   Входящие отказы       model v4, observation only: the inbound packets Windows' own filters
-//                         dropped, per minute of the hour (InboundSummary, local network over
-//                         internet, gaps of wfp_inbound hatched), the port-scan findings by scope
-//                         (PortScan: local network = suspicion, internet = fact) and the state of
-//                         the computer-wide scan events with the command that turns them on.
-//                         Scan events off is a quiet partial (partial.js): calm cobalt, «narrowed
-//                         by a setting», never the problem look; its minutes are hatched in cobalt.
-//                         Model v4b: under the hour's sum, how many drops looked like late replies
-//                         (InboundSummary.reply_shaped_drops) and were left out of the scan search;
-//                         the facts list says what that rule misses.
-//
-// The pure decisions live in remote-model.js (tested in ui/tests/remote.test.mjs).
+// Remote sessions, restricted-program network attempts and inbound observations.
+// Task tabs share a compact, freshness-aware status. System/listener sessions
+// fold away while active/connected sessions stay visible. Timeline gaps,
+// service enforcement, truncated replies and source failures keep their models.
 
 import * as clock from "../clock.js";
-import { extText, figure, h, mount, parts, renderIfChanged, s } from "../dom.js";
+import { extText, h, mount, parts, renderIfChanged, s } from "../dom.js";
 import { fmtAge, fmtClock, fmtCompact, fmtDuration, fmtEndpoint, fmtInt, fmtMoment, safeText } from "../format.js";
 import { processNameResolver } from "../store.js";
 import { reasonWords, sourceName, sourceStateWord, U32_MAX } from "../sentences.js";
-import { enforcementOf, SOURCES, sourceStateMark } from "../model.js";
-import { isNarrowed } from "../partial.js";
+import { enforcementOf, sourceStateMark } from "../model.js";
 import { appIdentity } from "../components/identity.js";
 import { renderFeed } from "../components/feedlist.js";
-import { icon, mark, segClass } from "../components/marks.js";
+import { icon, mark } from "../components/marks.js";
 import { emptyState, loadingState } from "../components/states.js";
 import { table } from "../components/table.js";
 import { hint } from "../components/tooltip.js";
+import { segmented } from "../components/segmented.js";
 import {
-  gapSpans, inboundModel, isRemoteActive, isServicesSession, mergeSpans, networkModel, personSessions, REMOTE_SOURCES, SESSION_WINDOW_MS,
+  gapSpans, groupSessions, inboundModel, isRemoteActive, isServicesSession, mergeSpans, networkModel, REMOTE_SOURCES, SESSION_WINDOW_MS,
   sessionFeedRows, sessionLanes, sessionsAreCurrent, sessionStatement, sourceHealth, SWEEP_DISTINCT_PORTS,
 } from "./remote-model.js";
 
@@ -51,7 +27,6 @@ const GROUP_ROWS = 6;
 
 const plain = (part) => (typeof part === "string" ? part : part?.code ?? part?.ext ?? "");
 const lowerFirst = (text, locale) => (text.length > 0 ? text[0].toLocaleLowerCase(locale) + text.slice(1) : text);
-const numberOf = (source) => SOURCES.indexOf(source) + 1;
 
 /** "47 с назад, в 14:12:15" for the unknown presentation. */
 function agedNote(status, nowUtcMs, t, key, noAgeKey) {
@@ -71,158 +46,66 @@ function buildWhat(statement, ctx) {
   const { t, status, nowUtcMs } = ctx;
   const current = sessionsAreCurrent(statement);
   const replyTime = statement.replyAtUtcMs !== null ? fmtClock(statement.replyAtUtcMs) : null;
-  if (!current) {
-    let note;
-    switch (statement.kind) {
-      case "unknown_status":
-        note = agedNote(status, nowUtcMs, t, "remote.what.unknown.stale", "remote.what.unknown.noage");
-        break;
-      case "unknown_source": {
-        const wts = statement.wts;
-        const reason = wts ? reasonNode(wts.reason, t) : null;
-        note = wts
-          ? [t("remote.what.unknown.source", { state: plain(sourceStateWord(wts.state, t)), time: fmtMoment(wts.since_utc_ms, nowUtcMs) }),
-            reason ? [" ", t("remote.what.unknown.because"), " ", reason, "."] : null]
-          : t("remote.what.unknown.missing");
-        break;
-      }
-      case "outdated":
-        note = t("remote.what.outdated.note", { time: fmtClock(statement.newerRecordUtcMs) });
-        break;
-      case "failed":
-        note = t("remote.what.failed.note");
-        break;
-      default:
-        note = t("remote.what.loading.note");
-    }
-    const say = statement.kind === "loading" ? t("remote.what.loading.say")
-      : statement.kind === "failed" ? t("remote.what.failed.say")
-        : statement.kind === "outdated" ? t("remote.what.outdated.say") : t("remote.what.unknown.say");
-    const chips = statement.lastKnownActive !== null && replyTime !== null && statement.kind !== "loading"
-      ? [h("li", { class: "chip" }, mark("unknown", { size: 14 }), t("remote.what.chip.lastknown", { n: statement.lastKnownActive, time: replyTime }))]
-      : typeof status.ageMs === "number" && !status.fresh
-        ? [h("li", { class: "chip" }, mark("unknown", { size: 14 }), t("overview.unknown.aged", { time: fmtClock(nowUtcMs - status.ageMs), age: fmtAge(status.ageMs, t) }))]
-        : [];
-    return h("article", { class: "ans ans--unknown s-unknown", "aria-label": t("remote.what.label") },
-      h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("remote.what.kicker")), h("span", { class: "ans__win" }, t("state.unknown"))),
-      h("div", { class: "ans__main" },
-        h("p", { class: "ans__num", "aria-hidden": "true" }, "?"),
-        h("div", { class: "ans__text" },
-          h("h2", { class: "ans__say" }, say),
-          h("p", { class: "ans__note" }, note))),
-      h("ul", { class: "ans__chips" }, chips));
+  let say, note = null;
+  if (current) {
+    say = statement.kind === "none" ? t(statement.truncated ? "remote.what.none.cut" : "remote.what.none")
+      : `${statement.truncated ? "≥ " : ""}${fmtInt(statement.active, t.locale)} ${t("remote.what.active", { n: statement.active })}`;
+    if (statement.truncated) note = t("remote.what.truncated");
+  } else {
+    say = t(statement.kind === "loading" ? "remote.what.loading.say" : statement.kind === "failed" ? "remote.what.failed.say"
+      : statement.kind === "outdated" ? "remote.what.outdated.say" : "remote.what.unknown.say");
+    if (statement.kind === "unknown_status") note = agedNote(status, nowUtcMs, t, "remote.what.unknown.stale", "remote.what.unknown.noage");
+    else if (statement.kind === "unknown_source") {
+      const wts = statement.wts;
+      note = wts ? [t("remote.what.unknown.source", { state: plain(sourceStateWord(wts.state, t)), time: fmtMoment(wts.since_utc_ms, nowUtcMs) }),
+        wts.reason ? [" ", reasonNode(wts.reason, t)] : null] : t("remote.what.unknown.missing");
+    } else if (statement.kind === "outdated") note = t("remote.what.outdated.note", { time: fmtClock(statement.newerRecordUtcMs) });
+    else note = t(statement.kind === "failed" ? "remote.what.failed.note" : "remote.what.loading.note");
   }
-
-  const active = statement.sessions.filter(isRemoteActive);
-  // a cut reply (model v5, Sessions.more): the count is a lower bound and «none» is not known
-  const cut = statement.truncated === true;
-  const say = statement.kind === "none" ? t(cut ? "remote.what.none.cut" : "remote.what.none") : t("remote.what.active", { n: active.length });
-  const chips = statement.kind === "active"
-    ? active.slice(0, 3).map((session) => h("li", { class: "chip s-fact" }, mark("fact", { size: 14 }),
-      t("remote.what.chip.session", { n: String(session.session) }), " ",
-      session.clientAddress ? extText(session.clientAddress, { max: 28, t }) : t("remote.what.chip.noaddr")))
-    : [
-      // the services session (0) and a listener are not sessions a person is in (remote-model.js personSessions)
-      h("li", { class: "chip is-zero" }, mark("fact", { size: 14 }), t("remote.what.chip.sessions", { n: personSessions(statement.sessions).length })),
-      statement.listening ? h("li", { class: "chip is-zero" }, icon("remote", { size: 14 }), t("remote.what.chip.listening")) : null,
-    ];
-  return h("article", { class: "ans ans--what remote__what", "aria-label": t("remote.what.label") },
-    h("header", { class: "ans__head" },
-      h("span", { class: "kicker" }, t("remote.what.kicker")),
-      h("span", { class: "ans__win" }, t("remote.what.at", { time: replyTime ?? "--:--" }))),
-    h("div", { class: "ans__main" },
-      h("p", { class: "ans__num", "aria-hidden": "true" }, cut ? h("span", { class: "ans__ge" }, "≥") : null, figure(fmtInt(active.length, t.locale))),
-      h("div", { class: "ans__text" },
-        h("h2", { class: "ans__say" },
-          statement.kind === "active" ? h("span", { class: "sr" }, `${cut ? `${t("overview.what.atleast")} ` : ""}${active.length} `) : null, say),
-        h("p", { class: "ans__note" }, statement.kind === "none" ? t("remote.what.none.note") : t("remote.what.active.note"),
-          cut ? ` ${t("remote.what.truncated")}` : null))),
-    h("ul", { class: "ans__chips" }, chips));
+  return h("header", { class: "remote-summary" },
+    h("div", { class: "remote-summary__heading" }, icon("remote", { size: 22 }), h("h1", null, t("remote.title"))),
+    h("p", { class: ["remote-summary__state", `s-${current ? "fact" : "unknown"}`] }, mark(current ? "fact" : "unknown", { size: 16 }), h("span", null, say)),
+    note ? h("p", { class: "remote-summary__note" }, note) : null,
+    !current && statement.lastKnownActive !== null && replyTime !== null && statement.kind !== "loading"
+      ? h("span", { class: "remote-summary__time" }, t("remote.what.chip.lastknown", { n: statement.lastKnownActive, time: replyTime })) : null);
 }
 
 function buildHow(ctx) {
-  const { t, status, heartbeat } = ctx;
-  const rows = REMOTE_SOURCES.map((source) => ({ source, number: numberOf(source), health: sourceHealth(heartbeat, source) }));
-  if (!status.fresh) {
-    return h("article", { class: "ans ans--unknown s-unknown", "aria-label": t("remote.how.label") },
-      h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("remote.how.kicker")), h("span", { class: "ans__win" }, t("state.unknown"))),
-      h("div", { class: "ans__main" },
-        h("p", { class: "ans__num", "aria-hidden": "true" }, "?"),
-        h("div", { class: "ans__text" },
-          h("h2", { class: "ans__say" }, t("remote.how.unknown.say")),
-          h("p", { class: "ans__note" }, t("remote.how.unknown.note")))),
-      h("ol", { class: "ans__segs" }, rows.map((row) => {
-        const label = t("overview.how.seg", { n: row.number, source: plain(sourceName(row.source, t)), state: t("srcstate.unknown") });
-        return hint(h("li", { class: "seg-src", tabindex: "0", "aria-label": label },
-          h("span", { class: "seg-src__plate" }, h("span", { class: "seg-src__n", "aria-hidden": "true" }, String(row.number)), mark("unknown", { size: 14 }))), label);
-      })));
-  }
-  // A source narrowed by a setting (a quiet partial, partial.js) is not "not working as it should":
-  // counted apart, as on the overview; the figure counts the sources that work fully.
-  const narrowedRows = rows.filter((row) => row.health && isNarrowed(row.health.state, row.health.reason ?? null));
-  const working = rows.filter((row) => row.health?.state === "working").length;
-  const impaired = rows.filter((row) => row.health?.state !== "working" && !narrowedRows.includes(row)).map((row) => t("overview.how.item", {
-    source: lowerFirst(plain(sourceName(row.source, t)), t.locale),
-    state: row.health ? plain(sourceStateWord(row.health.state, t)) : t("remote.how.not_reported"),
-  })).join("; ");
-  const narrowed = narrowedRows.map((row) => lowerFirst(plain(sourceName(row.source, t)), t.locale)).join(", ");
-  const say = working === rows.length ? t("remote.how.all")
-    : working + narrowedRows.length === rows.length ? t("remote.how.all.narrowed")
-      : t("remote.how.some", { n: working });
-  const remoteWord = lowerFirst(t(`enf.${ctx.enforcement.remote}`), t.locale);
-  const netWord = lowerFirst(t(`enf.${ctx.enforcement.net}`), t.locale);
-  return h("article", { class: "ans ans--how on-cobalt", "aria-label": t("remote.how.label") },
-    h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("remote.how.kicker")), h("span", { class: "ans__win" }, t("overview.how.now"))),
-    h("div", { class: "ans__main" },
-      h("p", { class: "ans__num", "aria-hidden": "true" }, figure(fmtInt(working, t.locale)), h("small", null, t("overview.how.of", { n: rows.length }))),
-      h("div", { class: "ans__text" },
-        h("h2", { class: "ans__say" }, h("span", { class: "sr" }, `${working} ${t("overview.how.of", { n: rows.length })} `), say),
-        h("p", { class: "ans__note" },
-          t("remote.how.enf", { remote: remoteWord, net: netWord }),
-          ctx.enforcement.net === "prevent_before" ? ` ${t("enf.net_scope")}` : null, ".",
-          impaired ? ` ${t("remote.how.gaps", { list: impaired })}` : null,
-          narrowed ? ` ${t("remote.how.narrowed", { list: narrowed })}` : null))),
-    h("ol", { class: "ans__segs" }, rows.map((row) => {
-      const state = row.health?.state ?? null;
-      const stateWord = state ? plain(sourceStateWord(state, t)) : t("srcstate.unknown");
-      const label = t("overview.how.seg", { n: row.number, source: plain(sourceName(row.source, t)), state: stateWord });
-      // a partial source by its reason (partial.js): narrowed by a setting, or a problem
-      const markName = state === null ? "unknown" : sourceStateMark(state, row.health?.reason ?? null);
-      const kind = segClass(markName, state);
-      return hint(h("li", { class: ["seg-src", kind], tabindex: "0", "aria-label": label },
-        h("span", { class: "seg-src__plate" },
-          h("span", { class: "seg-src__n", "aria-hidden": "true" }, String(row.number)),
-          h("span", { class: "seg-src__name", "aria-hidden": "true" }, plain(sourceName(row.source, t))),
-          mark(markName, { size: 14 }))), label);
-    })));
+  const { t, status, heartbeat, statement } = ctx;
+  const rows = REMOTE_SOURCES.map((source) => ({ source, health: sourceHealth(heartbeat, source) }));
+  const issues = status.fresh ? rows.filter(({ health, source }) => (health?.state !== "working" || health?.lost_events > 0)
+    && !(source === "wts" && statement.kind === "unknown_source")) : [];
+  return h("div", { class: "remote-health" },
+    issues.length ? h("ul", { class: "remote-health__issues", "aria-label": t("remote.how.kicker") }, issues.map(({ source, health }) => {
+      const tone = health ? sourceStateMark(health.state, health.reason) : "unknown";
+      return h("li", { class: `s-${tone === "partial" ? "problem" : tone}` }, mark(tone, { size: 14 }),
+        h("span", null, namePart(sourceName(source, t)), ": ", health ? namePart(sourceStateWord(health.state, t)) : t("remote.how.not_reported"),
+          health?.lost_events > 0 ? ` · ${t("remote.health.lost", { n: health.lost_events })}` : null));
+    })) : null,
+    h("details", { class: "remote-diagnostics" },
+      h("summary", { dataset: { focusKey: "remote-diagnostics" } }, icon("service", { size: 16 }), t("remote.health.details")),
+      h("ul", { class: "remote-health__sources" }, rows.map(({ source, health }) => h("li", null,
+        h("span", null, namePart(sourceName(source, t))),
+        h("span", null, status.fresh && health ? namePart(sourceStateWord(health.state, t)) : t("srcstate.unknown")),
+        health?.reason ? reasonNode(health.reason, t) : null))),
+      h("p", null, status.fresh ? t("remote.how.enf", {
+        remote: lowerFirst(t(`enf.${ctx.enforcement.remote}`), t.locale), net: lowerFirst(t(`enf.${ctx.enforcement.net}`), t.locale),
+      }) : t("remote.how.unknown.note")),
+      status.fresh && ctx.enforcement.net === "prevent_before" ? h("p", null, t("enf.net_scope")) : null));
 }
 
-function buildSeen(t, openDocs) {
-  const item = (iconName, tag, key) => h("li", { class: "remote-seen__item" },
-    icon(iconName, { size: 16 }),
-    h("div", null, h("span", { class: "kicker remote-seen__tag" }, t(tag)), h("p", null, t(key))));
-  // Three statements only: the column must stay readable above the prompt cards that float over its lower part.
-  // The caveat about the client's address lives next to the sessions table (remote.sess.note.client).
-  return [
-    h("header", { class: "srcs__head" },
-      h("h2", { class: "kicker", id: "remote-seen-title" }, t("remote.seen.title")),
-      h("button", { class: "more", type: "button", dataset: { focusKey: "remote-docs-states" }, on: { click: () => openDocs("properties/observation-states") } },
-        t("remote.seen.docs"), icon("arrow", { size: 14 }))),
-    h("ul", { class: "remote-seen__list", "aria-labelledby": "remote-seen-title" },
-      item("remote", "remote.seen.yes.tag", "remote.seen.yes"),
-      item("net", "remote.seen.tools.tag", "remote.seen.tools"),
-      item("shield", "remote.seen.agent.tag", "remote.seen.agent")),
-  ];
+function namePart(part) {
+  return typeof part === "string" ? part : h("span", { class: "tok" }, part?.code ?? part?.ext ?? "");
 }
 
 // ---------------------------------------------------------------- sessions table
 
 const SESSION_MARK = { active: "fact", connected: "fact", disconnected: "unknown", listening: "live", idle: "unknown", other: "unknown", ended: "unknown" };
 
-function sessionsTable(sessions, t, current) {
+function sessionsTable(sessions, t, current, system = false) {
   const dash = () => h("span", { class: "remote-sess__none" }, "—");
   return table({
-    label: t("remote.sess.title"),
+    label: t(system ? "remote.sess.system_table" : "remote.sess.title"),
     columns: [
       { key: "session", label: t("remote.sess.col.session"), head: true, render: (row) => [
         h("span", { class: "remote-sess__n" }, String(row.session)),
@@ -728,6 +611,15 @@ export function createRemote(container, app) {
   let resize = null;
   let lastTimeline = null;
   let lastInbound = null;
+  const tabs = ["sessions", "network", "inbound"];
+  const readTab = () => {
+    const value = new URLSearchParams(location.hash.split("?")[1] ?? "").get("tab");
+    return tabs.includes(value) ? value : "sessions";
+  };
+  let tab = readTab();
+  const systemOpen = { value: false };
+  const onHash = () => { if (/^#\/remote(?:\?|$)/.test(location.hash)) { tab = readTab(); if (last) update(last); } };
+  window.addEventListener("hashchange", onHash);
   const sessions = { load: "idle", atUtcMs: null, requestedMono: -Infinity, newestSeq: null, epoch: 0 };
 
   // A reply cached by an earlier visit has no time of its own here: ask again.
@@ -751,14 +643,13 @@ export function createRemote(container, app) {
     }, () => {
       if (epoch !== sessions.epoch) return;
       sessions.load = "failed";
-    }).finally(() => { if (last) update(last); });
+    }).finally(() => { if (epoch === sessions.epoch && last) update(last); });
   }
 
   function build(t) {
     resize?.disconnect();
     const whatSlot = h("div", { class: "ov__slot" });
     const howSlot = h("div", { class: "ov__slot" });
-    const seenSlot = h("section", { class: "srcs remote__seen", "aria-labelledby": "remote-seen-title" });
     const sessHead = h("div", { class: "block__aside remote__aside" });
     const sessBody = h("div", { class: "block__body remote__sess" });
     const tlHost = h("div", { class: "remote-tl" });
@@ -774,8 +665,7 @@ export function createRemote(container, app) {
     const inBody = h("div", { class: "remote-in__body" });
 
     mount(container,
-      h("h1", { class: "sr" }, t("remote.title")),
-      h("div", { class: "ov__top remote__top" }, whatSlot, howSlot, seenSlot),
+      whatSlot, howSlot,
       h("div", { class: "remote__main" },
         h("section", { class: "block ov__block", "aria-labelledby": "remote-sess-title" },
           h("header", { class: "block__head" },
@@ -807,6 +697,14 @@ export function createRemote(container, app) {
             inAside),
           inStatus, inHost, inText, inBody)));
 
+    const main = container.querySelector(".remote__main");
+    const sections = [...main.children];
+    const tabsSlot = h("div", { class: "remote-tabs" });
+    const panels = [h("div", { class: "remote-task-panel", dataset: { remotePanel: "sessions" } }, sections[0], sections[1]),
+      h("div", { class: "remote-task-panel", dataset: { remotePanel: "network" } }, sections[2]),
+      h("div", { class: "remote-task-panel", dataset: { remotePanel: "inbound" } }, sections[3])];
+    mount(main, tabsSlot, panels);
+
     if (typeof ResizeObserver === "function") {
       let width = 0;
       let inWidth = 0;
@@ -825,7 +723,7 @@ export function createRemote(container, app) {
       resize.observe(tlHost);
       resize.observe(inHost);
     }
-    built = { locale: t.locale, whatSlot, howSlot, seenSlot, sessHead, sessBody, tlHost, tlText, feedSlot, feedFoot, netAside, netBody, inAside, inStatus, inHost, inText, inBody };
+    built = { locale: t.locale, whatSlot, howSlot, sessHead, sessBody, tlHost, tlText, feedSlot, feedFoot, netAside, netBody, inAside, inStatus, inHost, inText, inBody, tabsSlot, panels };
   }
 
   let last = null;
@@ -836,6 +734,12 @@ export function createRemote(container, app) {
     const { state, status, nowUtcMs, t } = props;
     if (!built || built.locale !== t.locale) build(t);
     const heartbeat = state.heartbeat;
+    renderIfChanged(built.tabsSlot, `${t.locale}|${tab}`, () => segmented({
+      label: t("remote.title"), value: tab, focusKey: "remote-tab",
+      options: tabs.map((value, index) => ({ value, label: t(`remote.tab.${value}`), icon: ["remote", "net", "shield"][index] })),
+      onChange: (value) => { tab = value; history.replaceState(null, "", `#/remote?tab=${value}`); update(last); },
+    }));
+    built.panels.forEach((panel, index) => { panel.hidden = tabs[index] !== tab; });
 
     // ---- keep the sessions reply fresh: periodically, and at once when a new session record arrives
     const newestSession = state.records.find((record) => record.body?.observation?.kind?.type === "session_changed")?.seq ?? null;
@@ -853,11 +757,11 @@ export function createRemote(container, app) {
     const reply = sessions.atUtcMs !== null ? state.data.sessions : null;
     const statement = sessionStatement({ status, heartbeat, reply, replyAtUtcMs: sessions.atUtcMs, load: sessions.load, records: state.records });
     const enforcement = { remote: enforcementOf(heartbeat, "remote"), net: enforcementOf(heartbeat, "net") };
-    const ctx = { t, status, nowUtcMs, heartbeat, enforcement, openRecord: app.openRecord };
+    const ctx = { t, status, nowUtcMs, heartbeat, enforcement, statement, openRecord: app.openRecord };
     const ageKey = status.fresh ? "" : typeof status.ageMs === "number" ? fmtAge(status.ageMs, t) : "-";
     const srcKey = REMOTE_SOURCES.map((source) => {
       const health = sourceHealth(heartbeat, source);
-      return `${source}:${health?.state}:${health?.since_utc_ms}:${health?.reason}`;
+      return `${source}:${health?.state}:${health?.since_utc_ms}:${health?.reason}:${health?.lost_events}`;
     }).join(",");
     const sessKey = reply ? reply.sessions.map((item) => `${item.session}:${item.state}:${item.remote}`).join(",") : "-";
 
@@ -865,8 +769,7 @@ export function createRemote(container, app) {
     renderIfChanged(built.whatSlot,
       [t.locale, status.mode, ageKey, statement.kind, statement.replyAtUtcMs, sessKey, srcKey, statement.newerRecordUtcMs, statement.truncated].join("|"),
       () => buildWhat(statement, ctx));
-    renderIfChanged(built.howSlot, [t.locale, status.mode, ageKey, srcKey, enforcement.remote, enforcement.net].join("|"), () => buildHow(ctx));
-    renderIfChanged(built.seenSlot, t.locale, () => buildSeen(t, openDocs));
+    renderIfChanged(built.howSlot, [t.locale, status.mode, ageKey, srcKey, enforcement.remote, enforcement.net, statement.kind].join("|"), () => buildHow(ctx));
 
     // ---- sessions table
     const current = sessionsAreCurrent(statement);
@@ -887,14 +790,17 @@ export function createRemote(container, app) {
       }
       if (statement.sessions.length === 0) return emptyState(t("remote.sess.empty.title"), t("remote.sess.empty.text"));
       // Each caveat only next to what it is about: a listener in the table, a client the session names.
-      const caveats = [
-        statement.listening ? t("remote.sess.note.listen") : null,
-        statement.sessions.some((session) => session.clientName || session.clientAddress) ? t("remote.sess.note.client") : null,
-      ].filter(Boolean);
+      const groups = groupSessions(statement.sessions);
+      const caveats = [statement.sessions.some((session) => session.clientName || session.clientAddress) ? t("remote.sess.note.client") : null].filter(Boolean);
       return [
         current ? null : h("p", { class: "remote__old s-unknown" }, mark("unknown", { size: 16 }),
-          h("span", null, statement.replyAtUtcMs !== null ? t("remote.sess.old", { time: fmtClock(statement.replyAtUtcMs) }) : t("remote.sess.old.notime"))),
-        h("div", { class: ["remote__tbl", current ? null : "is-old"] }, sessionsTable(statement.sessions, t, current)),
+          h("span", null, statement.replyAtUtcMs !== null ? t("remote.sess.snapshot", { time: fmtClock(statement.replyAtUtcMs) }) : t("remote.sess.old.notime"))),
+        groups.people.length ? h("div", { class: ["remote__tbl", current ? null : "is-old"] }, sessionsTable(groups.people, t, current))
+          : h("p", { class: "remote__note" }, t("remote.sess.no_people")),
+        groups.system.length ? h("details", { class: "remote-system-sessions", open: systemOpen.value, on: { toggle: (event) => { systemOpen.value = event.currentTarget.open; } } },
+          h("summary", { dataset: { focusKey: "remote-system-sessions" } }, icon("service", { size: 16 }), t("remote.sess.system", { n: groups.system.length })),
+          statement.listening ? h("p", { class: "remote__note" }, t("remote.sess.note.listen")) : null,
+          h("div", { class: ["remote__tbl", current ? null : "is-old"] }, sessionsTable(groups.system, t, current, true))) : null,
         // the reply was cut to fit a frame (model v5): how many sessions are missing, the service does not say
         statement.truncated ? h("p", { class: "remote__more s-attention" }, mark("attention", { size: 14 }),
           h("span", null, t("remote.sess.more", { n: statement.sessions.length }))) : null,
@@ -958,6 +864,10 @@ export function createRemote(container, app) {
       net.sweeps.map((sweep) => `${sweep.remote}:${sweep.atUtcMs}`).join(","), wfp?.state ?? "-", wfp?.reason ?? "-", status.fresh].join("|");
     renderIfChanged(built.netBody, netKey, () => {
       if (!net.active) {
+        if (!status.fresh) return h("div", { class: "remote-off" },
+          h("p", { class: "remote__old s-unknown" }, mark("unknown", { size: 16 }),
+            h("span", null, agedNote(status, nowUtcMs, t, "remote.what.unknown.stale", "remote.what.unknown.noage"))),
+          h("p", null, t("remote.net.enf.unknown", { last: lowerFirst(t(`enf.${net.enforcement}`), t.locale) })));
         return h("div", { class: "remote-off" },
           h("p", { class: "panel__mark s-unknown" }, mark("unknown", { size: 20 }), h("span", { class: "panel__state" }, t("remote.net.off.state"))),
           h("h3", { class: "remote-off__title" }, t("remote.net.off.title")),
@@ -983,7 +893,8 @@ export function createRemote(container, app) {
           ? h("p", { class: "remote-net__empty" }, t("remote.net.list.empty"))
           : h("div", { class: "remote-net__groups" }, net.groups.map((group) => appGroup(group, ctx))),
         sweepBlock(net.sweeps, ctx),
-        h("div", { class: "remote-net__explain" }, h("div", { class: "remote-net__pair" }, modelSteps(t, openDocs))),
+        h("details", { class: "remote-net__details" }, h("summary", null, icon("info", { size: 16 }), t("remote.net.details")),
+          h("div", { class: "remote-net__explain" }, h("div", { class: "remote-net__pair" }, modelSteps(t, openDocs)))),
       ];
     });
 
@@ -1020,6 +931,7 @@ export function createRemote(container, app) {
   return {
     update,
     destroy() {
+      window.removeEventListener("hashchange", onHash);
       resize?.disconnect();
       resize = null;
       sessions.epoch += 1;

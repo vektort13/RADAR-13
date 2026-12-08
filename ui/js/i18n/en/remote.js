@@ -3,6 +3,16 @@
 
 export default {
   "remote.title": "Remote access and network",
+  "remote.tab.sessions": "Sessions",
+  "remote.tab.network": "Network",
+  "remote.tab.inbound": "Inbound",
+  "remote.health.details": "Sensors and capabilities",
+  "remote.health.lost": "events lost: {n}",
+  "remote.sess.system": "System sessions and listeners · {n}",
+  "remote.sess.system_table": "Windows system sessions",
+  "remote.sess.no_people": "The received list contains no user sessions.",
+  "remote.sess.snapshot": "Last known list · {time}",
+  "remote.net.details": "How restrictions apply",
 
   // ---- citron field: is anyone connected remotely right now
   "remote.what.kicker": "Remote connections",

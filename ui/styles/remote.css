@@ -9,6 +9,44 @@
 
 .remote__main { min-width: 0; padding-bottom: var(--s-16); }
 
+.remote-summary { padding:6px 0 10px; }
+.remote-summary__heading { display:flex; align-items:center; gap:10px; min-width:0; margin-bottom:10px; }
+.remote-summary h1 { font:600 22px/1.3 var(--font-body); letter-spacing:-.3px; }
+.remote-summary__heading > .ico { color:var(--cobalt-text); flex:none; }
+.remote-summary__state { display:flex; align-items:flex-start; gap:8px; font-size:14px; }
+.remote-summary__state .mark { flex:none; margin-top:2px; color:var(--s-text); }
+.remote-summary__note { margin:5px 0 0 24px; max-width:90ch; font-size:12px; color:var(--n-600); }
+.remote-summary__time { display:block; margin:5px 0 0 24px; color:var(--n-600); font-size:12px; }
+.remote-health { margin-bottom:16px; }
+.remote-health__issues { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:6px; }
+.remote-health__issues li { display:flex; align-items:center; gap:6px; font-size:12px; }
+.remote-health__issues .mark { flex:none; color:var(--s-text); }
+.remote-diagnostics > summary, .remote-system-sessions > summary, .remote-net__details > summary { display:flex; align-items:center; gap:7px; min-height:36px; cursor:pointer; font-size:12px; color:var(--n-600); }
+.remote-health__sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 24px; padding:10px 0; }
+.remote-health__sources li { display:flex; flex-wrap:wrap; gap:5px 12px; min-width:0; font-size:12px; }
+.remote-health__sources li > :first-child { font-weight:500; }
+.remote-health__sources .reasonwords { flex-basis:100%; color:var(--n-600); }
+.remote-diagnostics > p { font-size:12px; color:var(--n-600); max-width:90ch; padding-bottom:8px; }
+.remote-tabs { margin-bottom:14px; }
+.remote-tabs .seg { width:fit-content; max-width:100%; }
+.remote-tabs .seg__opt { min-height:40px; gap:7px; }
+.remote-task-panel { min-width:0; }
+.remote-system-sessions { margin-top:12px; border-top:var(--rule-hair); }
+.remote-system-sessions .remote__tbl { padding-top:8px; }
+.remote-net__details { margin-top:16px; }
+.app .remote__main .remote__tbl .tbl { min-width:0; width:100%; table-layout:fixed; }
+.remote__main .remote__tbl .tbl th, .remote__main .remote__tbl .tbl td { overflow-wrap:anywhere; }
+.remote__main .remote-sess__station { white-space:normal; }
+@media(max-width:760px) {
+  .remote-summary h1 { font-size:20px; }
+  .remote-health__sources { grid-template-columns:minmax(0,1fr); }
+  .remote-tabs .seg__opt { padding-left:10px; padding-right:10px; }
+  .remote__main .remote__tbl .tbl th, .remote__main .remote__tbl .tbl td { padding:9px 7px; }
+  .remote__main .remote-sess__n { font-size:16px; }
+  .remote__main .remote__tbl .tbl thead th:nth-child(1) { width:18%; }
+  .remote__main .remote__tbl .tbl thead th:nth-child(2) { width:34%; }
+}
+
 /* ---------- Top band ---------- */
 .remote__top .ans--how .ans__segs { height: 48px; }
 .remote__top .seg-src { padding: 0 var(--s-2); }

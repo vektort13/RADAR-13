@@ -17,7 +17,7 @@
 // stack.update(state, status, nowUtcMs, t);
 
 import * as clock from "../clock.js";
-import { announce, extText, h, renderIfChanged, setVar } from "../dom.js";
+import { announce, extText, h, renderIfChanged } from "../dom.js";
 import { fileNameOf, fmtCountdown, fmtEndpoint, fmtMoment, safeText } from "../format.js";
 import { ext, partsToText } from "../i18n/index.js";
 import { canRestrict, enforcementOf } from "../model.js";
@@ -75,7 +75,6 @@ export function acceptedText(entry, t) {
 const GUARD_MS = 600;          // a card that has just come to the front ignores clicks for this long
 const REMOVE_ACCEPTED_MS = 2600;
 const REMOVE_CLOSED_MS = 12_000;
-const STACK_MIN_PX = 280;     // in a low window the stack keeps at least this much height, even over the band
 const CHOICES_PER_PAGE = 4;
 
 /** Preserve service indices while placing whole choices into one horizontal row. */
@@ -151,13 +150,7 @@ export function createPromptStack(container, app) {
   /** @type {{ seq: number, expires: number, node: Text }[]} */
   let timers = [];
   let collapsedTimer = null;
-  let placedTop = null;
-  let placeFrame = 0;
-  // In a low window the card cannot stand below the top band without lying over its side column
-  // (the sources, «what is seen», «how to read»). There it waits folded into its pill, countdown
-  // in view, until the band scrolls away or the person opens it. `roomy`: the card fits below the
-  // band; `opened`: the person opened the pill or works inside the card, so it is not folded again.
-  let roomy = true;
+  // Native popup cards open immediately; the main window has an explicit queue.
   let opened = false;
   let motionIdentity = "";
   let detailKey = null;
@@ -204,39 +197,7 @@ export function createPromptStack(container, app) {
   }
   document.fonts?.ready.then(() => { choiceSizing = null; refresh(); });
 
-  /** Where the top of the stack goes, and whether the card fits there without covering the band. */
-  function measure() {
-    const mast = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mast-h")) || 56;
-    const demo = parseFloat(getComputedStyle(document.body).getPropertyValue("--demo-h")) || 0;
-    const band = document.querySelector("#view .ov__top");
-    const bandBottom = band ? band.getBoundingClientRect().bottom : null;
-    const highest = mast + 16;
-    const below = bandBottom !== null ? bandBottom + 16 : highest;
-    const lowest = window.innerHeight - demo - 16 - STACK_MIN_PX;
-    const top = Math.round(Math.max(highest, Math.min(below, lowest)));
-    return { top, roomy: bandBottom === null || top >= Math.floor(bandBottom) };
-  }
-
-  /** Keeps the top of the stack below the top band of the view while the band is on screen. */
-  function place() {
-    placeFrame = 0;
-    if (app.popup) return;
-    const next = measure();
-    if (next.top !== placedTop) {
-      placedTop = next.top;
-      setVar(container, "--pstack-top", `${next.top}px`);
-    }
-    if (container.contains(document.activeElement) && container.querySelector(".pcard")) opened = true;
-    if (next.roomy !== roomy) {
-      roomy = next.roomy;
-      refresh();
-    }
-  }
-  if (!app.popup) {
-    const later = () => { if (!placeFrame) placeFrame = window.requestAnimationFrame(place); };
-    window.addEventListener("scroll", later, { passive: true });
-    window.addEventListener("resize", () => { refresh(); later(); });
-  } else window.addEventListener("resize", refresh);
+  window.addEventListener("resize", refresh);
 
   /**
    * Removes an answered or closed card after a while. The removal names the prompt by seq AND
@@ -510,11 +471,11 @@ export function createPromptStack(container, app) {
 
   function update(state, status, nowUtcMs, t) {
     last = { state, status, nowUtcMs, t };
-    const entries = state.prompts;
+    const storedEntries = state.prompts;
 
     // expiry (monotonic clock) and clean-up
     const monoNow = clock.mono();
-    for (const entry of entries) {
+    for (const entry of storedEntries) {
       if ((entry.phase === "idle" || entry.phase === "sending") && remainingMs(entry, nowUtcMs, monoNow) <= 0) {
         store.dispatch({ type: "prompt/expire", seq: entry.prompt.seq, nonce: entry.prompt.nonce, mono: monoNow });
         return;
@@ -526,23 +487,26 @@ export function createPromptStack(container, app) {
     // off in the live region); never move the focus to them. A replaced prompt (same seq, new nonce)
     // is a new question.
     const keyOf = (entry) => `${entry.prompt.seq}:${entry.prompt.nonce}`;
-    const fresh = entries.filter((entry) => !known.has(keyOf(entry)) && entry.phase === "idle");
+    const fresh = storedEntries.filter((entry) => !known.has(keyOf(entry)) && entry.phase === "idle");
     if (fresh.length > 0) {
       const first = fresh[0];
       const params = { band: t(bandOf(first, state).key), title: partsToText(titleOf(first, state, t, nowUtcMs).parts) };
       announce(fresh.length === 1 ? t("prompt.announce", params) : t("prompt.announce.many", { ...params, n: fresh.length }));
     }
-    known = new Set(entries.map(keyOf));
-    if (entries.length === 0) {
+    known = new Set(storedEntries.map(keyOf));
+    if (storedEntries.length === 0) {
       collapsed = false;
       opened = false;
     }
-    if (!app.popup) roomy = measure().roomy;
-    // Small work areas use an in-flow question panel. Its folded queue stays visible
-    // above the view, without reserving a side column or covering the answer fields.
-    const compact = !app.popup && (window.innerWidth < 1000 || window.innerHeight < 640);
-    const folded = collapsed || (!app.popup && (compact || !roomy) && !opened);
-    const inline = !app.popup && (compact || folded);
+    // The main window keeps a visible queue instead of taking a permanent column
+    // away from every view. Opening it is explicit; native threat popups stay open.
+    const folded = collapsed || (!app.popup && !opened);
+    const inline = !app.popup;
+    // A retained acknowledgement is not an unanswered question. Keep result
+    // cards while open, but remove resolved entries from the main queue count.
+    const entries = folded && !app.popup
+      ? storedEntries.filter((entry) => entry.phase === "idle" || entry.phase === "sending")
+      : storedEntries;
 
     const front = entries[0] ?? null;
     const frontIdentity = front ? `${front.prompt.seq}:${front.prompt.nonce}` : null;
@@ -621,8 +585,11 @@ export function createPromptStack(container, app) {
               collapsed = false; opened = true; refresh();
               if (inline) { window.scrollTo(0, 0); container.querySelector(".pcard__title")?.focus({ preventScroll: true }); }
             } },
-          }, mark(bandOf(entries[0], state).state, { size: 14 }), h("span", null, t("prompt.collapsed", { n: entries.length })),
-          h("b", null, collapsedTimer.node)));
+          }, mark(bandOf(entries[0], state).state, { size: 16 }), h("span", { class: "pstack__queue-count" }, t("prompt.collapsed", { n: entries.length })),
+          h("span", { class: "pstack__queue-event" },
+            entries[0].prompt.app?.path ? identityHint(extText(fileNameOf(entries[0].prompt.app.path), { max: 32, t }), entries[0].prompt.app, { t, focusable: false }) : null,
+            h("span", { class: "pstack__queue-state" }, t(bandOf(entries[0], state).key))),
+          h("b", { "aria-label": t("prompt.timer.label") }, collapsedTimer.node), icon("chevron", { size: 14 })));
       }
       // The questions waiting behind the front card are counted in its band ("+2"), not in a pill
       // above it: a floating pill would cover the sources list in a window of ordinary height.
@@ -644,7 +611,6 @@ export function createPromptStack(container, app) {
     // A new front question always starts on its compact decision page.
     if (frontChanged && front && app.popup) window.scrollTo(0, 0);
 
-    place();
     if (fitChoices()) { refresh(); return; }
     if (rebuilt && nextMotionIdentity !== motionIdentity) enterMotion(container.firstElementChild, "prompt");
     motionIdentity = nextMotionIdentity;

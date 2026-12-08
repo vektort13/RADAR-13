@@ -1,21 +1,15 @@
 // RADAR-13 · view 01 «Обзор».
 //
-// Top band: the two answers that are never merged into one score (citron:
-// what happened in the last 60 minutes; cobalt: how we observe right now) and
-// the numbered list of observation sources. Below: the activity of the hour
-// (chart with lanes, gap bands, coverage track, pins and "now", or the same
-// numbers as a table) and the feed of significant events. Pins tie the chart
-// to the feed in both directions: hover or focus lights the partner, a click
-// on a pin moves to its row.
-//
-// The right column under the sources stays paper on purpose: the prompt cards
-// float there, and the layout does not jump when a question arrives.
+// A compact summary separates earlier events from current observation health.
+// The full-width graph retains coverage gaps, keyboard exploration and its
+// table view. Selecting a minute opens available journal records; numbered
+// pins and the significant-event feed link to the same record details.
 //
 //   const view = createOverview(container, app);
 //   view.update({ state, status, nowUtcMs, t, loads });
 //   view.destroy();
 
-import { h, mount, parts } from "../dom.js";
+import { h, mount, parts, renderIfChanged } from "../dom.js";
 import { preferences } from "../preferences.js";
 import { appCategory } from "../app-groups.js";
 import { categoryFilter } from "../components/app-groups.js";
@@ -24,16 +18,61 @@ import * as clock from "../clock.js";
 import { createReadRequest } from "../read-request.js";
 import { selectActivityWindow } from "../chart-series.js";
 import { attentionSummary, buildFeed, WINDOW_MS } from "../feed.js";
-import { fmtClock } from "../format.js";
-import { coverageSummary, processNameResolver, scanEventsOffResolver, sourceRows } from "../store.js";
-import { renderAnswers } from "../components/answers.js";
+import { fmtAge, fmtClock, fmtClockRange, fmtInt } from "../format.js";
+import { coverageSummary, processNameResolver, scanEventsOffResolver } from "../store.js";
 import { createActivityChart } from "../components/chart.js";
 import { focusFeedRow, lightFeedRow, renderFeed } from "../components/feedlist.js";
-import { icon } from "../components/marks.js";
+import { icon, mark } from "../components/marks.js";
 import { segmented } from "../components/segmented.js";
-import { renderSources } from "../components/sources.js";
+import { describeRecord, sourceName, sourceStateWord } from "../sentences.js";
 
 const FEED_LIMIT = 8;
+
+const plain = (part) => typeof part === "string" ? part : part?.code ?? part?.ext ?? "";
+
+/** Keep current observation health separate from the count of earlier events. */
+function renderSummary(slot, { state, status, nowUtcMs, attention, journalStart }, t) {
+  const coverage = coverageSummary(state, status);
+  const impaired = coverage.rows.filter((row) => !row.known || row.lastKnown?.lost_events > 0 || (row.state !== "working" && row.present !== "narrowed"));
+  const narrowed = coverage.rows.filter((row) => row.present === "narrowed" && !impaired.includes(row));
+  const pending = state.serviceStatus?.digestPending ?? 0;
+  const signature = [t.locale, status.mode, status.fresh ? "" : fmtAge(status.ageMs ?? 0, t),
+    JSON.stringify(attention), pending, journalStart,
+    coverage.rows.map((row) => `${row.source}:${row.state}:${row.present}:${row.lastKnown?.lost_events ?? 0}`).join("|")].join(":");
+  renderIfChanged(slot, signature, () => {
+    const healthState = !status.fresh ? "unknown" : impaired.length ? "problem" : "live";
+    const health = !status.fresh ? t("overview.unknown.how.say")
+      : impaired.length ? t("overview.summary.impaired", { n: impaired.length })
+        : t("overview.summary.working", { n: coverage.working, total: coverage.total });
+    const notes = [];
+    if (!status.fresh) {
+      if (typeof status.ageMs === "number") notes.push(t("overview.unknown.aged", { time: fmtClock(nowUtcMs - status.ageMs), age: fmtAge(status.ageMs, t) }));
+    } else {
+      for (const row of impaired) {
+        notes.push(h("a", { class: `overview-summary__issue s-${row.present}`, href: "#/health" },
+          mark(row.mark, { size: 14 }), `${plain(sourceName(row.source, t))} — ${row.known ? plain(sourceStateWord(row.state, t)) : t("srcstate.unknown")}`,
+          row.lastKnown?.lost_events > 0 ? ` · ${t("overview.src.lost", { n: row.lastKnown.lost_events })}` : null));
+      }
+      if (narrowed.length) notes.push(t("overview.how.narrowed", { n: narrowed.length, list: narrowed.map((row) => plain(sourceName(row.source, t))).join(", ") }));
+      if (!attention.complete) notes.push(t("overview.what.note.partial"));
+      if (attention.other > 0) notes.push(t("overview.what.other", { n: attention.other }));
+      if (attention.ahead > 0) notes.push(t("overview.what.ahead", { n: attention.ahead }));
+      if (pending > 0) notes.push(h("a", { href: "#/history", class: "overview-summary__pending" }, icon("clock", { size: 14 }), t("overview.what.digest", { n: pending })));
+      if (journalStart !== null) notes.push(t("overview.what.jstart", { time: fmtClock(journalStart, { seconds: false }) }));
+    }
+    return [
+      h("div", { class: "overview-summary__row" },
+        h("div", { class: ["overview-summary__count", status.fresh && attention.total > 0 ? "s-attention" : "s-unknown"] },
+          mark(!status.fresh ? "unknown" : attention.total > 0 ? "attention" : "live", { size: 18 }),
+          h("span", null, !status.fresh ? t("overview.unknown.what.say")
+            : attention.total === 0 ? t("overview.what.zero")
+              : [h("strong", null, `${attention.complete ? "" : "≥ "}${fmtInt(attention.total, t.locale)} `), t("overview.what.say", { n: attention.total })]),
+          h("span", { class: "overview-summary__period" }, t("overview.summary.hour"))),
+        h("a", { class: ["overview-summary__health", `s-${healthState}`], href: "#/health", dataset: { focusKey: "overview-health" } }, mark(healthState, { size: 16 }), health, icon("arrow", { size: 14 }))),
+      notes.length ? h("div", { class: "overview-summary__notes" }, notes.map((note) => typeof note === "string" ? h("span", null, note) : note)) : null,
+    ];
+  });
+}
 
 /**
  * @param {HTMLElement} container
@@ -44,6 +83,7 @@ export function createOverview(container, app) {
   let rangeMinutes = preferences().graphMinutes;
   let chartDetails = preferences().graphDetails;
   let category = "all";
+  let selectedMinute = null;
   const categoryLoad = createReadRequest({ request: (message) => app.client.request(message), onChange: () => {
     if (last && built) update({ ...last, state: app.store.getState() });
   } });
@@ -61,12 +101,11 @@ export function createOverview(container, app) {
 
   function build(t) {
     chart?.destroy();
-    const whatSlot = h("div", { class: "ov__slot" });
-    const howSlot = h("div", { class: "ov__slot" });
-    const srcSlot = h("section", { class: "srcs", "aria-labelledby": "srcs-title" });
+    const summarySlot = h("section", { class: "overview-summary", "aria-label": t("overview.summary.label") });
     const actHost = h("div", { class: "ov__act" });
     const groupSlot = h("div");
     const feedSlot = h("div", { class: "ov__feed" });
+    const minuteSlot = h("section", { class: "overview-minute", hidden: true, "aria-label": t("overview.minute.label") });
     const feedFoot = h("div", { class: "feed__foot" });
     const rangeSlot = h("div", { class: "ov__range" });
     const rangeLabel = h("span", { class: "block__sub" });
@@ -89,7 +128,7 @@ export function createOverview(container, app) {
 
     mount(container,
       h("h1", { class: "sr" }, t("overview.title")),
-      h("div", { class: "ov__top" }, whatSlot, howSlot, srcSlot),
+      summarySlot,
       h("div", { class: "ov__main" },
         h("section", { class: "block ov__block", "aria-labelledby": "act-title" },
           h("header", { class: "block__head" },
@@ -97,7 +136,7 @@ export function createOverview(container, app) {
             h("h2", { class: "block__title", id: "act-title" }, t("overview.act.title"),
               rangeLabel),
             h("div", { class: "block__aside" }, detailsButton, switcher)),
-          h("div", { class: "ov__chart-tools" }, groupSlot, rangeSlot), actHost),
+          h("div", { class: "ov__chart-tools" }, groupSlot, rangeSlot), actHost, minuteSlot),
         h("section", { class: "block ov__block", "aria-labelledby": "feed-title" },
           h("header", { class: "block__head" },
             h("span", { class: "kicker block__tag" }, t("overview.feed.tag")),
@@ -108,12 +147,18 @@ export function createOverview(container, app) {
           feedSlot, feedFoot)));
 
     chart = createActivityChart(actHost, {
+      onMinute: (bucket) => {
+        selectedMinute = { from: bucket.fromUtcMs, to: bucket.toUtcMs };
+        if (last) update(last);
+        built?.minuteSlot.querySelector("h3")?.focus({ preventScroll: true });
+        built?.minuteSlot.scrollIntoView({ block: "nearest", behavior: "instant" });
+      },
       onPin: (seq) => {
         if (built && focusFeedRow(built.feedSlot, seq)) light(seq);
       },
       onPinHover: (seq) => light(seq),
     });
-    built = { locale: t.locale, whatSlot, howSlot, srcSlot, groupSlot, rangeSlot, rangeLabel, detailsButton, actHost, feedSlot, feedFoot };
+    built = { locale: t.locale, summarySlot, groupSlot, rangeSlot, rangeLabel, detailsButton, actHost, minuteSlot, feedSlot, feedFoot };
     mount(rangeSlot, segmented({
       label: t("overview.act.period"), value: String(rangeMinutes), focusKey: "chart-period",
       options: [15, 30, 60].map((minutes) => ({ value: String(minutes), label: t(`overview.act.period.${minutes}`) })),
@@ -153,26 +198,25 @@ export function createOverview(container, app) {
     const derived = derive(state, nowUtcMs, t, complete);
 
     // ---- the two answers and the sources
-    const rows = sourceRows(state, status);
     // the journal's first record, when the hour began before it (model v5): no hatch there, so the note says it
     const journalStart = serviceTimeline(state.activity).journalStartUtcMs;
-    renderAnswers(built.whatSlot, built.howSlot, {
-      status, nowUtcMs, windowFromUtcMs: derived.windowFrom, attention: derived.attention, coverage: coverageSummary(state, status),
-      // incidents that wait for the per-minute prompt budget (model v5); said only while fresh
-      digestPending: state.serviceStatus?.digestPending ?? 0,
-      journalStartUtcMs: journalStart !== null && journalStart > derived.windowFrom && journalStart <= nowUtcMs ? journalStart : null,
-    }, t);
-    renderSources(built.srcSlot, { status, nowUtcMs, heartbeat: state.heartbeat, rows }, t);
+    renderSummary(built.summarySlot, { state, status, nowUtcMs, attention: derived.attention,
+      journalStart: journalStart !== null && journalStart > derived.windowFrom && journalStart <= nowUtcMs ? journalStart : null }, t);
 
     // ---- activity
     built.rangeLabel.textContent = t("overview.act.window", { minutes: rangeMinutes });
     built.detailsButton.setAttribute("aria-pressed", String(chartDetails));
     if (built.groupSlot.dataset.value !== category) {
       built.groupSlot.dataset.value = category;
-      mount(built.groupSlot, categoryFilter({ value: category, t, id: "chart-group", onChange: (value) => {
+      const menu = h("details", { class: "overview-groups" });
+      mount(menu, h("summary", { class: ["category-menu", `cat--${category}`], dataset: { focusKey: "chart-group-menu" } },
+        icon("scope", { size: 16 }), t(`group.${category}`), icon("chevron", { size: 14 })),
+      categoryFilter({ value: category, t, id: "chart-group", onChange: (value) => {
         category = value;
+        menu.open = false;
         if (last) update({ ...last, state: app.store.getState() });
       } }));
+      mount(built.groupSlot, menu);
     }
     for (const name of [...built.actHost.classList]) if (name.startsWith("cat--")) built.actHost.classList.remove(name);
     if (category !== "all") built.actHost.classList.add(`cat--${category}`);
@@ -200,10 +244,39 @@ export function createOverview(container, app) {
       else message = t("overview.act.loading");
     }
     chart.update({
-      model, pins, status, t, view: chartView, nowUtcMs, heartbeat: state.heartbeat,
+      model, pins: chartDetails ? pins : pins.slice(0, 3), status, t, view: chartView, nowUtcMs, heartbeat: state.heartbeat,
       dataKey: `${category}:${rangeMinutes}:${selectedActivity?.receivedAtUtc ?? 0}:${state.records.length}`, message,
       rangeMinutes, details: chartDetails,
     });
+
+    // The graph counts the complete minute; the drill-down names the available
+    // journal records explicitly, so a retained graph never implies a full log.
+    built.minuteSlot.hidden = selectedMinute === null;
+    if (selectedMinute) {
+      const minuteRecords = state.records.filter((record) => record.at?.utc_ms >= selectedMinute.from && record.at.utc_ms < selectedMinute.to
+        && (category === "all" || appCategory(record.body?.app) === category));
+      const minuteKey = [t.locale, selectedMinute.from, category, ...minuteRecords.map((record) => record.seq)].join(":");
+      renderIfChanged(built.minuteSlot, minuteKey, () => {
+        const minuteFeed = h("div", { class: "overview-minute__feed" });
+        const context = { nowUtcMs, processName: derived.resolver, scanEventsOff: scanEventsOffResolver(state.records, state.heartbeat) };
+        renderFeed(minuteFeed, { nowUtcMs, loaded: true,
+          rows: minuteRecords.slice(0, 6).map((record) => { const described = describeRecord(record, t, context); return {
+            seq: record.seq, seqs: [record.seq], record, described, span: described.span, count: 1, pin: null,
+          }; }), onOpen: (seq, count) => app.openRecord(seq, count), onHover: () => {} }, t);
+        for (const item of minuteFeed.querySelectorAll(".ev[id]")) item.id = `minute-${item.id}`;
+        return [h("header", { class: "overview-minute__head" },
+          h("h3", { tabindex: "-1", dataset: { focusKey: "minute-title" } }, fmtClockRange(selectedMinute.from, selectedMinute.to)),
+          h("button", { type: "button", class: "btn btn--quiet", dataset: { focusKey: "minute-close" }, on: { click: () => {
+            selectedMinute = null; if (last) update(last);
+            const target = chartView === "chart" ? built.actHost.querySelector(".act__plot") : container.querySelector('[data-focus-key="actview:table"]');
+            target?.focus({ preventScroll: true });
+          } } }, t("action.close"))),
+        h("p", { class: "overview-minute__note" }, t(minuteRecords.length ? "overview.minute.available" : "overview.minute.empty", { n: minuteRecords.length }),
+          minuteRecords.length > 6 ? ` ${t("overview.minute.more")}` : null),
+        minuteRecords.length ? minuteFeed : null,
+        h("a", { class: "more overview-minute__history", href: "#/history" }, t("overview.feed.all"), icon("arrow", { size: 14 }))];
+      });
+    }
 
     // ---- feed
     renderFeed(built.feedSlot, {

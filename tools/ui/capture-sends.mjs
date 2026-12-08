@@ -79,8 +79,10 @@ async function capture() {
   const sent = [];
   try {
     const page = await open(browser, server, "index.html", "scene=busy", problems);
-    await page.waitForSelector(".ans", { timeout: 8000 }).catch(() => problems.push("overview: nothing rendered"));
+    await page.waitForSelector(".overview-summary", { timeout: 8000 }).catch(() => problems.push("overview: nothing rendered"));
+    await click(page, "[data-focus-key='chart-group-menu']", problems, "activity groups");
     await click(page, "[data-focus-key='chart-group:service']", problems, "activity category");
+    await click(page, "[data-focus-key='chart-group-menu']", problems, "activity groups");
     await click(page, "[data-focus-key='chart-group:all']", problems, "activity all groups");
     // view 03 narrowed by capability and level (a filtered list also asks for unfiltered pages)
     await route(page, "#/history?cap=clip.read&level=attention");
@@ -93,6 +95,7 @@ async function capture() {
     await route(page, "#/remote");
     // a decision on the front card (past the click guard of a card that has just come forward)
     await route(page, "#/");
+    await click(page, "[data-focus-key='pc:expand']", problems, "question queue");
     await pause(700);
     await click(page, ".pstack .pcard__actions .btn--primary", problems, "decide");
     sent.push(...await takeSends(page));

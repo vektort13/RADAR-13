@@ -86,6 +86,7 @@ async function pageFor(name, { supported = true, popup = false } = {}) {
   });
   await page.setViewport(popup ? { width: 600, height: 400 } : { width: 1440, height: 960 });
   await page.goto(`${server.url}/${popup ? "popup.html" : "#/settings"}`, { waitUntil: "networkidle0" });
+  if (!popup) await page.click('[data-focus-key="settings-tab:notifications"]');
   return entry;
 }
 async function checked(page, value) {
@@ -157,6 +158,7 @@ try {
   check("keyboard: Space mutes once", report.actions.filter((action) => action.action === "set_sound").map((action) => action.value), [true, false]);
   check("keyboard: focus stays on sound control", await main.page.evaluate(() => document.activeElement?.dataset.focusKey), "settings:sound");
   await main.page.reload({ waitUntil: "networkidle0" });
+  await main.page.click('[data-focus-key="settings-tab:notifications"]');
   await checked(main.page, false);
   check("reload: native saved mute restored", await main.page.$eval(toggle, (element) => element.checked), false);
 
@@ -171,10 +173,12 @@ try {
 
   const old = await pageFor("older-host", { supported: false });
   check("older host: unsupported sound controls hidden", await old.page.$(toggle), null);
+  check("older host: unavailable state does not claim indefinite loading", await old.page.$eval(".settings-note", (element) => element.textContent.trim()), "Настройка звука сейчас недоступна.");
   await old.page.close();
   const demo = await browser.newPage();
   watch(demo);
   await demo.goto(`${server.url}/?demo=1&freeze=1#/settings`, { waitUntil: "networkidle0" });
+  await demo.click('[data-focus-key="settings-tab:notifications"]');
   check("demo: native sound controls hidden", await demo.$(toggle), null);
   await demo.close();
   await main.page.bringToFront();

@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 
 import { CAPABILITIES, SERVICE_COUNTERS, SOURCES } from "../js/model.js";
 import {
-  capabilityRows, counterRows, coverageLanes, LADDER, laneGap, observationSummary, sourceLedger,
+  capabilityRows, counterRows, coverageLanes, groupSources, LADDER, laneGap, observationSummary, sourceLedger,
 } from "../js/views/health-model.js";
 import { createTranslator } from "../js/i18n/index.js";
 
@@ -44,6 +44,28 @@ function heartbeat(overrides = {}, capabilities = null) {
   };
 }
 const stateOf = (hb) => ({ heartbeat: hb });
+
+test("source groups keep losses, missing confirmations and integrity failures ahead of healthy sources", () => {
+  const hb = heartbeat();
+  hb.sources[0].lost_events = 2;
+  hb.sources[1] = health("win32k_keyboard", "partial", { reason: "setting.keyboard_disabled" });
+  hb.sources[3] = health("wts", "stale", { reason: "selftest.overdue" });
+  hb.sources[6] = health("journal", "integrity_unverified");
+  const rows = sourceLedger(stateOf(hb), FRESH);
+  const groups = groupSources(rows);
+  assert.ok(groups.attention.some((row) => row.source === "win32k_clipboard" && row.state === "working" && row.lost === 2));
+  assert.ok(groups.attention.some((row) => row.source === "wts"));
+  assert.ok(groups.attention.some((row) => row.state === "integrity_unverified"));
+  assert.equal(groups.working.some((row) => row.lost > 0 || !row.known), false);
+  assert.equal(groups.attention.length + groups.working.length + groups.narrowed.length, rows.length);
+  const stale = groupSources(sourceLedger(stateOf(hb), STALE));
+  assert.equal(stale.working.length, 0);
+  assert.equal(stale.narrowed.length, 0);
+  assert.equal(stale.attention.length, rows.length);
+  const deliberate = { known: true, state: "partial", present: "narrowed", lost: 0 };
+  assert.deepEqual(groupSources([deliberate]), { attention: [], narrowed: [deliberate], working: [] });
+  assert.equal(groupSources([{ ...deliberate, lost: 1 }]).attention.length, 1, "a setting must not hide reported losses");
+});
 
 // ---------------------------------------------------------------- the cobalt field
 

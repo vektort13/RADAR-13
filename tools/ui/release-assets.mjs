@@ -85,11 +85,12 @@ const shots = [
   { name: "overview-space", theme: "space", route: "overview" },
   { name: "overview-light", theme: "light", route: "overview" },
   { name: "apps", theme: "space", route: "apps" },
-  { name: "app-details", theme: "space", route: "apps?app=c%3A%5Cusers%5Cuser%5Cappdata%5Croaming%5Cpastel%5Cpastel.exe", scene: "queue", revokeRules: [15], scroll: ".apps-row.is-open" },
+  { name: "app-details", theme: "space", route: "apps?app=c%3A%5Cusers%5Cuser%5Cappdata%5Clocal%5Cnotes%5Cnotes.exe", scene: "queue", dossierTab: "identity", scroll: "#apps-inspector" },
   { name: "history", theme: "space", route: "history?level=attention" },
   { name: "detection-detail", theme: "space", route: "history?level=attention", action: "clipboard-detail" },
-  { name: "port-scans", theme: "space", route: "remote", scene: "scan", scroll: "#remote-in-title", height: 720 },
+  { name: "port-scans", theme: "space", route: "remote?tab=inbound", scene: "scan", scroll: "#remote-in-title", height: 720 },
   { name: "settings-space", theme: "space", route: "settings", scene: "calm" },
+  { name: "popup", theme: "space", page: "popup.html", scene: "busy", width: 600, height: 400 },
 ];
 
 await fs.mkdir(OUT, { recursive: true });
@@ -120,21 +121,41 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     await page.setRequestInterception(true);
-    page.on("request", (request) => {
-      if (request.url().startsWith(`${server.url}/`) || request.url().startsWith("data:")) request.continue();
-      else { errors.push(`Unexpected external request: ${request.url()}`); request.abort(); }
+    page.on("request", async (request) => {
+      if (!request.url().startsWith(`${server.url}/`) && !request.url().startsWith("data:")) {
+        errors.push(`Unexpected external request: ${request.url()}`); await request.abort(); return;
+      }
+      const pathname = new URL(request.url()).pathname;
+      try {
+        // Export the normal installed-mode presentation with the same frozen
+        // fictional records. Keep the demo label; only the developer token changes.
+        if (pathname === "/js/transport/demo.js") {
+          const source = await fs.readFile(path.join(ROOT, "ui/js/transport/demo.js"), "utf8");
+          await request.respond({ status: 200, contentType: "text/javascript; charset=utf-8", body: source.replaceAll("dev_mode: true", "dev_mode: false") });
+        } else if (pathname.startsWith("/demo/") && pathname.endsWith(".json")) {
+          const messages = JSON.parse(await fs.readFile(path.join(ROOT, "ui", pathname.slice(1)), "utf8"));
+          const body = messages.map((message) => message.type === "welcome" ? { ...message, dev_mode: false } : message);
+          await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+        } else await request.continue();
+      } catch (error) { errors.push(`Screenshot fixture: ${error.message}`); await request.abort(); }
     });
     await page.evaluateOnNewDocument((theme) => {
       localStorage.setItem("radar13.appearance.v1", JSON.stringify({ theme, motion: false }));
     }, shot.theme);
     await page.emulateTimezone("UTC");
-    const viewport = { ...VIEWPORT, height: shot.height ?? VIEWPORT.height };
+    const viewport = { ...VIEWPORT, width: shot.width ?? VIEWPORT.width, height: shot.height ?? VIEWPORT.height };
     await page.setViewport(viewport);
     const initialRoute = shot.revokeRules ? "apps?tab=rules" : shot.route;
-    await page.goto(`${server.url}/index.html?demo=1&freeze=1&scene=${shot.scene ?? "busy"}&lang=en#/${initialRoute}`, { waitUntil: "networkidle0" });
-    await page.waitForSelector(shot.route === "settings" ? ".settings" : shot.route.startsWith("apps") ? ".apps-what" : ".ans, .panel", { timeout: 10000 });
+    await page.goto(`${server.url}/${shot.page ?? "index.html"}?demo=1&freeze=1&scene=${shot.scene ?? "busy"}&lang=en${initialRoute ? `#/${initialRoute}` : ""}`, { waitUntil: "networkidle0" });
+    await page.waitForSelector(shot.page === "popup.html" ? ".pcard--compact" : "#view .block, #view .panel, #view .settings", { timeout: 10000 });
     await page.evaluate(() => document.fonts.ready);
     await new Promise((resolve) => setTimeout(resolve, 350));
+    if (shot.dossierTab) {
+      const selector = `[data-focus-key="apps-inspector-tab:${shot.dossierTab}"]`;
+      await page.waitForSelector(selector, { visible: true, timeout: 10000 });
+      await page.click(selector);
+      await page.waitForSelector(`${selector}[aria-checked="true"]`, { timeout: 10000 });
+    }
     if (shot.revokeRules) {
       // Apply the normal rule-removal flow in the administrator demo session.
       for (const id of shot.revokeRules) {
@@ -175,11 +196,12 @@ try {
       demo: Boolean(document.querySelector("#demo-flag")?.getClientRects().length),
       theme: document.documentElement.dataset.theme,
       locale: document.documentElement.lang,
+      developerMarker: Boolean(document.querySelector(".devtag")),
       overflow: document.documentElement.scrollWidth > innerWidth,
       personalPath: /C:\\Devel\\|C:\\Program Files\\RADAR-13/i.test(document.body.innerText),
       missingTranslation: /\[\[[^\]]+\]\]/.test(document.body.innerText),
     }));
-    if (!meta.demo || meta.theme !== shot.theme || meta.locale !== "en" || meta.overflow || meta.personalPath || meta.missingTranslation || errors.length) {
+    if (!meta.demo || meta.theme !== shot.theme || meta.locale !== "en" || meta.developerMarker || meta.overflow || meta.personalPath || meta.missingTranslation || errors.length) {
       throw new Error(`${shot.name}: ${JSON.stringify({ ...meta, errors })}`);
     }
     await page.screenshot({ path: path.join(OUT, `${shot.name}.png`) });

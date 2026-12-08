@@ -389,7 +389,7 @@ N записей… они в ленте ниже». Нынешняя служб
 | Цвета и штриховки | `ui/styles/tokens.css` |
 | Слова состояний, полос вопроса и кнопок | `ui/js/sentences.js`: `promptBand`, `offerLabel`, `primaryOfferIndex` |
 | Карточка вопроса и стопка | `ui/js/components/prompt.js` |
-| Поле «Что произошло» | `ui/js/components/answers.js`, `ui/js/feed.js` |
+| Сводка событий и наблюдения | `ui/js/views/overview.js`, `ui/js/feed.js` |
 | Подпись и чужие строки | `ui/js/components/identity.js`, `ui/js/format.js` |
 | Значок и окно вопросов | `crates/r13-ui/src/app.rs`, `crates/r13-ui/src/win.rs`, `crates/r13-ui/src/geometry.rs` |
 | Словари | `ui/js/i18n/ru`, `ui/js/i18n/en` |

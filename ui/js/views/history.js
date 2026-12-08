@@ -1,16 +1,10 @@
 // RADAR-13 · view 03 «История».
 //
-// The journal browser. Top band, the Overview's skeleton (.ov__top): two
-// answers that are never merged — citron, what happened: the records of the
-// last 24 hours that need attention (a fixed period: the page loads the whole
-// day, and until it has it the number is a lower bound, «≥»); cobalt, the
-// journal itself: how many records it holds and what its hash chain does and
-// does not prove, from the heartbeat's journal source — and, in the paper
-// column, the gaps in observation of the same 24 hours (hatched, never in the
-// citron field: a gap is about how we observe) and how to read the list. When
-// the chain did not verify, that field and a band over the list say so loudly.
+// The journal browser starts with filters and records. Daily counts, chain
+// details and the reading key are available in a disclosure. Integrity failures,
+// unknown service state and current gaps remain visible above the list.
 //
-// Below, in the column the prompt cards never cover: filters (capability,
+// In the column the prompt cards never cover: filters (capability,
 // program, minimum level, a switch for service records), what is happening
 // now that the journal cannot show yet (sources that are not observing), and
 // the list itself — newest first, with day separators, every kind of record
@@ -145,7 +139,7 @@ function buildRead(t, gapsInfo) {
   // only clean stops of the service and start-up seconds of sources among the gaps: the swatch is the
   // quiet cobalt hatch, not the red one
   let quiet = false;
-  if (!gapsInfo.known) value = h("p", { class: "hist-read__val is-unknown" }, t("history.gaps.unknown"));
+  if (!gapsInfo.known) value = h("p", { class: "hist-read__val is-unknown" }, t("history.gaps.pending"));
   else {
     const summary = gapSummary(gapsInfo.gaps);
     hatched = summary.count > 0;
@@ -326,7 +320,7 @@ function unknownGapsItem(at, ctx) {
  * @param {{ store: object, client: object, openRecord: (seq: number, count: number) => void }} app
  */
 export function createHistory(container, app) {
-  const ui = { filter: parseHistoryHash(location.hash, CAPABILITIES) };
+  const ui = { filter: parseHistoryHash(location.hash, CAPABILITIES), filtersOpen: false, journalOpen: false, loadOpen: false };
   // the list as the service returned it for the current filter
   const list = { key: filterKey(ui.filter), records: [], more: null, load: "idle", trimmedNewer: false, fromStore: false, epoch: 0 };
   // unfiltered records this page knows: the gaps of a filtered list come from here
@@ -469,6 +463,7 @@ export function createHistory(container, app) {
     const whatSlot = h("div", { class: "ov__slot" });
     const journalSlot = h("div", { class: "ov__slot" });
     const readSlot = h("section", { class: "srcs hist__read", "aria-labelledby": "hist-read-title" });
+    const statusSlot = h("div", { class: "hist-status-slot" });
     const banner = h("div", { class: "hist-banner-slot" });
     const tools = h("div", { class: "hist-tools" });
     const now = h("div", { class: "hist-now" });
@@ -478,15 +473,14 @@ export function createHistory(container, app) {
     const foot = h("div", { class: "hist-foot" });
     const sentinel = h("div", { class: "hist-sentinel", "aria-hidden": "true" });
     mount(container,
-      h("h1", { class: "sr" }, t("history.title")),
-      h("div", { class: "ov__top hist__top" }, whatSlot, journalSlot, readSlot),
       h("div", { class: "hist__main" },
+        h("header", { class: "hist-head" }, h("h1", null, t("history.title")), statusSlot,
+          h("details", { class: "hist-insight", open: ui.journalOpen, on: { toggle: (event) => { ui.journalOpen = event.currentTarget.open; } } },
+            h("summary", { dataset: { focusKey: "hist-journal-details" } }, icon("journal", { size: 15 }), t("history.details"), icon("chevron", { size: 14 })),
+            h("div", { class: "ov__top hist__top" }, whatSlot, journalSlot, readSlot))),
         banner,
-        h("section", { class: "block ov__block", "aria-labelledby": "hist-title" },
-          h("header", { class: "block__head" },
-            h("span", { class: "kicker block__tag" }, t("history.list.tag")),
-            h("h2", { class: "block__title", id: "hist-title" }, t("history.list.title"),
-              h("span", { class: "block__sub" }, t("history.list.sub")))),
+        h("section", { class: "block ov__block hist-records", "aria-labelledby": "hist-title" },
+          h("h2", { class: "sr", id: "hist-title" }, t("history.list.title")),
           tools, now, summary, listTop, listSlot, foot, sentinel)));
     if (typeof IntersectionObserver === "function") {
       observer = new IntersectionObserver((entries) => {
@@ -497,7 +491,7 @@ export function createHistory(container, app) {
       }, { rootMargin: "600px 0px" });
       observer.observe(sentinel);
     }
-    built = { locale: t.locale, whatSlot, journalSlot, readSlot, banner, tools, now, summary, listTop, list: listSlot, foot };
+    built = { locale: t.locale, whatSlot, journalSlot, readSlot, statusSlot, banner, tools, now, summary, listTop, list: listSlot, foot };
   }
 
   /** The first row at the top of the window, to keep it in place when the list above it changes. */
@@ -555,6 +549,15 @@ export function createHistory(container, app) {
     const integrity = journalIntegrity(heartbeat, status.fresh);
     const journalSource = integrity.source;
 
+    renderIfChanged(built.statusSlot, [t.locale, integrity.state, journalSource?.reason].join("|"), () => {
+      const state = integrity.state === "working" ? "live" : ["unknown", "not_reported", "stale"].includes(integrity.state) ? "unknown" : "problem";
+      const label = integrity.state === "working" ? t("history.status.verified")
+        : integrity.state === "integrity_unverified" ? t("history.journal.broken.word")
+          : ["unknown", "not_reported"].includes(integrity.state) ? t("history.status.unknown")
+            : t("history.journal.state", { state: plain(sourceStateWord(integrity.state, t)) });
+      return h("p", { class: ["hist-status", `s-${state}`] }, mark(state, { size: 14 }), label);
+    });
+
     // ---- top band
     renderIfChanged(built.journalSlot, [t.locale, status.mode, ageKey, heartbeat?.journal_seq, heartbeat?.journal_head, integrity.state,
       journalSource?.since_utc_ms, journalSource?.reason, Math.floor(nowUtcMs / 60_000)].join("|"),
@@ -600,9 +603,14 @@ export function createHistory(container, app) {
 
       const field = (label, control) => h("label", { class: "hist-field" }, h("span", { class: "kicker hist-field__label" }, label),
         h("span", { class: "hist-field__box" }, control, icon("chevron", { size: 14, class: "hist-field__chev" })));
+      const extraCount = Number(filter.minLevel !== null) + Number(filter.service === true);
       return [
         field(t("history.f.cap"), capSelect),
         field(t("history.f.app"), appSelect),
+        h("details", { class: "hist-filter-more", open: ui.filtersOpen, on: { toggle: (event) => { ui.filtersOpen = event.currentTarget.open; } } },
+          h("summary", { dataset: { focusKey: "hist-filters-more" } }, icon("sliders", { size: 14 }), t("history.f.more"),
+            extraCount > 0 ? h("b", { class: "hist-filter-count" }, String(extraCount)) : null, icon("chevron", { size: 14 })),
+          h("div", { class: "hist-filter-more__body" },
         h("div", { class: "hist-field" },
           h("span", { class: "kicker hist-field__label", id: "hist-level-label" }, t("history.f.level")),
           segmented({
@@ -618,7 +626,7 @@ export function createHistory(container, app) {
           class: "hist-switch", type: "button", role: "switch", "aria-checked": filter.service ? "true" : "false",
           dataset: { focusKey: "hist-svc" }, on: { click: () => setFilter({ ...ui.filter, service: !ui.filter.service }) },
         }, h("span", { class: "hist-switch__track", "aria-hidden": "true" }, h("span", { class: "hist-switch__knob" })),
-        h("span", { class: "hist-switch__text" }, h("b", null, t("history.svc.label")), h("small", null, t("history.svc.note")))),
+        h("span", { class: "hist-switch__text" }, h("b", null, t("history.svc.label")), h("small", null, t("history.svc.note")))))),
         filtered
           ? h("button", { class: "btn btn--quiet btn--sm hist-reset", type: "button", dataset: { focusKey: "hist-reset" },
             on: { click: () => setFilter({ capability: null, app: null, minLevel: null, service: ui.filter.service }) } }, t("history.f.reset"))
@@ -723,11 +731,16 @@ export function createHistory(container, app) {
       if (!oldest) return null;
       const shown = list.records.length - hidden;
       return [
-        h("p", { class: "hist-sum__text" },
+        h("details", { class: "hist-load-details", open: ui.loadOpen, on: { toggle: (event) => { ui.loadOpen = event.currentTarget.open; } } },
+          h("summary", { dataset: { focusKey: "hist-loaded-details" } }, t("history.loaded.short", { n: shown }), icon("chevron", { size: 12 })),
+          h("p", { class: "hist-sum__text" },
           h("b", null, t("history.loaded", { n: shown, time: fmtDateTime(oldest.at?.utc_ms) })), " ",
           t(list.fromStore ? "history.loaded.store" : list.more === true ? "history.loaded.more" : list.more === false ? "history.loaded.start" : "history.loaded.unknown"),
           hidden > 0 ? [" ", t("history.loaded.hidden", { n: hidden })] : null,
-          list.trimmedNewer ? [" ", t("history.loaded.trimmed")] : null),
+          list.trimmedNewer ? [" ", t("history.loaded.trimmed")] : null)),
+        list.fromStore ? h("span", { class: "hist-cache-note s-unknown" }, mark("unknown", { size: 13 }), t("history.loaded.cached")) : null,
+        hidden > 0 ? h("button", { class: "btn btn--link hist-service-show", type: "button", dataset: { focusKey: "hist-show-service" },
+          on: { click: () => setFilter({ ...ui.filter, service: true }) } }, t("history.loaded.show_service", { n: hidden })) : null,
         list.trimmedNewer
           ? h("button", { class: "btn btn--sm", type: "button", dataset: { focusKey: "hist-newest" }, on: { click: backToNewest } }, t("history.newest"))
           : null,

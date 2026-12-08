@@ -1,49 +1,19 @@
-// RADAR-13 · view 05 «Состояние защиты».
-//
-// The view says how RADAR-13 observes — never how safe the computer is. No
-// shields, no "all good" badge: when every source works the cobalt field says
-// exactly that, with the time of the last check.
-//
-// A source `partial` for a quiet reason (partial.js: a deliberate setting, nothing lost)
-// is «narrowed by a setting»: counted apart from both the working and the impaired
-// sources, its row, lane and chips in calm cobalt, never the problem mark.
-//
-// Top band (the same skeleton as the Overview):
-//   cobalt field          how many sources work fully, how many a setting narrows, which do
-//                         not work as they should, the last check
-//   «Связь со службой»    link state, the host's freshness verdict and its reason,
-//                         heartbeat age, service version, developer mode
-//   «Журнал и политика»   boot id, generation and beat, journal sequence, head hash
-//                         (shortened, copyable), policy version and mode, dropped input
-// Below, in the column the prompt cards never cover:
-//   Источники наблюдения  every source: state, since when, last event, last self-test,
-//                         lost events, the reason (an unknown code is shown as the code);
-//                         under it what the service could not do since it started (model v5
-//                         counters: records the journal refused, questions it could not issue,
-//                         incidents that left the digest, history and process-table refusals)
-//   Покрытие за час       per source, hatched where it did not observe (fully or partly; the
-//                         hatch is cobalt where a setting narrowed it or the service was
-//                         stopped on purpose; no hatch before the journal's first record,
-//                         where a dashed marker says when the journal begins)
-//   Возможности           enforcement of every capability in plain words and the sources
-//                         it depends on; marked when they do not all work
-//
-// Whenever the status is not fresh every present-tense surface switches to the
-// unknown presentation and says how old the data is (rule c).
-//
-// The pure decisions live in health-model.js (tested in ui/tests/health.test.mjs).
+// Source health, observation coverage and service diagnostics.
+// Issues and reported losses stay visible; healthy-source facts and technical
+// service/journal information are disclosed on demand. Historical data retains
+// its age, and quiet setting changes remain separate from observation failures.
 
-import { figure, h, mount, parts, renderIfChanged, s } from "../dom.js";
+import { h, mount, parts, renderIfChanged, s } from "../dom.js";
 import { fmtAge, fmtAgo, fmtClock, fmtClockRange, fmtInt, fmtMoment, safeText, shortHash } from "../format.js";
 import { reasonWords, sourceName, sourceStateWord } from "../sentences.js";
 import { SOURCE_STATES, sourceStateMark } from "../model.js";
-import { CAPABILITY_ICON, icon, mark, segClass } from "../components/marks.js";
+import { CAPABILITY_ICON, icon, mark } from "../components/marks.js";
 import { loadingState } from "../components/states.js";
 import { toast } from "../components/toast.js";
 import { hint } from "../components/tooltip.js";
 import { segmented } from "../components/segmented.js";
 import {
-  capabilityRows, counterRows, coverageLanes, LADDER, laneGap, LINK_WORDS, observationSummary, sourceLedger, VERDICT_REASONS,
+  capabilityRows, counterRows, coverageLanes, groupSources, LADDER, laneGap, LINK_WORDS, observationSummary, sourceLedger, VERDICT_REASONS,
 } from "./health-model.js";
 
 const plain = (part) => (typeof part === "string" ? part : part?.code ?? part?.ext ?? "");
@@ -75,59 +45,17 @@ function markTone(name) {
 
 function buildField(summary, rows, ctx) {
   const { t, status, nowUtcMs } = ctx;
-  if (!summary.known) {
-    const aged = typeof status.ageMs === "number";
-    return h("article", { class: "ans ans--unknown s-unknown", "aria-label": t("health.how.label") },
-      h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("health.how.kicker")), h("span", { class: "ans__win" }, t("state.unknown"))),
-      h("div", { class: "ans__main" },
-        h("p", { class: "ans__num", "aria-hidden": "true" }, "?"),
-        h("div", { class: "ans__text" },
-          h("h2", { class: "ans__say" }, t("health.how.unknown.say")),
-          h("p", { class: "ans__note" }, aged
-            ? t("health.how.unknown.note", { age: fmtAge(status.ageMs, t), time: fmtClock(nowUtcMs - status.ageMs) })
-            : t("health.how.unknown.noage")))),
-      h("ol", { class: "ans__segs" }, rows.map((row) => {
-        const label = t("overview.how.seg", { n: row.number, source: plain(sourceName(row.source, t)), state: t("srcstate.unknown") });
-        return hint(h("li", { class: "seg-src", tabindex: "0", "aria-label": label },
-          h("span", { class: "seg-src__plate" }, h("span", { class: "seg-src__n", "aria-hidden": "true" }, String(row.number)), mark("unknown", { size: 14 }))), label);
-      })));
-  }
-  // a source narrowed by a setting (a quiet partial) is not «работает не так, как должен»: said apart, calmly
-  const narrowed = summary.narrowed ?? [];
-  const all = summary.impaired.length === 0;
-  const list = summary.impaired.map((item) => t("overview.how.item", {
-    source: lowerFirst(plain(sourceName(item.source, t)), t.locale),
-    state: item.state ? plain(sourceStateWord(item.state, t)) : t("srcstate.unknown"),
-  })).join("; ");
-  const narrowedList = narrowed.map((item) => lowerFirst(plain(sourceName(item.source, t)), t.locale)).join(", ");
-  // when the headline already says how many a setting narrows, the note only names them
-  const narrowedNote = narrowed.length === 0 ? null
-    : all ? t("health.how.narrowed.list", { list: narrowedList })
-      : t("overview.how.narrowed", { n: narrowed.length, list: narrowedList });
-  const say = all
-    ? (narrowed.length > 0 ? t("health.how.narrowed", { verb: t("overview.how.verb", { n: summary.working }), n: narrowed.length }) : t("health.how.all"))
-    : summary.working === 0 && narrowed.length === 0 ? t("health.how.none") : t("health.how.some", { n: summary.impaired.length });
-  const check = summary.lastCheckUtcMs !== null ? fmtClock(summary.lastCheckUtcMs) : "--:--";
-  const selftests = summary.oldestSelftestUtcMs !== null
-    ? t("health.how.selftests", { range: fmtClockRange(summary.oldestSelftestUtcMs, summary.newestSelftestUtcMs, { seconds: true }) })
-    : null;
-  return h("article", { class: "ans ans--how on-cobalt", "aria-label": t("health.how.label") },
-    h("header", { class: "ans__head" }, h("span", { class: "kicker" }, t("health.how.kicker")), h("span", { class: "ans__win" }, t("health.how.checked", { time: check }))),
-    h("div", { class: "ans__main" },
-      h("p", { class: "ans__num", "aria-hidden": "true" }, figure(fmtInt(summary.working, t.locale)), h("small", null, t("overview.how.of", { n: summary.total }))),
-      h("div", { class: "ans__text" },
-        h("h2", { class: "ans__say" }, h("span", { class: "sr" }, `${summary.working} ${t("overview.how.of", { n: summary.total })} `), say),
-        h("p", { class: "ans__note" },
-          all ? null : `${list}. `,
-          narrowedNote ? `${narrowedNote} ` : null,
-          t("health.how.check", { time: check }), selftests ? ` ${selftests}` : null))),
-    h("ol", { class: "ans__segs" }, rows.map((row) => {
-      const stateWord = row.known ? plain(sourceStateWord(row.state, t)) : t("srcstate.unknown");
-      const label = t("overview.how.seg", { n: row.number, source: plain(sourceName(row.source, t)), state: stateWord });
-      const kind = segClass(row.mark, row.known ? row.state : null);
-      return hint(h("li", { class: ["seg-src", kind], tabindex: "0", "aria-label": label },
-        h("span", { class: "seg-src__plate" }, h("span", { class: "seg-src__n", "aria-hidden": "true" }, String(row.number)), mark(row.mark, { size: 14 }))), label);
-    })));
+  const issues = groupSources(rows).attention.length;
+  const tone = !summary.known ? "unknown" : issues > 0 ? "problem" : summary.narrowed.length ? "narrowed" : "live";
+  const say = !summary.known ? t("health.how.unknown.say") : issues > 0 ? t("health.how.some", { n: issues })
+    : summary.narrowed.length ? t("health.summary.narrowed", { n: summary.narrowed.length }) : t("health.how.all");
+  return h("header", { class: "health-summary" },
+    h("div", { class: "health-summary__heading" }, icon("shield", { size: 22 }), h("h1", null, t("health.title"))),
+    h("p", { class: ["health-summary__state", `s-${tone}`] }, mark(tone, { size: 16 }), h("span", null, say)),
+    h("span", { class: "health-summary__time" }, summary.known && summary.lastCheckUtcMs !== null
+      ? t("health.how.checked", { time: fmtClock(summary.lastCheckUtcMs) })
+      : typeof status.ageMs === "number" ? t("health.how.unknown.note", { age: fmtAge(status.ageMs, t), time: fmtClock(nowUtcMs - status.ageMs) })
+        : t("health.how.unknown.noage")));
 }
 
 // ---------------------------------------------------------------- top band: readouts
@@ -273,24 +201,57 @@ function ledgerRow(row, ctx) {
     h("dd", null, h("span", { class: "health-src__v" }, value), sub ? h("small", null, sub) : null));
   // Not fresh: the old numbers are not shown as the present; the last known state is in the reason line.
   const shown = row.known && health;
+  const affected = capabilityRows(ctx.state.heartbeat, status).filter((cap) => cap.sources.some((entry) => entry.source === row.source))
+    .map((cap) => t.has(`cap.short.${cap.capability}`) ? t(`cap.short.${cap.capability}`) : safeText(cap.capability, { max: 32 }));
+  const impact = row.state === "integrity_unverified" ? t("health.impact.integrity")
+    : !row.known ? t("health.impact.unknown") : affected.length ? t("health.impact.sources", { list: affected.join(", ") }) : null;
   return h("li", { class: ["health-src", `s-${row.present}`] },
     h("span", { class: "health-src__n", "aria-hidden": "true" }, String(row.number)),
     mark(row.mark, { size: 18 }),
     h("div", { class: "health-src__name" }, h("b", null, namePart(sourceName(row.source, t)))),
     why ? h("p", { class: "health-src__why" }, why) : null,
-    h("dl", { class: ["health-src__facts", row.known ? null : "is-old"] },
+    impact ? h("p", { class: "health-src__impact" }, impact) : null,
+    shown ? h("dl", { class: ["health-src__facts", row.known ? null : "is-old"] },
       fact(t("health.src.col.state"), h("span", { class: "sword" }, word),
         row.known && row.sinceUtcMs !== null ? t("health.src.since", { time: at(row.sinceUtcMs) }) : null, "health-src__fact--state"),
       fact(t("health.src.col.event"), shown ? ago(row.lastEventUtcMs) : "—", shown ? at(row.lastEventUtcMs) : null),
       fact(t("health.src.col.selftest"), shown ? ago(row.lastSelftestUtcMs) : "—", shown ? at(row.lastSelftestUtcMs) : null),
-      fact(t("health.src.col.lost"), shown && row.lost !== null ? fmtInt(row.lost, t.locale) : "—", null, shown && row.lost > 0 ? "is-lost" : null)));
+      fact(t("health.src.col.lost"), shown && row.lost !== null ? fmtInt(row.lost, t.locale) : "—", null, shown && row.lost > 0 ? "is-lost" : null)) : null);
 }
 
-/** Column heads for the wide layout; each row also carries its own (visually hidden there) labels. */
-function ledgerHead(t) {
-  return h("div", { class: "health-srcs__head", "aria-hidden": "true" },
-    h("span", { class: "health-srcs__h health-srcs__h--name" }, t("health.src.col.source")),
-    ["state", "event", "selftest", "lost"].map((key) => h("span", { class: "health-srcs__h" }, t(`health.src.col.${key}`))));
+function workingSource(row, ctx) {
+  const { t, sourceOpen } = ctx;
+  const details = h("details", { open: sourceOpen.has(row.source), on: { toggle: (event) => {
+    if (event.currentTarget.open) sourceOpen.add(row.source); else sourceOpen.delete(row.source);
+  } } },
+    h("summary", { dataset: { focusKey: `health-source:${row.source}` } }, mark(row.mark, { size: 16 }),
+      h("span", { class: "health-source-compact__name" }, namePart(sourceName(row.source, t))),
+      h("span", { class: "health-source-compact__state" }, namePart(sourceStateWord(row.state, t))), icon("chevron", { size: 14 })),
+    h("ul", { class: "health-source-compact__facts" }, ledgerRow(row, ctx)));
+  return h("li", { class: ["health-source-compact", `s-${row.present}`] }, details);
+}
+
+function sourceList(rows, ctx) {
+  const { t } = ctx;
+  const groups = groupSources(rows);
+  return h("div", { class: "health-srcs health-srcs--focused" },
+    groups.attention.length ? h("ol", { class: "health-srcs__list health-issues", "aria-label": t("health.sources.attention") }, groups.attention.map((row) => ledgerRow(row, ctx))) : null,
+    groups.narrowed.length ? h("section", { class: "health-source-group" }, h("h3", null, t("health.sources.narrowed")),
+      h("ol", { class: "health-srcs__list" }, groups.narrowed.map((row) => ledgerRow(row, ctx)))) : null,
+    groups.working.length ? h("section", { class: "health-source-group" }, h("h3", null, t("health.sources.working", { n: groups.working.length })),
+      h("ul", { class: "health-source-compact-list" }, groups.working.map((row) => workingSource(row, ctx)))) : null);
+}
+
+function serviceAlerts(model, ctx) {
+  const { t, state, nowUtcMs } = ctx;
+  const nonzero = model.rows.filter((row) => row.nonzero);
+  const dropped = state.dropped.envelopes + state.dropped.messages;
+  if (!nonzero.length && !dropped) return null;
+  return h("section", { class: "health-alerts", "aria-label": t("health.sources.attention") },
+    !model.fresh && model.atUtcMs !== null && nonzero.length ? h("p", { class: "s-unknown" }, t("health.refuse.aged", { time: fmtMoment(model.atUtcMs, nowUtcMs) })) : null,
+    nonzero.map((row) => h("p", { class: `s-${model.fresh ? row.tone : "unknown"}` }, mark(model.fresh ? row.tone : "unknown", { size: 16 }),
+      h("span", null, t(`health.refuse.${row.name}`), ": ", h("b", null, fmtInt(row.value, t.locale))))),
+    dropped ? h("p", { class: "s-attention" }, mark("attention", { size: 16 }), t("health.dropped.some", { env: state.dropped.envelopes, msg: state.dropped.messages })) : null);
 }
 
 /**
@@ -550,6 +511,7 @@ export function createHealth(container, app) {
     return tabs.includes(value) ? value : "sources";
   };
   let tab = readTab();
+  const sourceOpen = new Set();
   const onHash = () => { if (/^#\/health(?:\?|$)/.test(location.hash)) { tab = readTab(); if (last) update(last); } };
   window.addEventListener("hashchange", onHash);
   // the technical identifiers under «Журнал и политика»: open or folded, kept across re-renders
@@ -578,15 +540,18 @@ export function createHealth(container, app) {
     const covFoot = h("div", { class: "feed__foot health-cov__foot" });
     const capSlot = h("div", { class: "block__body health__caps" });
     const tabsSlot = h("div", { class: "health-tabs" });
+    const alertSlot = h("div", { class: "health-alert-slot" });
+    const diagnostics = h("details", { class: "health-diagnostics" },
+      h("summary", { dataset: { focusKey: "health-diagnostics" } }, icon("sliders", { size: 16 }), t("health.diagnostics")),
+      h("div", { class: "health-diagnostics__grid" }, linkSlot, journalSlot), refuseSlot, legendSlot);
 
     mount(container,
-      h("h1", { class: "sr" }, t("health.title")),
-      h("div", { class: "ov__top health__top" }, fieldSlot, linkSlot, journalSlot),
+      fieldSlot,
       h("div", { class: "health__main" },
-        tabsSlot,
-        block("health-src-title", "health.src.tag", "health.src.title", "health.src.sub", t, [ledgerSlot, refuseSlot, legendSlot]),
+        alertSlot, tabsSlot,
+        block("health-src-title", "health.src.tag", "health.src.title", null, t, ledgerSlot),
         block("health-cov-title", "health.cov.tag", "health.cov.title", "health.cov.sub", t, [covHost, covText, covFoot]),
-        block("health-cap-title", "health.cap.tag", "health.cap.title", "health.cap.sub", t, capSlot)));
+        block("health-cap-title", "health.cap.tag", "health.cap.title", "health.cap.sub", t, capSlot), diagnostics));
 
     if (typeof ResizeObserver === "function") {
       let width = 0;
@@ -599,7 +564,7 @@ export function createHealth(container, app) {
       });
       resize.observe(covHost);
     }
-    built = { locale: t.locale, fieldSlot, linkSlot, journalSlot, ledgerSlot, refuseSlot, legendSlot, covHost, covText, covFoot, capSlot, tabsSlot,
+    built = { locale: t.locale, fieldSlot, linkSlot, journalSlot, ledgerSlot, refuseSlot, legendSlot, covHost, covText, covFoot, capSlot, tabsSlot, alertSlot,
       panels: ["health-src-title", "health-cov-title", "health-cap-title"].map((id) => container.querySelector(`[aria-labelledby="${id}"]`)) };
   }
 
@@ -613,7 +578,7 @@ export function createHealth(container, app) {
       onChange: (value) => { tab = value; history.replaceState(null, "", `#/health?tab=${value}`); update(last); },
     }));
     built.panels.forEach((panel, index) => { panel.hidden = tabs[index] !== tab; });
-    const ctx = { t, state, status, nowUtcMs, tech };
+    const ctx = { t, state, status, nowUtcMs, tech, sourceOpen };
     const ageKey = status.fresh ? "" : typeof status.ageMs === "number" ? fmtAge(status.ageMs, t) : "-";
     const hb = state.heartbeat;
     const srcKey = (hb?.sources ?? []).map((entry) => `${entry.source}:${entry.state}:${entry.since_utc_ms}:${entry.reason}:${entry.lost_events}`).join(",");
@@ -632,14 +597,13 @@ export function createHealth(container, app) {
     const minute = Math.floor(nowUtcMs / 60_000);
     const tick = Math.floor(nowUtcMs / 10_000);
     renderIfChanged(built.ledgerSlot, [t.locale, status.mode, ageKey, srcKey, tick, minute].join("|"), () =>
-      h("div", { class: "health-srcs" },
-        ledgerHead(t),
-        h("ol", { class: "health-srcs__list", "aria-labelledby": "health-src-title" }, ledger.map((row) => ledgerRow(row, ctx)))));
+      sourceList(ledger, ctx));
     // what the service could not do since it started (model v5 counters)
     const refusals = counterRows(state.serviceStatus, status);
     renderIfChanged(built.refuseSlot, [t.locale, status.fresh, refusals.received, refusals.known, refusals.atUtcMs, minute,
-      refusals.rows.map((row) => row.value).join(",")].join("|"), () => h("details", { class: "compact-details", open: refusals.rows.some(row => row.nonzero) },
-        h("summary", null, icon("process", { size: 16 }), t("diagnostics")), serviceRefusals(refusals, ctx)));
+      refusals.rows.map((row) => row.value).join(",")].join("|"), () => serviceRefusals(refusals, ctx));
+    renderIfChanged(built.alertSlot, [t.locale, status.fresh, refusals.atUtcMs, state.dropped.envelopes, state.dropped.messages,
+      refusals.rows.map((row) => row.value).join(",")].join("|"), () => serviceAlerts(refusals, ctx));
     renderIfChanged(built.legendSlot, t.locale, () => stateLegend(t, openDocs));
 
     // ---- coverage of the last hour

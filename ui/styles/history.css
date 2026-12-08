@@ -1,9 +1,8 @@
 /* RADAR-13 · view 03 «История».
  *
- * The skeleton is the Overview's: the top band .ov__top with two answers
- * (citron: gaps in observation; the journal: cobalt while the chain holds,
- * the problem tint and mark when it does not — never the hatch) and a paper column (how to read the
- * list), then the list in the column the prompt cards never cover. Rows are the feed's rows (.ev, overview.css); day
+ * A compact heading and filter row lead directly to the records. Daily
+ * summaries and the reading key are in a disclosure; current failures and
+ * unknown state remain visible. Rows are the feed's rows (.ev, overview.css); day
  * separators stick under the masthead; a gap in observation is a hatched band
  * across the list, as tall as its length deserves, never an empty stretch.
  * Classes of this view start with "hist". Values come from tokens.css only.
@@ -11,6 +10,21 @@
 
 /* ---------- Top band (.ov__top, overview.css) ---------- */
 .hist__main { min-width: 0; padding-bottom: var(--s-16); }
+.hist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 4px 0 16px; }
+.hist-head > h1 { margin: 0; font: 650 25px/1.3 var(--font-body); letter-spacing: -.4px; }
+.hist-status { display: inline-flex; align-items: center; gap: 6px; color: var(--s-text, var(--n-600)); font-size: 12px; line-height: 1.4; }
+.hist-status .mark { flex: none; }
+.hist-insight { margin-left: auto; }
+.hist-insight[open] { flex-basis: 100%; }
+.hist-insight > summary, .hist-filter-more > summary, .hist-load-details > summary { display: flex; align-items: center; gap: 7px; width: fit-content; cursor: pointer; list-style: none; font-size: 12px; line-height: 1.4; }
+.hist-insight > summary::-webkit-details-marker, .hist-filter-more > summary::-webkit-details-marker, .hist-load-details > summary::-webkit-details-marker { display: none; }
+.hist-insight > summary { margin-left: auto; min-height: 32px; color: var(--n-600); }
+.hist-insight[open] > summary > .ico:last-child, .hist-filter-more[open] > summary > .ico:last-child, .hist-load-details[open] > summary > .ico { transform: rotate(180deg); }
+.hist-insight:not([open]) > .hist__top, .hist-filter-more:not([open]) > .hist-filter-more__body, .hist-load-details:not([open]) > .hist-sum__text { display: none; }
+.hist__top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.hist__top .hist__read { grid-column: 1 / -1; max-width: none; contain: none; overflow: visible; container-type: normal; }
+.hist__top .hist__read::after { display: none; }
+.hist-records { margin-top: 0; }
 
 /* the field of the journal: the number of records is the figure, the chain is the sentence */
 .hist-journal .ans__main { gap: var(--s-3); }
@@ -66,14 +80,14 @@
 .hist-banner-slot:empty { display: none; }
 /* printed on paper under a solid problem edge: loud by the line, the problem mark and the red title, not by a
    second tinted field and never by the hatch (the records are there; their integrity is what is not verified) */
-.hist-banner { position: relative; margin-top: var(--s-6); padding: calc(var(--s-3) + 6px) var(--s-6) var(--s-4) var(--gutter-w); border-bottom: 1.5px solid var(--problem-mid); }
+.hist-banner { position: relative; margin: 0 0 12px; padding: calc(var(--s-3) + 6px) var(--s-4) var(--s-3); border-bottom: 1.5px solid var(--problem-mid); }
 .hist-banner::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--problem-mid); }
 .hist-banner__title { display: flex; align-items: center; gap: var(--s-2); font: 700 var(--fs-h3)/1.3 var(--font-body); color: var(--problem-text); }
 .hist-banner__title .mark { color: var(--problem-text); }
 .hist-banner__text { margin-top: var(--s-2); max-width: 82ch; font: 400 var(--fs-ui)/1.5 var(--font-body); color: var(--ink); }
 
 /* ---------- Filters ---------- */
-.hist-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-5); padding: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 16px 0; }
 .hist-field { display: grid; row-gap: 6px; min-width: 0; }
 .hist-field__label { color: var(--n-600); font-weight: 600; }
 .hist-field__box { position: relative; display: block; }
@@ -103,10 +117,14 @@
 .hist-switch__text b { display: block; font: 600 var(--fs-small)/1.2 var(--font-body); color: var(--ink); }
 .hist-switch__text small { display: block; margin-top: 2px; font: 400 var(--fs-tiny)/1.3 var(--font-body); color: var(--n-600); }
 .hist-reset { align-self: center; }
+.hist-filter-more { flex: 1 1 auto; min-width: 0; }
+.hist-filter-more > summary { min-height: 32px; padding: 0 10px; border: var(--rule-hair); border-radius: var(--r-touch); color: var(--n-700); }
+.hist-filter-more__body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px; margin-top: 12px; padding: 12px; border: var(--rule-hair); border-radius: var(--r-touch); background: var(--n-50); }
+.hist-filter-count { min-width: 18px; padding: 1px 5px; border-radius: var(--r-round); background: var(--cobalt-soft); color: var(--cobalt-text); text-align: center; font-size: 11px; }
 
 /* ---------- Now: sources that are not observing ---------- */
 .hist-now:empty { display: none; }
-.hist-open-list { display: grid; row-gap: 2px; margin: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-open-list { display: grid; row-gap: 2px; margin: 12px 16px 0; }
 .hist-open {
   position: relative; display: flex; align-items: flex-start; gap: var(--s-2);
   padding: var(--s-2) var(--s-3) var(--s-2) calc(var(--s-3) + 8px);
@@ -115,15 +133,20 @@
 .hist-open::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--hatch), var(--problem-tint); }
 .hist-open .mark { flex: none; margin-top: 2px; color: var(--s-text); }
 /* «no confirmation» is unknown, not a problem: unknown tint and a dotted line, never the hatch */
-.hist-open--unknown { margin: var(--s-4) var(--s-6) 0 var(--gutter-w); }
+.hist-open--unknown { margin: 12px 16px 0; }
 .hist-open.s-unknown { padding-left: var(--s-3); background: var(--unknown-tint); outline: 1.5px dotted var(--unknown-mid); outline-offset: -1.5px; }
 .hist-open.s-unknown::before { display: none; }
 
 /* ---------- How much is shown ---------- */
-.hist-sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-4) var(--s-6) var(--s-3) var(--gutter-w); }
+.hist-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; }
 .hist-sum:empty { display: none; }
 .hist-sum__text { flex: 1 1 40ch; max-width: 96ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); }
 .hist-sum__text b { font-weight: 600; color: var(--ink); }
+.hist-load-details { min-width: 0; color: var(--n-600); }
+.hist-load-details[open] { flex-basis: 100%; }
+.hist-load-details .hist-sum__text { margin-top: 8px; }
+.hist-cache-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--unknown-text); }
+.hist-service-show { min-height: 28px; font-size: 12px; }
 .hist-pill {
   display: inline-flex; align-items: center; gap: var(--s-2); height: 28px; padding: 0 12px;
   background: var(--n-0); color: var(--ink); border: 1px solid var(--n-300); border-radius: var(--r-round); box-shadow: var(--shadow-float);
@@ -194,4 +217,12 @@
   .hist-open-list, .hist-open--unknown { margin-right: var(--s-4); }
   .hist-banner { padding-right: var(--s-4); }
   .hist-day__d, .hist-gap__when, .hist-nogaps__when { padding-left: var(--s-4); }
+}
+@media (max-width: 760px) {
+  .hist__top { grid-template-columns: minmax(0, 1fr); }
+  .hist-tools .hist-field { flex: 1 1 160px; }
+  .hist-tools .hist-select { min-width: 0; max-width: none; }
+  .hist-filter-more { flex-basis: 100%; }
+  .hist-insight { margin-left: 0; }
+  .hist-insight > summary { margin-left: 0; }
 }

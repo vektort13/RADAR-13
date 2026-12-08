@@ -37,15 +37,13 @@ export function createView(container, app) {
     const prefs = preferences();
     const soundEnabled = ctx.state?.host?.soundEnabled;
     const soundSupported = ctx.state?.transport?.kind === "bridge" && typeof soundEnabled === "boolean";
-    renderIfChanged(host, `${t.locale}|${tab}|${JSON.stringify(prefs)}|${soundSupported ? soundEnabled : "unsupported"}|${clicks}`, () => {
+    const soundState = soundSupported ? String(soundEnabled) : ctx.state?.transport?.kind !== "bridge" ? "desktop" : ctx.state?.host ? "unavailable" : "loading";
+    renderIfChanged(host, `${t.locale}|${tab}|${JSON.stringify(prefs)}|${soundState}|${clicks}`, () => {
       const row = (key, control) => h("div", { class: "settings-row" }, h("span", { class: "settings-row__label" }, t(`settings.${key}`)), control);
       const check = (name, key) => h("label", { class: "settings-row settings-toggle" },
         h("span", { class: "settings-row__label" }, t(`settings.${key}`)),
         h("input", { type: "checkbox", checked: prefs[name], dataset: { focusKey: `settings:${name}` },
           on: { change: (event) => savePreferences({ [name]: event.target.checked }) } }), h("span", { class: "settings-toggle__track", "aria-hidden": "true" }));
-      const link = (name, glyph, href) => h("a", { class: "settings-link", href, dataset: { focusKey: `settings-link:${name}` } },
-        h("span", { class: "settings-link__icon" }, icon(glyph, { size: 24 })),
-        h("span", null, h("b", null, t(`settings.${name}`)), h("span", { class: "settings-link__text" }, t(`settings.${name}.text`))), icon("arrow", { size: 20 }));
       const sound = () => !soundSupported ? null : h("div", { class: "settings-row" },
         h("label", { class: "settings-row__label", for: "settings-sound-toggle" }, t("settings.sound")),
         h("div", { class: "settings-sound-controls" },
@@ -67,13 +65,15 @@ export function createView(container, app) {
         ], onChange: (theme) => savePreferences({ theme }) })),
         row("language", languageSwitch({ t, focusKey: "settings-language", onChange: app.chooseLocale })),
         row("density", segmented({ label: t("settings.density"), value: prefs.density, focusKey: "settings-density", options: ["comfortable", "compact"].map((value) => ({ value, label: t(`settings.${value}`) })), onChange: (density) => savePreferences({ density }) })),
-        check("hashes", "hashes"), check("clock", "clock"), check("motion", "motion"),
-        sound(),
+        check("clock", "clock"), check("motion", "motion"));
+      else if (tab === "notifications") content = h("section", { class: "settings-card", "aria-label": t("settings.notifications") },
+        soundSupported ? sound() : h("p", { class: "settings-note", role: "status" }, icon("info", { size: 16 }),
+          t(`settings.sound.${soundState}`)));
+      else if (tab === "advanced") content = h("section", { class: "settings-card", "aria-label": t("settings.advanced") },
+        check("hashes", "hashes"),
         row("period", segmented({ label: t("settings.period"), value: String(prefs.graphMinutes), focusKey: "settings-period", options: [15, 30, 60].map((n) => ({ value: String(n), label: t("overview.act.window", { minutes: n }) })), onChange: (value) => savePreferences({ graphMinutes: Number(value) }) })),
         check("graphDetails", "details"),
         h("div", { class: "settings-card__foot" }, h("button", { type: "button", class: "btn btn--quiet", dataset: { focusKey: "settings-reset" }, on: { click: () => savePreferences(DEFAULT_PREFERENCES) } }, t("settings.reset"))));
-      else if (tab === "controls") content = h("section", { class: "settings-links", "aria-label": t("settings.controls") },
-        link("rules", "rule", "#/apps?tab=rules"), link("sensors", "sliders", "#/health"), link("remote", "remote", "#/remote"), link("graph", "chart", "#/overview"));
       else content = h("section", { class: "settings-card settings-about", "aria-label": t("settings.about") },
         radar(t, clicks, () => { clicks = (clicks + 1) % 39; update(last); }),
         h("h2", null, "RADAR-13"), h("span", { class: "settings-version" }, UI_VERSION), h("p", null, t("settings.description")),
@@ -86,10 +86,10 @@ export function createView(container, app) {
           ["radar", "process", "service", "portable", "driver", "shield", "journal", "net", "clipboard", "keyboard", "mic", "cam", "remote"].map((name) => h("span", { class: "orbit-gallery__icon", "aria-hidden": "true" }, icon(name, { size: 24 })))),
         h("p", { class: "settings-about__caption" }, t("settings.icons")));
       return h("div", { class: "settings" }, h("header", { class: "settings-head" }, icon("settings", { size: 24 }), h("h1", null, t("settings.title"))),
-        segmented({ label: t("settings.title"), value: tab, focusKey: "settings-tab", options: ["appearance", "controls", "about"].map((value) => ({ value, label: t(`settings.${value}`), icon: value === "appearance" ? "screen" : value === "controls" ? "sliders" : "info" })), onChange: (value) => {
+        segmented({ label: t("settings.title"), value: tab, focusKey: "settings-tab", options: ["appearance", "notifications", "advanced", "about"].map((value) => ({ value, label: t(`settings.${value}`), icon: value === "appearance" ? "screen" : value === "advanced" ? "sliders" : "info" })), onChange: (value) => {
           tab = value;
           update(last);
-          enterView(host.querySelector(".settings-card, .settings-links"));
+          enterView(host.querySelector(".settings-card"));
         } }),
         content);
     });

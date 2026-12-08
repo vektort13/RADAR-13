@@ -68,6 +68,7 @@ try {
     await advance();
     await page.waitForFunction(() => globalThis.__reconnectAudit.sends.filter((m) => m.type === "get_activity" && m.category === undefined).length === 2);
     await page.waitForFunction((text) => !document.body.innerText.includes(text) && document.querySelector(".act__svg"), {}, failedText);
+    await page.click('[data-focus-key="chart-group-menu"]');
     await page.click('[data-focus-key="chart-group:service"]');
     await page.waitForFunction((text) => document.body.innerText.includes(text), {}, failedText);
     await advance();

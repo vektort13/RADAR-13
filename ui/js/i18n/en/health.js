@@ -4,6 +4,14 @@
 export default {
   "health.title": "Protection status",
   "health.none": "no data",
+  "health.summary.narrowed": "Observation narrowed by a setting: {n}",
+  "health.sources.attention": "Needs attention",
+  "health.sources.narrowed": "Narrowed by a setting",
+  "health.sources.working": "Working without losses · {n}",
+  "health.impact.sources": "Observation: {list}.",
+  "health.impact.unknown": "Current observation is not confirmed.",
+  "health.impact.integrity": "Record integrity is not confirmed.",
+  "health.diagnostics": "Service and journal diagnostics",
 
   // ---- cobalt field
   "health.how.kicker": "Sensors",

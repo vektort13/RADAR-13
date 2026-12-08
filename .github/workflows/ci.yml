@@ -52,6 +52,12 @@ jobs:
         run: npm run ui:decision-layout
       - name: Program identity hints
         run: npm run ui:identity-hints
+      - name: Program navigation and rule decisions
+        run: npm run ui:apps
+      - name: History filters and evidence
+        run: npm run ui:history
+      - name: Activity graph and question queue
+        run: npm run ui:overview
       - name: Documentation
         run: npm run docs:check
       - name: Publication inventory

@@ -32,17 +32,20 @@ export function renderSpine(t, uiVersion) {
 }
 
 /** The numbered table of contents. */
-export function renderNav(container, activeId, t) {
+export function renderNav(container, activeId, t, health = null) {
   container.setAttribute("aria-label", t("nav.label"));
-  renderIfChanged(container, `${t.locale}|${activeId}`, () => VIEWS.map((view) =>
+  const impaired = health?.rows.filter((row) => !row.known || row.lastKnown?.lost_events > 0 || (row.state !== "working" && row.present !== "narrowed")).length ?? 0;
+  renderIfChanged(container, `${t.locale}|${activeId}|${impaired}`, () => VIEWS.map((view) =>
     h("a", {
       class: ["nav__item", view.id === activeId ? "is-active" : null],
       href: `#/${view.id}`,
       "aria-current": view.id === activeId ? "page" : null,
+      "aria-label": view.id === "health" && impaired > 0 ? `${t("nav.health")}: ${t("overview.summary.impaired", { n: impaired })}` : null,
       dataset: { focusKey: `nav:${view.id}` },
       // below 1024 px only the numbers stay in view (shell.css); the name stays the link's text and its tooltip
       title: t(`nav.${view.id}`),
-    }, icon(view.icon, { size: 18 }), h("span", { class: "nav__t" }, t(`nav.${view.id}`)))));
+    }, icon(view.icon, { size: 18 }), h("span", { class: "nav__t" }, t(`nav.${view.id}`)),
+    view.id === "health" && impaired > 0 ? h("span", { class: "nav__health-count s-problem", "aria-hidden": "true" }, String(impaired)) : null)));
 }
 
 /**
