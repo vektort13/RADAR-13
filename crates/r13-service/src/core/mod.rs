@@ -240,6 +240,9 @@ pub struct Core {
     /// Records appended since retention last ran (saturating).
     appended_since_prune: u64,
     journal_failing: bool,
+    os_security: r13_model::SecurityStatus,
+    security: r13_analytics::security::SecurityBook,
+    security_partial: BTreeMap<r13_model::SourceId, String>,
     stopped: bool,
     stats: CoreStats,
 }
@@ -274,6 +277,15 @@ impl Core {
             return fx;
         }
         match input {
+            Input::SecurityStatus { mut status } => {
+                status.bound();
+                if status.updated_utc_ms > 0
+                    && status.updated_utc_ms >= self.os_security.updated_utc_ms
+                    && status.updated_utc_ms <= now.utc_ms.saturating_add(5000)
+                {
+                    self.os_security = status;
+                }
+            }
             Input::Components { apps } => {
                 let previous = &self.components;
                 self.components = apps
@@ -439,6 +451,7 @@ impl Core {
             mode: self.store.mode(),
             sources,
             capabilities,
+            os_security: self.os_security.clone(),
         }
     }
 

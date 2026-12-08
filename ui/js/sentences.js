@@ -49,6 +49,7 @@ import {
 } from "./model.js";
 import { REQUEST_TIMEOUT_MS } from "./transport/timeout.js";
 import { isNarrowed } from "./partial.js";
+import { SECURITY_ICONS, securityFamilyOf } from "./security.js";
 
 /**
  * @typedef {string | { ext: string } | { code: string }} Part
@@ -271,6 +272,27 @@ function describeObservation(record, body, t, ctx, base) {
   const weak = key && isWeakKey(key);
 
   switch (kind.type) {
+    case "security": {
+      const event = kind.event;
+      out.securityFamily = securityFamilyOf(kind);
+      out.icon = SECURITY_ICONS[out.securityFamily] ?? "shield";
+      out.variant = `security.${event.kind}`;
+      let titleKey = `security.kind.${event.kind}`;
+      if (event.kind === "recovery_changed" && event.flags.includes("requested")) titleKey += ".requested";
+      if (event.kind === "driver_loaded") {
+        if (event.origin === "driver_snapshot") titleKey += event.flags.includes("known_vulnerable") ? ".registered_vulnerable" : ".registered";
+        else if (event.origin === "event_log") titleKey += ".loaded";
+      }
+      out.sentence = name && event.process
+        ? t.parts("security.action.actor", { action: t(titleKey), app: ext(name) })
+        : t.parts(titleKey);
+      if (!event.process) out.meta.push(t.parts("security.actor.unknown"));
+      if (event.object) out.meta.push([ext(safeText(event.object, { max: 96 }))]);
+      if (event.origin === "handle_sample") out.meta.push(t.parts("security.sampled"));
+      if (event.incident_count > 1) out.meta.push(t.parts("security.incident", { n: event.incident_count }));
+      if (event.incident_escalated === true) out.meta.push(t.parts("security.incident.escalated"));
+      break;
+    }
     case "clipboard_read": {
       const own = kind.owner && samePid(kind.owner, kind.caller);
       out.icon = "clipboard";
@@ -507,7 +529,8 @@ function describeObservation(record, body, t, ctx, base) {
       out.state = to === "working" ? "live" : to === "stale" ? "unknown" : narrowed ? "narrowed" : "problem";
       out.source = kind.source ?? out.source;
       out.significant = to === "unavailable" || to === "integrity_unverified";
-      out.sentence = t.parts(narrowed ? "s.source_narrowed" : `s.source_${to}`, { source: sourceName(kind.source, t) });
+      const limitedKey = String(kind.reason).startsWith("security.") ? "security.source.limited" : "s.source_narrowed";
+      out.sentence = t.parts(narrowed ? limitedKey : `s.source_${to}`, { source: sourceName(kind.source, t) });
       out.meta.push(t.parts("m.source_was", { from: sourceStateWord(kind.from, t) }));
       if (to !== "working") out.meta.push(reasonParts(kind.reason, t));
       break;

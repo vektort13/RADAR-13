@@ -27,6 +27,11 @@ pub struct ClientId(pub u64);
 /// One input of the core. See the input table in the crate documentation.
 #[derive(Clone, Debug)]
 pub enum Input {
+    /// Latest bounded read-only OS safeguard inspection.
+    SecurityStatus {
+        /// Safeguard states and inspection time.
+        status: r13_model::SecurityStatus,
+    },
     /// Current read-only driver inventory from SCM.
     Components { apps: Vec<AppIdentity> },
     /// Something a sensor reported. A WFP network drop arrives here as
@@ -193,7 +198,15 @@ impl StopReason {
 
 /// What a sensor reported.
 #[derive(Clone, Debug)]
+#[expect(clippy::large_enum_variant, reason = "owned observations pass directly through the bounded sensor queue")]
 pub enum SensorSignal {
+    /// Completed a successful bounded poll; no synthetic journal event.
+    Alive,
+    /// The source is active but has a documented coverage limitation.
+    Partial {
+        /// Stable reason code for the limitation; empty clears the flag.
+        reason: String,
+    },
     /// The sensor was started successfully.
     Subscribed,
     /// A raw clipboard call (Win32k events 459, 460, 463), before folding.

@@ -474,7 +474,7 @@ fn protection_problem_popups_are_bounded_in_total() {
         (0..40u32).map(|n| is_show(&g.offer(problem(n, T0 + i64::from(n) * 1000), NORMAL))).collect();
     assert_eq!(shown.iter().filter(|s| **s).count(), MAX_PROTECTION_POPUPS_PER_HOUR);
     assert!(shown[..MAX_PROTECTION_POPUPS_PER_HOUR].iter().all(|s| *s), "the first fourteen are shown");
-    assert_eq!(MAX_PROTECTION_POPUPS_PER_HOUR, 14, "two for each of the seven sources");
+    assert_eq!(MAX_PROTECTION_POPUPS_PER_HOUR, 14, "the total interruption budget stays fixed as sources are added");
     assert_eq!(g.digest(i64::MIN).len(), 40 - MAX_PROTECTION_POPUPS_PER_HOUR);
     assert_eq!(g.budget.protection.len(), MAX_PROTECTION_POPUPS_PER_HOUR);
     // A real problem of a source that has not spoken yet is in the digest too: the documented limit.

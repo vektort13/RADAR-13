@@ -205,6 +205,10 @@ const HOOK_NO_MODULE: &str = "NULL";
 
 /// What the adapter makes of one Win32k event.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "observations are owned values passed directly to the bounded sensor queue"
+)]
 pub enum Win32kEvent {
     /// One raw clipboard call (events 459, 460 and 463). Not an observation
     /// yet: feed it to [`crate::clipboard::ClipboardNormalizer`].

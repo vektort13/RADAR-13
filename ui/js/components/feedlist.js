@@ -17,6 +17,7 @@ import { identityParts } from "./identity-tip.js";
 const MAX_REASONS = 4;
 
 function category(described, t) {
+  if (described.securityFamily) return { icon: described.icon, label: t(`security.family.${described.securityFamily}`) };
   const family = described.family ?? described.capability;
   if (family) {
     return { icon: CAPABILITY_ICON[family] ?? "info", label: t(`cap.short.${family}`) };

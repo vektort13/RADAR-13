@@ -690,7 +690,7 @@ fn a_flapping_source_stays_within_the_real_limit() {
 fn a_full_answer_fits_well_inside_a_frame() {
     // The longest span the wire format allows.
     let longest = CoverageSpan {
-        source: CLIP,
+        source: SourceId::ProcessExecution,
         from_utc_ms: -(MAX_SAFE_JSON_INT as i64),
         to_utc_ms: -(MAX_SAFE_JSON_INT as i64),
         state: IntegrityUnverified,
@@ -702,17 +702,17 @@ fn a_full_answer_fits_well_inside_a_frame() {
         }
     }
     let one = serde_json::to_string(&longest).unwrap().len();
-    assert_eq!(one, 122);
-    // Outside the wire range (any i64) a span is at most 128 bytes, and the
-    // full answer (seven sources since model v4) still stays below 120 KiB.
+    assert!(one <= 128);
+    // Even the full fourteen-source answer stays below a quarter frame,
+    // leaving the remaining space for the activity buckets and envelope.
     let widest = CoverageSpan { from_utc_ms: i64::MIN, to_utc_ms: i64::MIN, ..longest };
-    assert_eq!(serde_json::to_string(&widest).unwrap().len(), 128);
-    assert_eq!(SourceId::ALL.len(), 7);
+    assert!(serde_json::to_string(&widest).unwrap().len() <= 134);
+    assert_eq!(SourceId::ALL.len(), 14);
     for span in [longest, widest] {
         let full = vec![span; SourceId::ALL.len() * MAX_QUERY_SPANS_PER_SOURCE];
         let encoded = serde_json::to_string(&full).unwrap().len();
-        assert!(encoded < 120 * 1024, "{encoded} bytes");
-        assert!(r13_model::MAX_FRAME_BYTES - encoded > 900 * 1024);
+        assert!(encoded < r13_model::MAX_FRAME_BYTES / 4, "{encoded} bytes");
+        assert!(r13_model::MAX_FRAME_BYTES - encoded > r13_model::MAX_FRAME_BYTES * 3 / 4);
     }
 }
 

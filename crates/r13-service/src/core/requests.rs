@@ -154,13 +154,26 @@ fn as_seen_by(records: Vec<JournalRecord>, viewer_sid: &str, budget: usize) -> (
 /// record; a non-empty one matches observation records only. A record
 /// without a risk summary counts as `info`.
 pub(super) fn matches_filter(record: &JournalRecord, filter: &EventFilter) -> bool {
-    if filter.capability.is_none() && filter.app.is_none() && filter.min_level.is_none() {
+    if filter.capability.is_none()
+        && filter.app.is_none()
+        && filter.min_level.is_none()
+        && !filter.security_only
+        && filter.security_family.is_none()
+    {
         return true;
     }
     let RecordBody::Observation { observation, app, risk, .. } = &record.body else {
         return false;
     };
     let level = risk.as_ref().map_or(RiskLevel::Info, |risk| risk.level);
+    if filter.security_only || filter.security_family.is_some() {
+        let r13_model::ObservationKind::Security { event } = &observation.kind else {
+            return false;
+        };
+        if filter.security_family.is_some_and(|family| event.family != family) {
+            return false;
+        }
+    }
     filter.capability.is_none_or(|capability| observation.kind.capability() == Some(capability))
         && filter.app.as_ref().is_none_or(|key| app.as_ref().is_some_and(|app| &app.key == key))
         && filter.min_level.is_none_or(|min| level >= min)
@@ -683,6 +696,36 @@ mod tests {
         assert!(matches_filter(&read(Some(RiskLevel::Attention)), &at_least(RiskLevel::Attention)));
         assert!(!matches_filter(&read(Some(RiskLevel::Attention)), &at_least(RiskLevel::Suspicious)));
         assert!(matches_filter(&read(Some(RiskLevel::Suspicious)), &at_least(RiskLevel::Attention)));
+    }
+
+    #[test]
+    fn security_filters_compose_with_level_and_capability() {
+        use r13_model::{SecurityEvent, SecurityEventKind, SecurityFamily, SecurityOrigin};
+        let mut r = read(Some(RiskLevel::Suspicious));
+        let RecordBody::Observation { observation, .. } = &mut r.body else { unreachable!() };
+        observation.kind = ObservationKind::Security {
+            event: SecurityEvent::new(SecurityEventKind::PersistenceChanged, "Run", SecurityOrigin::RegistrySnapshot),
+        };
+        let filter = EventFilter { security_only: true, ..EventFilter::default() };
+        assert!(matches_filter(&r, &filter));
+        assert!(!matches_filter(&read(Some(RiskLevel::Suspicious)), &filter));
+        assert!(matches_filter(
+            &r,
+            &EventFilter {
+                security_family: Some(SecurityFamily::Persistence),
+                capability: Some(Capability::Autorun),
+                min_level: Some(RiskLevel::Suspicious),
+                ..EventFilter::default()
+            }
+        ));
+        assert!(!matches_filter(
+            &r,
+            &EventFilter { security_family: Some(SecurityFamily::Protection), ..EventFilter::default() }
+        ));
+        assert!(!matches_filter(
+            &r,
+            &EventFilter { security_only: true, capability: Some(Capability::Net), ..EventFilter::default() }
+        ));
     }
 
     #[test]

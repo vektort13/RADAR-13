@@ -86,4 +86,7 @@ pub struct Heartbeat {
     pub mode: Mode,
     pub sources: Vec<SourceHealth>,
     pub capabilities: Vec<CapabilityStatus>,
+    /// Latest read-only OS inspection. Older peers omit this field.
+    #[serde(default, skip_serializing_if = "crate::SecurityStatus::is_empty")]
+    pub os_security: crate::SecurityStatus,
 }

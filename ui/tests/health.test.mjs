@@ -25,10 +25,7 @@ const health = (source, state, extra = {}) => ({
 });
 
 function heartbeat(overrides = {}, capabilities = null) {
-  const states = {
-    win32k_clipboard: "working", win32k_keyboard: "working", kernel_process: "working", wts: "working", wfp: "working",
-    wfp_inbound: "working", journal: "working", ...overrides,
-  };
+  const states = { ...Object.fromEntries(SOURCES.map((source) => [source, "working"])), ...overrides };
   return {
     utc_ms: NOW - 300,
     sources: Object.entries(states).filter(([, state]) => state !== null).map(([source, state], index) => health(source, state, {
@@ -77,13 +74,13 @@ test("observationSummary: every source working is said as it is, with the time o
   assert.deepEqual(summary.impaired, []);
   assert.equal(summary.lastCheckUtcMs, NOW - 300);
   assert.equal(summary.newestSelftestUtcMs, NOW - 20_000);
-  assert.equal(summary.oldestSelftestUtcMs, NOW - 26_000);
+  assert.equal(summary.oldestSelftestUtcMs, NOW - 20_000 - (SOURCES.length - 1) * 1000);
 });
 
 test("observationSummary: impaired sources are listed; a source not reported counts as not working", () => {
   const summary = observationSummary(stateOf(heartbeat({ win32k_keyboard: "partial", wts: "stale", journal: null })), FRESH);
-  assert.equal(summary.total, 7, "model v4: seven sources, wfp_inbound among them");
-  assert.equal(summary.working, 4);
+  assert.equal(summary.total, SOURCES.length, "all model sources, including Windows security");
+  assert.equal(summary.working, SOURCES.length - 3);
   assert.deepEqual(summary.impaired, [
     { source: "win32k_keyboard", state: "partial" },
     { source: "wts", state: "stale" },
@@ -110,7 +107,7 @@ test("sourceLedger: the fixed order, the facts of each source, unknown codes kep
   hb.sources.push(health("camera_probe", "unavailable"));
   const rows = sourceLedger(stateOf(hb), FRESH);
   assert.deepEqual(rows.map((row) => row.source), [...SOURCES, "camera_probe"]);
-  assert.deepEqual(rows.map((row) => row.number), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(rows.map((row) => row.number), Array.from({ length: SOURCES.length + 1 }, (_, index) => index + 1));
   assert.equal(rows[5].source, "wfp_inbound", "the inbound drops are source 6, before the journal");
   const keyboard = rows[1];
   assert.equal(keyboard.known, true);
@@ -338,7 +335,7 @@ test("a source narrowed by a setting is neither working nor impaired: listed apa
   hb.sources[5] = health("wfp_inbound", "partial", { reason: "wfp.scan_events_off" });
   hb.capabilities.push({ capability: "net", enforcement: "prevent_before", sources: ["wfp_inbound"] });
   const summary = observationSummary(stateOf(hb), FRESH);
-  assert.equal(summary.working, 5, "five work fully");
+  assert.equal(summary.working, SOURCES.length - 2, "partial sources do not count as fully working");
   assert.deepEqual(summary.impaired, [{ source: "win32k_keyboard", state: "partial" }], "lost events stay a problem");
   assert.deepEqual(summary.narrowed, [{ source: "wfp_inbound", state: "partial" }]);
   const ledger = sourceLedger(stateOf(hb), FRESH);

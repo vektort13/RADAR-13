@@ -677,6 +677,7 @@ mod tests {
             mode: Mode::Ask,
             sources: Vec::new(),
             capabilities: Vec::new(),
+            os_security: Default::default(),
         }
     }
 

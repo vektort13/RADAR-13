@@ -76,6 +76,69 @@
      "last_selftest_utc_ms": 1796566370000,
      "lost_events": 0,
      "reason": "ok"
+    },
+    {
+     "source": "os_protection",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "persistence",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "windows_security",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "system_monitor",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": null,
+     "lost_events": 0,
+     "reason": "security.sysmon_unavailable"
+    },
+    {
+     "source": "process_access",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "file_activity",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "process_execution",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
     }
    ],
    "capabilities": [
@@ -145,8 +208,10 @@
     },
     {
      "capability": "autorun",
-     "enforcement": "none",
-     "sources": []
+     "enforcement": "observe",
+     "sources": [
+      "persistence"
+     ]
     }
    ]
   },
@@ -229,6 +294,69 @@
      "last_selftest_utc_ms": 1796566370000,
      "lost_events": 0,
      "reason": "ok"
+    },
+    {
+     "source": "os_protection",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "persistence",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "windows_security",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "system_monitor",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": null,
+     "lost_events": 0,
+     "reason": "security.sysmon_unavailable"
+    },
+    {
+     "source": "process_access",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "file_activity",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "process_execution",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
     }
    ],
    "capabilities": [
@@ -298,8 +426,10 @@
     },
     {
      "capability": "autorun",
-     "enforcement": "none",
-     "sources": []
+     "enforcement": "observe",
+     "sources": [
+      "persistence"
+     ]
     }
    ]
   },
@@ -470,8 +600,8 @@
       }
      },
      "app": {
-      "key": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
-      "path": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+      "key": "c:\\users\\user\\downloads\\invoice_‮fdp.exe",
+      "path": "C:\\Users\\user\\Downloads\\invoice_‮fdp.exe",
       "path_class": "user_profile",
       "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
       "signature": "unsigned",
@@ -558,7 +688,7 @@
         "pid": 28764,
         "created": "134410390820000000"
        },
-       "image": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+       "image": "C:\\Users\\user\\Downloads\\invoice_‮fdp.exe",
        "session": 1
       }
      },
@@ -594,7 +724,7 @@
        "session": 3,
        "state": "active",
        "remote": true,
-       "client_address": "203.0.113.9\u202e"
+       "client_address": "203.0.113.9‮"
       }
      },
      "app": null,
@@ -636,8 +766,8 @@
       }
      },
      "app": {
-      "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
-      "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+      "key": "c:\\users\\user\\appdata\\roaming\\mer​idian‍.exe",
+      "path": "C:\\Users\\user\\AppData\\Roaming\\mer​idian‍.exe",
       "path_class": "user_profile",
       "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
       "signature": "unknown",
@@ -699,13 +829,13 @@
         "created": "134410390820000000"
        },
        "hook_type": 5,
-       "module": "C:\\Users\\user\\AppData\\Local\\Temp\\hk\u202ecod.dll",
+       "module": "C:\\Users\\user\\AppData\\Local\\Temp\\hk‮cod.dll",
        "succeeded": false
       }
      },
      "app": {
-      "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
-      "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+      "key": "c:\\users\\user\\appdata\\roaming\\mer​idian‍.exe",
+      "path": "C:\\Users\\user\\AppData\\Roaming\\mer​idian‍.exe",
       "path_class": "user_profile",
       "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
       "signature": "unknown",
@@ -767,13 +897,13 @@
         "created": "134410390820000000"
        },
        "hook_type": 13,
-       "module": "C:\\Users\\user\\AppData\\Local\\Temp\\hk\u202ecod.dll",
+       "module": "C:\\Users\\user\\AppData\\Local\\Temp\\hk‮cod.dll",
        "succeeded": true
       }
      },
      "app": {
-      "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
-      "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+      "key": "c:\\users\\user\\appdata\\roaming\\mer​idian‍.exe",
+      "path": "C:\\Users\\user\\AppData\\Roaming\\mer​idian‍.exe",
       "path_class": "user_profile",
       "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
       "signature": "unknown",
@@ -938,13 +1068,13 @@
       }
      },
      "app": {
-      "key": "c:\\program files\\wind\u043ews defender\\msmpeng.exe",
-      "path": "C:\\Program Files\\Wind\u043ews Defender\\MsMpEng.exe",
+      "key": "c:\\program files\\windоws defender\\msmpeng.exe",
+      "path": "C:\\Program Files\\Windоws Defender\\MsMpEng.exe",
       "path_class": "program_files",
       "sha256": "9ffd901812af7d777ed8941ec4239e2a01b21b5753a792c2bb359c51566d841b",
       "signature": "trusted",
       "signer": {
-       "subject": "\u041cicros\u043eft Wind\u043ews",
+       "subject": "Мicrosоft Windоws",
        "trusted": true
       },
       "package_family": null,
@@ -1665,8 +1795,8 @@
    "timing": "suspicion",
    "capability": "kbd.hook",
    "app": {
-    "key": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
-    "path": "C:\\Users\\user\\AppData\\Roaming\\mer\u200bidian\u200d.exe",
+    "key": "c:\\users\\user\\appdata\\roaming\\mer​idian‍.exe",
+    "path": "C:\\Users\\user\\AppData\\Roaming\\mer​idian‍.exe",
     "path_class": "user_profile",
     "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
     "signature": "unknown",
@@ -1678,7 +1808,7 @@
     "run_as": "LAB\\user"
    },
    "subject": {
-    "app": "c:\\users\\user\\appdata\\roaming\\mer\u200bidian\u200d.exe",
+    "app": "c:\\users\\user\\appdata\\roaming\\mer​idian‍.exe",
     "sha256": "8767a9ffd023b43586166eac7e670aceaa72c72c49f8dd36c6619934714dab3a",
     "signer": null,
     "service": null
@@ -1756,8 +1886,8 @@
    "timing": "after",
    "capability": "clip.read",
    "app": {
-    "key": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
-    "path": "C:\\Users\\user\\Downloads\\invoice_\u202efdp.exe",
+    "key": "c:\\users\\user\\downloads\\invoice_‮fdp.exe",
+    "path": "C:\\Users\\user\\Downloads\\invoice_‮fdp.exe",
     "path_class": "user_profile",
     "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
     "signature": "unsigned",
@@ -1769,7 +1899,7 @@
     "run_as": "LAB\\user"
    },
    "subject": {
-    "app": "c:\\users\\user\\downloads\\invoice_\u202efdp.exe",
+    "app": "c:\\users\\user\\downloads\\invoice_‮fdp.exe",
     "sha256": "0843ef29d77815aabeafe4df8b47c3c045714b9c5cfdfe8b1e18cc709b14d973",
     "signer": null,
     "service": null

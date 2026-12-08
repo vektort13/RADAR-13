@@ -55,7 +55,8 @@ import { activityWindow } from "./activity.js";
 import { createReadRequest } from "./read-request.js";
 import { announce, focusable, h, mount, parts } from "./dom.js";
 import { ext, LOCALES, onLocaleChange, setLocale, translator } from "./i18n/index.js";
-import { canDecide, coverageSummary, createStore, statusOf } from "./store.js";
+import { canDecide, coverageSummary, createStore, statusOf, recordBySeq } from "./store.js";
+import { linkedRecord } from "./record-link.js";
 import { createClient, selectTransport, UI_VERSION } from "./transport/index.js";
 import { createDrawer } from "./components/drawer.js";
 import { icon, installSprite } from "./components/marks.js";
@@ -131,7 +132,7 @@ const el = {
 const shell = { locale: null, tick: () => {}, devMode: null };
 
 // ---------------------------------------------------------------- record drawer and prompt cards
-const drawer = createDrawer(el.drawer, { store });
+const drawer = createDrawer(el.drawer, { store, client });
 
 function openRecord(seq, count = 1) {
   drawer.setFolded(count);
@@ -149,11 +150,28 @@ function routeOf(hash) {
 
 let route = routeOf(location.hash) ?? "overview";
 let current = { kind: null, key: null, instance: null };
+let recordLinkKey = null;
+
+function openLinkedRecord(state) {
+  const seq = linkedRecord(location.hash);
+  if (seq === null || statusOf(state, clock.mono()).mode !== "fresh") return;
+  const key = `${state.linkEpoch}:${location.hash}`;
+  if (recordLinkKey === key) return;
+  recordLinkKey = key;
+  if (recordBySeq(state, seq)) { openRecord(seq); return; }
+  client.request({ type: "get_events", before_seq: seq + 1, limit: 1,
+    filter: { capability: null, app: null, min_level: null } }).then(() => {
+    if (recordLinkKey === key && linkedRecord(location.hash) === seq && store.getState().linkEpoch === state.linkEpoch) openRecord(seq);
+  }).catch(() => {
+      if (recordLinkKey === key && linkedRecord(location.hash) === seq && store.getState().linkEpoch === state.linkEpoch) openRecord(seq);
+  });
+}
 
 window.addEventListener("hashchange", () => {
   const next = routeOf(location.hash);
   // In-page anchors (the skip link) are not routes.
-  if (next === null || next === route) return;
+  if (next === null) return;
+  if (next === route) { openLinkedRecord(store.getState()); return; }
   route = next;
   if (drawer.isOpen()) store.dispatch({ type: "drawer/close" });
   render();
@@ -162,6 +180,15 @@ window.addEventListener("hashchange", () => {
   const t = translator();
   el.main.setAttribute("aria-label", t(`nav.${route}`));
   announce(t("view.announce", { view: t(`nav.${route}`) }));
+});
+
+window.addEventListener("r13:open-record", (event) => {
+  const raw = String(event.detail?.seq ?? "");
+  const hash = `#/history?seq=${encodeURIComponent(raw)}`;
+  if (linkedRecord(hash) === null) return;
+  recordLinkKey = null;
+  if (location.hash === hash) openLinkedRecord(store.getState());
+  else location.hash = hash;
 });
 
 el.skip?.addEventListener("click", (event) => {
@@ -320,6 +347,7 @@ let lastHostLocale = null;
 function render() {
   scheduled = false;
   const state = store.getState();
+  openLinkedRecord(state);
 
   // The host's remembered language applies until the person picks one here.
   const hostLocale = state.host?.locale ?? null;

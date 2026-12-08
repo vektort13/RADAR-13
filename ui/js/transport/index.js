@@ -14,9 +14,10 @@
 import { createBridgeTransport, hostBridgeAvailable } from "./bridge.js";
 import { createDemoTransport } from "./demo.js";
 import { checkHostEnvelope, checkPageClientMessage, UI_ACTIONS } from "./envelope.js";
+import { isMuteKey } from "../security-mutes.js";
 import { REQUEST_TIMEOUT_MS } from "./timeout.js";
 
-export const UI_VERSION = "0.1.6";
+export const UI_VERSION = "0.2.0";
 /** Every request, a decision included, waits this long (transport/timeout.js). */
 export const DEFAULT_TIMEOUT_MS = REQUEST_TIMEOUT_MS;
 /** Matches the native host's limit; an unavailable service cannot grow the page queue indefinitely. */
@@ -187,6 +188,9 @@ export function createClient(transport, hooks) {
       // Sound is owned by the native host, with no URL, file path or audio payload from a page.
       if (action === "set_sound" && (transport.kind !== "bridge" || typeof value !== "boolean")) return;
       if (action === "preview_sound" && (transport.kind !== "bridge" || value !== null)) return;
+      if (action === "open_windows_security" && value !== null) return;
+      if (action === "mute_security" && (!Number.isSafeInteger(value) || value <= 0)) return;
+      if (action === "unmute_security" && !isMuteKey(value)) return;
       if (UI_ACTIONS.includes(action)) transport.post({ t: "ui", action, value });
     },
 

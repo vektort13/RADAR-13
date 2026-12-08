@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "levels": [
     {
       "level": "info",
@@ -564,6 +564,64 @@
       "triggers": [
         "net.scan_internet"
       ]
+    }
+  ],
+  "security_findings": [
+    {
+      "code": "security.protection_changed",
+      "explanation": "Windows protection configuration changed."
+    },
+    {
+      "code": "security.protection_weakened",
+      "explanation": "A protection was disabled or a broad exclusion was added."
+    },
+    {
+      "code": "security.persistence",
+      "explanation": "A startup entry, service, task or WMI subscription changed."
+    },
+    {
+      "code": "security.admin_access",
+      "explanation": "Membership of a privileged local group changed."
+    },
+    {
+      "code": "security.remote_access",
+      "explanation": "A remote logon was observed, with any available account context."
+    },
+    {
+      "code": "security.log_cleared",
+      "explanation": "An event log was cleared."
+    },
+    {
+      "code": "security.vulnerable_driver",
+      "explanation": "A loaded driver matched an exact whole-image Authenticode SHA-256 indicator."
+    },
+    {
+      "code": "security.driver",
+      "explanation": "A loaded driver was observed."
+    },
+    {
+      "code": "security.credential_access",
+      "explanation": "A process held or requested dangerous access to LSASS."
+    },
+    {
+      "code": "security.execution_chain",
+      "explanation": "A selected script or administration process had suspicious execution features."
+    },
+    {
+      "code": "security.recovery_tampering",
+      "explanation": "A recovery-disabling or backup-deletion command was requested."
+    },
+    {
+      "code": "security.file_burst",
+      "explanation": "File metadata changes formed an unusual burst."
+    },
+    {
+      "code": "security.canary",
+      "explanation": "A monitored canary changed."
+    },
+    {
+      "code": "security.process_tampering",
+      "explanation": "The system monitor reported process tampering."
     }
   ]
 }

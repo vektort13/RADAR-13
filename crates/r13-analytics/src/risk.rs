@@ -991,7 +991,8 @@ fn action_factors(kind: &ObservationKind, history: &HistoryView<'_>, out: &mut V
         }
         // Not about a program: `assess_inbound` gives these their summary.
         ObservationKind::PortScan { .. } | ObservationKind::InboundSummary { .. } => None,
-        ObservationKind::ProcessStarted { .. }
+        ObservationKind::Security { .. }
+        | ObservationKind::ProcessStarted { .. }
         | ObservationKind::ProcessSeen { .. }
         | ObservationKind::ProcessExited { .. }
         | ObservationKind::SessionChanged { .. }

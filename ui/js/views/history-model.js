@@ -22,6 +22,7 @@
 
 import { capabilityOf, isStartupGap, riskRank, SERVICE_STOP_FATAL } from "../model.js";
 import { isNarrowed, knowledgeHorizon } from "../partial.js";
+import { SECURITY_FAMILIES, securityFamilyOf } from "../security.js";
 
 /** Records asked for per page. */
 export const HISTORY_PAGE = 100;
@@ -36,11 +37,13 @@ export function parseHistoryHash(hash, capabilities) {
   const cap = params.get("cap");
   const app = params.get("app");
   const level = params.get("level");
+  const security = params.get("security");
   return {
-    capability: cap && capabilities.includes(cap) ? cap : null,
+    capability: security === "all" || SECURITY_FAMILIES.includes(security) ? null : cap && capabilities.includes(cap) ? cap : null,
     app: app && app.length <= 4096 ? app : null,
     minLevel: level === "attention" || level === "suspicious" ? level : null,
     service: params.get("svc") === "1",
+    ...(security === "all" ? { securityOnly: true } : SECURITY_FAMILIES.includes(security) ? { securityFamily: security } : {}),
   };
 }
 
@@ -51,23 +54,26 @@ export function historyHash(filter) {
   if (filter.app) params.set("app", filter.app);
   if (filter.minLevel) params.set("level", filter.minLevel);
   if (filter.service) params.set("svc", "1");
+  if (filter.securityFamily) params.set("security", filter.securityFamily);
+  else if (filter.securityOnly) params.set("security", "all");
   const text = params.toString();
   return text ? `#/history?${text}` : "#/history";
 }
 
 /** Whether the service filter is narrowed at all (the service-record switch is not a service filter). */
 export function isFiltered(filter) {
-  return !!(filter.capability || filter.app || filter.minLevel);
+  return !!(filter.capability || filter.app || filter.minLevel || filter.securityFamily || filter.securityOnly);
 }
 
 /** The EventFilter of a request, exactly the model's fields. */
 export function eventFilter(filter) {
-  return { capability: filter.capability ?? null, app: filter.app ?? null, min_level: filter.minLevel ?? null };
+  return { capability: filter.capability ?? null, app: filter.app ?? null, min_level: filter.minLevel ?? null,
+    ...(filter.securityFamily ? { security_family: filter.securityFamily } : filter.securityOnly ? { security_only: true } : {}) };
 }
 
 /** A stable key of the service-side filter (the switch for service records is applied on the page). */
 export function filterKey(filter) {
-  return `${filter.capability ?? ""}|${filter.app ?? ""}|${filter.minLevel ?? ""}`;
+  return `${filter.capability ?? ""}|${filter.app ?? ""}|${filter.minLevel ?? ""}${filter.securityFamily || filter.securityOnly ? `|security:${filter.securityFamily ?? "all"}` : ""}`;
 }
 
 /**
@@ -78,6 +84,9 @@ export function filterKey(filter) {
 export function matchesFilter(record, filter) {
   const body = record?.body;
   if (!body) return false;
+  const securityFamily = body.type === "observation" ? securityFamilyOf(body.observation?.kind) : null;
+  if ((filter.securityOnly || filter.securityFamily) && securityFamily === null) return false;
+  if (filter.securityFamily && filter.securityFamily !== securityFamily) return false;
   if (filter.capability && (body.type !== "observation" || capabilityOf(body.observation?.kind) !== filter.capability)) return false;
   if (filter.app && (body.type !== "observation" || body.app?.key !== filter.app)) return false;
   if (filter.minLevel && (body.type !== "observation" || riskRank(body.risk?.level) < riskRank(filter.minLevel))) return false;

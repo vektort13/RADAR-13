@@ -44,6 +44,9 @@ export function initialState() {
     locale: "ru",
     transport: { kind: "pending", scene: null },
     host: null,
+    securityMutes: null,
+    securityMutesError: null,
+    securityMutesRevision: 0,
     link: { state: "connecting", detail: null },
     // Connection epoch: counts the times the link became connected. A heartbeat belongs to the
     // connection it arrived on; one from an earlier connection never makes the status fresh.
@@ -248,6 +251,8 @@ function reduceMessage(state, message, mono, utc) {
 
 function reduceEnvelope(state, env, mono, utc) {
   switch (env.t) {
+    case "security_mutes":
+      return { ...state, securityMutes: env.items, securityMutesError: env.error ?? null, securityMutesRevision: state.securityMutesRevision + 1 };
     case "hello":
       return { ...state, host: { version: env.host_version, locale: env.locale, devMode: env.dev_mode, captureExcluded: env.capture_excluded,
         soundEnabled: typeof env.sound_enabled === "boolean" ? env.sound_enabled : null } };

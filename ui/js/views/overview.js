@@ -25,6 +25,7 @@ import { focusFeedRow, lightFeedRow, renderFeed } from "../components/feedlist.j
 import { icon, mark } from "../components/marks.js";
 import { segmented } from "../components/segmented.js";
 import { describeRecord, sourceName, sourceStateWord } from "../sentences.js";
+import { securityStatus } from "../security.js";
 
 const FEED_LIMIT = 8;
 
@@ -36,8 +37,9 @@ function renderSummary(slot, { state, status, nowUtcMs, attention, journalStart 
   const impaired = coverage.rows.filter((row) => !row.known || row.lastKnown?.lost_events > 0 || (row.state !== "working" && row.present !== "narrowed"));
   const narrowed = coverage.rows.filter((row) => row.present === "narrowed" && !impaired.includes(row));
   const pending = state.serviceStatus?.digestPending ?? 0;
+  const windows = securityStatus(state.heartbeat, status, nowUtcMs);
   const signature = [t.locale, status.mode, status.fresh ? "" : fmtAge(status.ageMs ?? 0, t),
-    JSON.stringify(attention), pending, journalStart,
+    JSON.stringify(attention), pending, journalStart, windows.reported, windows.fresh, windows.disabled, windows.unknown,
     coverage.rows.map((row) => `${row.source}:${row.state}:${row.present}:${row.lastKnown?.lost_events ?? 0}`).join("|")].join(":");
   renderIfChanged(slot, signature, () => {
     const healthState = !status.fresh ? "unknown" : impaired.length ? "problem" : "live";
@@ -45,6 +47,8 @@ function renderSummary(slot, { state, status, nowUtcMs, attention, journalStart 
       : impaired.length ? t("overview.summary.impaired", { n: impaired.length })
         : t("overview.summary.working", { n: coverage.working, total: coverage.total });
     const notes = [];
+    if (windows.reported) notes.push(h("a", { href: "#/health?tab=windows", class: `overview-summary__issue s-${!windows.fresh ? "unknown" : windows.disabled ? "attention" : "unknown"}` },
+      icon("shield", { size: 14 }), t(windows.fresh ? "security.overview" : "security.overview.stale", { disabled: windows.disabled, unknown: windows.unknown })));
     if (!status.fresh) {
       if (typeof status.ageMs === "number") notes.push(t("overview.unknown.aged", { time: fmtClock(nowUtcMs - status.ageMs), age: fmtAge(status.ageMs, t) }));
     } else {

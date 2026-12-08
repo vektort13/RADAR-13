@@ -144,6 +144,7 @@ mod layout;
 mod link;
 mod origin;
 mod recovery;
+mod security_mutes;
 mod selfcheck;
 mod settings;
 mod sound;

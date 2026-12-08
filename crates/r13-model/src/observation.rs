@@ -59,11 +59,25 @@ pub enum SourceId {
     WfpInbound,
     /// The audit journal itself (integrity and writability).
     Journal,
+    /// Read-only inspection of operating-system protection settings.
+    OsProtection,
+    /// Startup registry, service, task and WMI snapshot changes.
+    Persistence,
+    /// Windows security, Defender and system audit records.
+    WindowsSecurity,
+    /// Optional existing Sysmon records; never installed implicitly.
+    SystemMonitor,
+    /// Sampled access grants to credential-bearing processes.
+    ProcessAccess,
+    /// Directory mutation notifications in user document folders.
+    FileActivity,
+    /// Bounded asynchronous inspection of newly started script/admin tools.
+    ProcessExecution,
 }
 
 impl SourceId {
     /// Every source, in declaration order: `ALL[s.index()] == s`.
-    pub const ALL: [SourceId; 7] = [
+    pub const ALL: [SourceId; 14] = [
         SourceId::Win32kClipboard,
         SourceId::Win32kKeyboard,
         SourceId::KernelProcess,
@@ -71,6 +85,13 @@ impl SourceId {
         SourceId::Wfp,
         SourceId::WfpInbound,
         SourceId::Journal,
+        SourceId::OsProtection,
+        SourceId::Persistence,
+        SourceId::WindowsSecurity,
+        SourceId::SystemMonitor,
+        SourceId::ProcessAccess,
+        SourceId::FileActivity,
+        SourceId::ProcessExecution,
     ];
 
     /// Position of the source in [`SourceId::ALL`], for per-source arrays.
@@ -689,6 +710,11 @@ pub enum ObservationKind {
         #[serde(default, skip_serializing_if = "is_zero")]
         reply_shaped_drops: u32,
     },
+    /// A structured operating-system security action.
+    Security {
+        /// Bounded metadata and explicit observation origin.
+        event: crate::SecurityEvent,
+    },
     ProcessStarted {
         process: ProcessKey,
         /// The parent the new process was declared with.
@@ -783,6 +809,7 @@ impl ObservationKind {
             | ObservationKind::ProcessSeen { process, .. }
             | ObservationKind::ProcessExited { process, .. } => Some(*process),
             ObservationKind::NetworkAttempt { process, .. } => *process,
+            ObservationKind::Security { event } => event.process,
             ObservationKind::PortScan { .. }
             | ObservationKind::InboundSummary { .. }
             | ObservationKind::SessionChanged { .. }
@@ -827,6 +854,9 @@ impl ObservationKind {
             | ObservationKind::PortScan { .. }
             | ObservationKind::InboundSummary { .. } => Some(Capability::Net),
             ObservationKind::SessionChanged { remote: true, .. } => Some(Capability::Remote),
+            ObservationKind::Security { event } if event.family == crate::SecurityFamily::Persistence => {
+                Some(Capability::Autorun)
+            }
             _ => None,
         }
     }

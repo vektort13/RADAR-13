@@ -719,11 +719,27 @@ impl Runtime {
         self.identity = Some(IdentityPool::start(self.tx.clone(), Arc::clone(&self.stop), Arc::clone(&book))?);
         self.canary = Some(CanaryRunner::start(self.tx.clone(), Arc::clone(&self.stop))?);
         self.spawn_sensor(vec![SourceId::Wts], "r13-wts".into(), Arc::new(supervise::run_wts))?;
+        for (source, name, runner) in [
+            (SourceId::OsProtection, "r13-os-protection", super::defense::run_os as fn(&SensorContext) -> RunEnd),
+            (SourceId::Persistence, "r13-persistence", super::defense::run_persistence),
+            (SourceId::WindowsSecurity, "r13-security-log", super::defense::run_logs),
+            (SourceId::SystemMonitor, "r13-system-monitor", super::defense::run_sysmon),
+            (SourceId::ProcessAccess, "r13-process-access", super::defense::run_access),
+            (SourceId::FileActivity, "r13-file-activity", super::defense::run_files),
+        ] {
+            self.spawn_sensor(vec![source], name.into(), Arc::new(runner))?;
+        }
         if self.options.no_etw {
+            self.board.set(SourceId::ProcessExecution, BoardState::Disabled("--no-etw"));
             for spec in SENSORS {
                 self.board.set(spec.source, BoardState::Disabled("--no-etw"));
             }
         } else {
+            self.spawn_sensor(
+                vec![SourceId::ProcessExecution],
+                "r13-process-execution".into(),
+                Arc::new(super::defense::launches::run),
+            )?;
             for spec in SENSORS {
                 let book = (spec.source == SourceId::KernelProcess).then(|| Arc::clone(&book));
                 self.spawn_sensor(

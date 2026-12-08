@@ -85,6 +85,7 @@ export const SCENES = Object.freeze({
   first: { file: "first.json" },
   // model v5: the service ended without a stop record and started again: a red gap with its reason
   crash: { file: "crash.json" },
+  security: { file: "security.json", prompts: false },
 });
 
 export const DEFAULT_SCENE = "busy";
@@ -242,6 +243,9 @@ export class DemoService {
     const matching = this.records.filter((record) => {
       if (typeof message.before_seq === "number" && record.seq >= message.before_seq) return false;
       const body = record.body;
+      const security = body.type === "observation" && body.observation.kind?.type === "security" ? body.observation.kind.event : null;
+      if ((filter.security_only || filter.security_family) && !security) return false;
+      if (filter.security_family && security.family !== filter.security_family) return false;
       if (filter.capability) {
         if (body.type !== "observation" || capabilityOf(body.observation.kind) !== filter.capability) return false;
       }

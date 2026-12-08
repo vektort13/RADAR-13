@@ -88,7 +88,17 @@
     "pipe.read_failed",
     "pipe.server_identity",
     "pipe.server_unverifiable",
-    "pipe.write_failed"
+    "pipe.write_failed",
+    "security.sampled",
+    "security.partial",
+    "security.log_unavailable",
+    "security.audit_unavailable",
+    "security.sysmon_unavailable",
+    "security.query_failed",
+    "security.watch_overflow",
+    "security.access_denied",
+    "security.not_available",
+    "security.capacity"
   ],
   "link_freshness": [
     "ok",
@@ -145,7 +155,14 @@
     "wts",
     "wfp",
     "wfp_inbound",
-    "journal"
+    "journal",
+    "os_protection",
+    "persistence",
+    "windows_security",
+    "system_monitor",
+    "process_access",
+    "file_activity",
+    "process_execution"
   ],
   "source_states": [
     "working",

@@ -61,7 +61,7 @@ use crate::risk::{
 
 /// Version of the [`Catalog`] structure. Bumped when a field is added,
 /// renamed or removed; adding a code does not change it.
-pub const CATALOG_VERSION: u32 = 1;
+pub const CATALOG_VERSION: u32 = 2;
 
 /// The whole vocabulary. See the [module documentation](self).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -82,6 +82,8 @@ pub struct Catalog {
     pub clipper_bases: Vec<CodeText>,
     /// Every alternative-explanation code that a risk summary can contain.
     pub alternatives: Vec<AlternativeEntry>,
+    /// OS findings whose score depends on the combined evidence.
+    pub security_findings: Vec<CodeText>,
 }
 
 /// One attention level and the score from which it applies.
@@ -216,6 +218,10 @@ pub fn catalog() -> Catalog {
             .map(|basis| CodeText { code: basis.code(), explanation: basis_explanation(basis) })
             .collect(),
         alternatives,
+        security_findings: crate::security::SECURITY_FINDINGS
+            .iter()
+            .map(|(code, explanation)| CodeText { code, explanation })
+            .collect(),
     }
 }
 
@@ -349,7 +355,7 @@ mod tests {
     #[test]
     fn the_json_shape_is_stable() {
         let json = serde_json::to_value(catalog()).unwrap();
-        assert_eq!(json["version"], 1);
+        assert_eq!(json["version"], 2);
         assert_eq!(json["levels"][1]["level"], "attention");
         assert_eq!(json["levels"][1]["min_score"], 30);
         assert_eq!(json["reasons"][0]["code"], "unsigned");
@@ -359,6 +365,7 @@ mod tests {
         assert!(last["weight"].is_null());
         assert_eq!(json["patterns"][0]["evidence"], "hypothesis");
         assert!(json["alternatives"][0]["triggers"].is_array());
+        assert_eq!(json["security_findings"].as_array().unwrap().len(), crate::security::SECURITY_FINDINGS.len());
         // The findings about inbound traffic (model v4) are reasons of their own group.
         let reasons = json["reasons"].as_array().unwrap();
         let scan_lan = reasons.iter().find(|r| r["code"] == "net.scan_lan").unwrap();

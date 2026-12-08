@@ -46,6 +46,12 @@ pub struct EventFilter {
     pub capability: Option<Capability>,
     pub app: Option<AppKey>,
     pub min_level: Option<RiskLevel>,
+    /// Restrict to operating-system security observations.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub security_only: bool,
+    /// Restrict security observations to a single family.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub security_family: Option<crate::SecurityFamily>,
 }
 
 /// When, relative to the action, the user is being told about it. Determines
@@ -456,6 +462,10 @@ pub enum ClientMessage {
 /// Messages from the service to the UI. Messages without `request` are pushed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "wire events retain their owned journal record; boxing changes every producer without reducing queued frame storage"
+)]
 pub enum ServerMessage {
     /// Answer to `Hello`. Right after it the service sends a `Prompt` for
     /// every open prompt this client may see, so that a client that

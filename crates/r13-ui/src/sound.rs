@@ -39,7 +39,7 @@ impl Identity {
 
 /// Policy only: no clock reads, threads or audio API calls.
 #[derive(Debug)]
-struct AlertGate {
+pub(crate) struct AlertGate {
     enabled: bool,
     connected: bool,
     identity: Option<Identity>,
@@ -51,7 +51,7 @@ struct AlertGate {
 }
 
 impl AlertGate {
-    fn new(enabled: bool) -> Self {
+    pub(crate) fn new(enabled: bool) -> Self {
         Self {
             enabled,
             connected: false,
@@ -70,7 +70,19 @@ impl AlertGate {
         self.seen.clear();
     }
 
-    fn observe(&mut self, event: &HostEvent, now: u64) -> bool {
+    pub(crate) fn is_fresh(&self, now: u64) -> bool {
+        self.connected
+            && self.fresh.is_some_and(|(observed, age)| {
+                now >= observed && age.saturating_add(now.saturating_sub(observed)) <= DEFAULT_STALE_AFTER_MS
+            })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn observe(&mut self, event: &HostEvent, now: u64) -> bool {
+        self.observe_muted(event, now, false)
+    }
+
+    pub(crate) fn observe_muted(&mut self, event: &HostEvent, now: u64, muted: bool) -> bool {
         let message = match event {
             HostEvent::Link(update) => {
                 self.connected = update.state == LinkState::Connected;
@@ -108,7 +120,9 @@ impl AlertGate {
                 if self.identity.as_ref().is_some_and(|identity| {
                     identity.boot == record.boot && identity.generation == record.generation
                 }) && matches!(&record.body, RecordBody::Observation { risk: Some(risk), .. }
-                    if risk.level == RiskLevel::Suspicious) =>
+                    if risk.level == RiskLevel::Suspicious)
+                    && !matches!(&record.body, RecordBody::Observation { observation, .. }
+                        if matches!(&observation.kind, r13_model::ObservationKind::Security { event } if !event.notify)) =>
             {
                 record.seq
             }
@@ -128,10 +142,12 @@ impl AlertGate {
                 self.floor = self.floor.max(oldest);
             }
         }
-        let fresh = self
-            .fresh
-            .is_some_and(|(observed, age)| age.saturating_add(now.saturating_sub(observed)) <= DEFAULT_STALE_AFTER_MS);
-        if !self.enabled || !fresh || self.last_alert.is_some_and(|last| now.saturating_sub(last) < ALERT_GAP_MS) {
+        let fresh = self.is_fresh(now);
+        if muted
+            || !self.enabled
+            || !fresh
+            || self.last_alert.is_some_and(|last| now.saturating_sub(last) < ALERT_GAP_MS)
+        {
             return false;
         }
         self.last_alert = Some(now);
@@ -164,7 +180,13 @@ impl AlertSounds {
     }
 
     pub fn observe(&mut self, event: &HostEvent, now: u64) {
-        if self.gate.observe(event, now) {
+        self.observe_muted(event, now, false);
+    }
+
+    pub fn observe_muted(&mut self, event: &HostEvent, now: u64, muted: bool) {
+        // Always consume the live sequence, including during an exception.
+        // Removing an exception cannot replay a previously silenced alert.
+        if self.gate.observe_muted(event, now, muted) {
             self.play();
         }
     }

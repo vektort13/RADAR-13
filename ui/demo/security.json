@@ -1,0 +1,1943 @@
+[
+ {
+  "type": "welcome",
+  "protocol": 1,
+  "service_version": "0.1.0",
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 22250,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38213,
+   "journal_head": "bcb6f395d15666ab2d9d6d4feb5b6693335a58f8a0f57785ab7619080b690414",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796547794000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566140400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "os_protection",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "persistence",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "windows_security",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "system_monitor",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "process_access",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "file_activity",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "process_execution",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "observe",
+     "sources": [
+      "persistence"
+     ]
+    }
+   ],
+   "os_security": {
+    "updated_utc_ms": 1796566372000,
+    "checks": [
+     {
+      "id": "defender.active",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "defender.realtime",
+      "state": "disabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "defender.behavior",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "defender.tamper",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "defender.exclusions",
+      "state": "unknown",
+      "value": null,
+      "reason": "security.query_failed"
+     },
+     {
+      "id": "firewall.domain",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "firewall.private",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "firewall.public",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "secure_boot",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "hvci",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "vbs",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "credential_guard",
+      "state": "unknown",
+      "value": null,
+      "reason": "security.query_failed"
+     },
+     {
+      "id": "lsa_protection",
+      "state": "enabled",
+      "value": null,
+      "reason": null
+     },
+     {
+      "id": "asr",
+      "state": "not_applicable",
+      "value": null,
+      "reason": "security.not_available"
+     },
+     {
+      "id": "driver_indicators",
+      "state": "enabled",
+      "value": "Microsoft 10.0.29545.0; 542 SHA-256",
+      "reason": null
+     }
+    ]
+   }
+  },
+  "session": 1,
+  "dev_mode": true
+ },
+ {
+  "type": "status",
+  "request": 0,
+  "challenge": "demo-challenge-not-checked",
+  "heartbeat": {
+   "generation": 418203977,
+   "beat": 22250,
+   "utc_ms": 1796566382000,
+   "boot": "boot-5f1c9a3e7d204b68",
+   "journal_seq": 38213,
+   "journal_head": "bcb6f395d15666ab2d9d6d4feb5b6693335a58f8a0f57785ab7619080b690414",
+   "policy_version": 17,
+   "mode": "ask",
+   "sources": [
+    {
+     "source": "win32k_clipboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566378000,
+     "last_selftest_utc_ms": 1796566360000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "win32k_keyboard",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566296000,
+     "last_selftest_utc_ms": 1796566358000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "kernel_process",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566362000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wts",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796547794000,
+     "last_selftest_utc_ms": 1796566352000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566380000,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "wfp_inbound",
+     "state": "working",
+     "since_utc_ms": 1796547792000,
+     "last_event_utc_ms": 1796566140400,
+     "last_selftest_utc_ms": 1796566364000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "journal",
+     "state": "working",
+     "since_utc_ms": 1796547791000,
+     "last_event_utc_ms": 1796566381000,
+     "last_selftest_utc_ms": 1796566370000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "os_protection",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "persistence",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "windows_security",
+     "state": "working",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "ok"
+    },
+    {
+     "source": "system_monitor",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": null,
+     "lost_events": 0,
+     "reason": "security.sysmon_unavailable"
+    },
+    {
+     "source": "process_access",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "file_activity",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    },
+    {
+     "source": "process_execution",
+     "state": "partial",
+     "since_utc_ms": 1796566322000,
+     "last_event_utc_ms": null,
+     "last_selftest_utc_ms": 1796566381000,
+     "lost_events": 0,
+     "reason": "security.sampled"
+    }
+   ],
+   "capabilities": [
+    {
+     "capability": "net",
+     "enforcement": "prevent_before",
+     "sources": [
+      "wfp"
+     ]
+    },
+    {
+     "capability": "clip.read",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "clip.write",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_clipboard"
+     ]
+    },
+    {
+     "capability": "screen",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "kbd.hook",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.poll",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "kbd.raw",
+     "enforcement": "warn",
+     "sources": [
+      "win32k_keyboard"
+     ]
+    },
+    {
+     "capability": "remote",
+     "enforcement": "observe",
+     "sources": [
+      "wts"
+     ]
+    },
+    {
+     "capability": "cam",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "mic",
+     "enforcement": "none",
+     "sources": []
+    },
+    {
+     "capability": "autorun",
+     "enforcement": "observe",
+     "sources": [
+      "persistence"
+     ]
+    }
+   ]
+  },
+  "digest_pending": 0,
+  "counters": {
+   "lost_records": 0,
+   "dossier_skipped": 0,
+   "prompts_refused": 0,
+   "digest_evicted": 0,
+   "processes_refused": 0
+  }
+ },
+ {
+  "type": "activity",
+  "request": 0,
+  "from_utc_ms": 1796562840000,
+  "bucket_ms": 60000,
+  "buckets": [
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     },
+     {
+      "capability": "kbd.raw",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     },
+     {
+      "capability": "clip.read",
+      "count": 2
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 10
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 13
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 7
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     },
+     {
+      "capability": "clip.read",
+      "count": 1
+     },
+     {
+      "capability": "clip.write",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 2
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 8
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 5
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 3
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 6
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 4
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   },
+   {
+    "counts": [
+     {
+      "capability": "net",
+      "count": 1
+     }
+    ],
+    "attention": 0,
+    "suspicious": 0
+   }
+  ],
+  "coverage": [],
+  "journal_start": {
+   "seq": 1,
+   "utc_ms": 1793005391000
+  }
+ },
+ {
+  "type": "events",
+  "request": 0,
+  "records": [
+   {
+    "schema": 2,
+    "seq": 90000,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566372000,
+     "mono_ns": "5000000000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566372000,
+       "mono_ns": "5000000000"
+      },
+      "source": "os_protection",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "protection",
+        "kind": "protection_changed",
+        "process": null,
+        "object": "Defender real-time protection",
+        "before": "enabled",
+        "after": "disabled",
+        "related_image": null,
+        "user_sid": null,
+        "origin": "event_log",
+        "event_id": 5007,
+        "record_id": "1000",
+        "flags": [
+         "disabled"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-1",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": 1796566371000,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 65,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.protection_weakened",
+        "weight": 65
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89999,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566362000,
+     "mono_ns": "5000001000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566362000,
+       "mono_ns": "5000001000"
+      },
+      "source": "persistence",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "persistence",
+        "kind": "persistence_changed",
+        "process": null,
+        "object": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\DemoUpdater",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "registry_snapshot",
+        "event_id": null,
+        "record_id": null,
+        "flags": [
+         "added",
+         "user_writable",
+         "recent_file",
+         "system_account"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-2",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": null,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 70,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.persistence",
+        "weight": 70
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89998,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566352000,
+     "mono_ns": "5000002000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566352000,
+       "mono_ns": "5000002000"
+      },
+      "source": "windows_security",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "access",
+        "kind": "admin_group_changed",
+        "process": null,
+        "object": "Administrators: LAB\\demo-user",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "event_log",
+        "event_id": 4732,
+        "record_id": "1002",
+        "flags": [
+         "added",
+         "new_account"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-3",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": 1796566351000,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 70,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.admin_access",
+        "weight": 70
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89997,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566342000,
+     "mono_ns": "5000003000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566342000,
+       "mono_ns": "5000003000"
+      },
+      "source": "windows_security",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "access",
+        "kind": "remote_logon",
+        "process": null,
+        "object": "198.51.100.24 · RemoteInteractive",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "event_log",
+        "event_id": 4624,
+        "record_id": "1003",
+        "flags": [
+         "failed_logons"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-4",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": 1796566341000,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 65,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.remote_access",
+        "weight": 65
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89996,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566332000,
+     "mono_ns": "5000004000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566332000,
+       "mono_ns": "5000004000"
+      },
+      "source": "windows_security",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "protection",
+        "kind": "log_cleared",
+        "process": null,
+        "object": "Security",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "event_log",
+        "event_id": 1102,
+        "record_id": "1004",
+        "flags": [],
+        "count": 1,
+        "incident_id": "demo-security-5",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": 1796566331000,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 65,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.log_cleared",
+        "weight": 65
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89995,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566322000,
+     "mono_ns": "5000005000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566322000,
+       "mono_ns": "5000005000"
+      },
+      "source": "system_monitor",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "driver",
+        "kind": "driver_loaded",
+        "process": null,
+        "object": "C:\\Windows\\System32\\drivers\\demo-driver.sys",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "event_log",
+        "event_id": 6,
+        "record_id": "1005",
+        "flags": [
+         "unsigned"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-6",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": false,
+        "reported_utc_ms": 1796566321000,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 10,
+      "level": "info",
+      "reasons": [
+       {
+        "code": "security.driver",
+        "weight": 10
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89994,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566312000,
+     "mono_ns": "5000006000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566312000,
+       "mono_ns": "5000006000"
+      },
+      "source": "process_access",
+      "evidence": "derived",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "credentials",
+        "kind": "process_access",
+        "process": null,
+        "object": "C:\\Windows\\System32\\lsass.exe",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "handle_sample",
+        "event_id": null,
+        "record_id": null,
+        "flags": [
+         "lsass_target",
+         "dangerous_access"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-7",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": false,
+        "reported_utc_ms": null,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 45,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "security.credential_access",
+        "weight": 45
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89993,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566302000,
+     "mono_ns": "5000007000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566302000,
+       "mono_ns": "5000007000"
+      },
+      "source": "process_execution",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "execution",
+        "kind": "process_launch",
+        "process": {
+         "pid": 4242,
+         "created": "134410396820000000"
+        },
+        "object": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "before": null,
+        "after": null,
+        "related_image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "user_sid": null,
+        "origin": "process_telemetry",
+        "event_id": null,
+        "record_id": null,
+        "flags": [
+         "script_host",
+         "document_parent",
+         "downloads_payload",
+         "executes_payload"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-8",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": null,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": {
+      "key": "c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe",
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "path_class": "system",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Microsoft Windows",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "10.0.0.0",
+      "md5": "11111111111111111111111111111111",
+      "run_as": "LAB\\demo-user",
+      "category": "system",
+      "component_running": true
+     },
+     "risk": {
+      "score": 75,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.execution_chain",
+        "weight": 75
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89992,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566292000,
+     "mono_ns": "5000008000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566292000,
+       "mono_ns": "5000008000"
+      },
+      "source": "process_execution",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "ransomware",
+        "kind": "recovery_changed",
+        "process": {
+         "pid": 4242,
+         "created": "134410396820000000"
+        },
+        "object": "Shadow copies",
+        "before": null,
+        "after": null,
+        "related_image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "user_sid": null,
+        "origin": "process_telemetry",
+        "event_id": null,
+        "record_id": null,
+        "flags": [
+         "delete",
+         "requested"
+        ],
+        "count": 1,
+        "incident_id": "demo-security-9",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": null,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": {
+      "key": "c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe",
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "path_class": "system",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "trusted",
+      "signer": {
+       "subject": "Microsoft Windows",
+       "trusted": true
+      },
+      "package_family": null,
+      "service": null,
+      "file_version": "10.0.0.0",
+      "md5": "11111111111111111111111111111111",
+      "run_as": "LAB\\demo-user",
+      "category": "system",
+      "component_running": true
+     },
+     "risk": {
+      "score": 65,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.recovery_tampering",
+        "weight": 65
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89991,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566282000,
+     "mono_ns": "5000009000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566282000,
+       "mono_ns": "5000009000"
+      },
+      "source": "file_activity",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "ransomware",
+        "kind": "file_mutation",
+        "process": null,
+        "object": "C:\\Users\\Demo\\Documents",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "file_watch",
+        "event_id": null,
+        "record_id": null,
+        "flags": [
+         "high_volume",
+         "multiple_directories",
+         "extension_changed"
+        ],
+        "count": 87,
+        "incident_id": "demo-security-10",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": false,
+        "reported_utc_ms": null,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 40,
+      "level": "attention",
+      "reasons": [
+       {
+        "code": "security.file_burst",
+        "weight": 40
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "schema": 2,
+    "seq": 89989,
+    "boot": "boot-5f1c9a3e7d204b68",
+    "generation": 418203977,
+    "at": {
+     "utc_ms": 1796566262000,
+     "mono_ns": "5000011000"
+    },
+    "policy_version": 17,
+    "body": {
+     "type": "observation",
+     "observation": {
+      "at": {
+       "utc_ms": 1796566262000,
+       "mono_ns": "5000011000"
+      },
+      "source": "system_monitor",
+      "evidence": "observed",
+      "kind": {
+       "type": "security",
+       "event": {
+        "family": "execution",
+        "kind": "process_tampering",
+        "process": null,
+        "object": "C:\\Users\\Demo\\Downloads\\DemoUpdater.exe",
+        "before": null,
+        "after": null,
+        "related_image": null,
+        "user_sid": null,
+        "origin": "event_log",
+        "event_id": 25,
+        "record_id": "1011",
+        "flags": [],
+        "count": 1,
+        "incident_id": "demo-security-12",
+        "incident_count": 1,
+        "incident_escalated": false,
+        "notify": true,
+        "reported_utc_ms": 1796566261000,
+        "target_user_sid": null
+       }
+      }
+     },
+     "app": null,
+     "risk": {
+      "score": 80,
+      "level": "suspicious",
+      "reasons": [
+       {
+        "code": "security.process_tampering",
+        "weight": 80
+       }
+      ],
+      "alternatives": []
+     },
+     "verdict": null,
+     "session": null
+    },
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   }
+  ],
+  "more": false
+ }
+]

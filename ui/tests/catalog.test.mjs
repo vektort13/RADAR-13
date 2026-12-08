@@ -27,6 +27,14 @@ const T = { ru: createTranslator("ru"), en: createTranslator("en") };
 const NOW = Date.UTC(2026, 11, 6, 14, 13, 2);
 const CTX = { nowUtcMs: NOW, timeZone: "UTC" };
 
+test("every generated OS security finding has a translated reason", () => {
+  assert.ok(Array.isArray(RISK.security_findings) && RISK.security_findings.length >= 14);
+  for (const item of RISK.security_findings) for (const locale of LOCALES) {
+    assert.ok(T[locale].has(`risk.${item.code}`), `${locale}: ${item.code}`);
+    assert.equal(typeof item.explanation, "string");
+  }
+});
+
 /** Keys `${prefix}.${value}` missing in either language. */
 function missing(prefix, values) {
   assert.ok(Array.isArray(values) && values.length > 0, `${prefix}: the catalog list is empty`);

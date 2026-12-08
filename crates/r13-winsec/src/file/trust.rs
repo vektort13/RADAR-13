@@ -279,6 +279,43 @@ fn verify_embedded(wide_path: &[u16], file: HANDLE) -> (i32, Option<String>) {
 /// A catalog administrator context, released on drop.
 struct CatAdmin(isize);
 
+/// SHA-256 Authenticode image hash used by Windows catalog and WDAC policies.
+/// This differs from a raw SHA-256 fingerprint: PE certificate/checksum fields
+/// are excluded by the Windows subject interface package.
+pub fn authenticode_sha256(path: &Path) -> Result<String, WinError> {
+    let (file, locked) = open_for_inspection(path)?;
+    if !locked || file.metadata().map_err(|e| WinError::io("metadata", &e))?.len() > 128 * 1024 * 1024 {
+        return Err(WinError::Unexpected { api: "authenticode_sha256", what: "file writable or over size cap" });
+    }
+    let mut raw = 0;
+    // SAFETY: the context output is writable; algorithm and subsystem are static.
+    unsafe {
+        CryptCATAdminAcquireContext2(&mut raw, Some(&DRIVER_ACTION_VERIFY), windows::core::w!("SHA256"), None, Some(0))
+    }
+    .map_err(|e| WinError::from_win("CryptCATAdminAcquireContext2", &e))?;
+    if raw == 0 {
+        return Err(WinError::Unexpected { api: "CryptCATAdminAcquireContext2", what: "null context" });
+    }
+    let admin = CatAdmin(raw);
+    let mut hash = [0u8; 32];
+    let mut length = 32;
+    // SAFETY: readable file stays open; buffer spans exactly the supplied length.
+    unsafe {
+        CryptCATAdminCalcHashFromFileHandle2(
+            admin.0,
+            HANDLE(file.as_raw_handle()),
+            &mut length,
+            Some(hash.as_mut_ptr()),
+            Some(0),
+        )
+    }
+    .map_err(|e| WinError::from_win("CryptCATAdminCalcHashFromFileHandle2", &e))?;
+    if length != 32 {
+        return Err(WinError::Unexpected { api: "CryptCATAdminCalcHashFromFileHandle2", what: "not SHA256" });
+    }
+    Ok(crate::util::hex_lower(&hash))
+}
+
 impl Drop for CatAdmin {
     fn drop(&mut self) {
         // SAFETY: the context was acquired by CryptCATAdminAcquireContext2

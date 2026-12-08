@@ -663,6 +663,7 @@ fn get_events_value() -> serde_json::Value {
             capability: Some(Capability::ClipRead),
             app: Some(AppKey::from_path(r"C:\Tools\x.exe")),
             min_level: Some(RiskLevel::Attention),
+            ..Default::default()
         },
     })
     .unwrap()

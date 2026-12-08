@@ -21,7 +21,7 @@
   <a href="docs/README.md">Documentation</a> · <a href="https://github.com/vektort13/RADAR-13/issues">Feedback</a>
 </p>
 
-RADAR-13 is a free, open-source security monitor for Windows 11. It connects clipboard access, keyboard activity, blocked network attempts and remote sessions to the program behind them.
+RADAR-13 is a free, open-source security monitor for Windows 11. It connects sensitive application activity, Windows protection changes and behavioral findings with their executable identity and timeline.
 
 Activity is processed locally, with a searchable history of applications, events and decisions.
 
@@ -36,6 +36,7 @@ A copied payment address changes. A website asks you to paste a command into a t
 | **Who touched my clipboard?** | Reads, writes, suspected replacements and browser-to-shell sequences. |
 | **Why is this program listening for input?** | Hook type, Raw Input registration, background polling and executable identity. |
 | **What happened next?** | Related activity, blocked connection attempts, process history and remote sessions. |
+| **What changed in Windows?** | Protection settings, startup entries, administrative access, drivers and recovery-related activity. |
 
 ## What RADAR-13 detects
 
@@ -54,7 +55,21 @@ A copied payment address changes. A website asks you to paste a command into a t
   </tr>
 </table>
 
-**[Explore the complete detection catalog →](docs/DETECTIONS.md)** Individual signals, behavioral patterns, thresholds and event sources.
+### Seven OS security areas
+
+| Area | Findings |
+|---|---|
+| **OS protection** | Defender and firewall changes, platform safeguards, broad exclusions, audit-policy changes and cleared logs. |
+| **Startup and persistence** | Run/RunOnce, Startup folders, services, scheduled tasks and permanent WMI subscriptions. |
+| **Accounts and remote access** | Administrative group membership and remote authentication with recent-account or failed-logon context. |
+| **Drivers** | Registered-driver inventory, Sysmon driver-load events and exact matches against a bundled subset of 542 whole-image Authenticode SHA-256 indicators from Microsoft's vulnerable-driver policy. |
+| **Credential access** | Sensitive rights to the verified LSASS process, observed through handle samples and available event telemetry. |
+| **Execution chains** | Browser or document applications launching script tools with download-and-execute attributes; reported process-image tampering. |
+| **Files and recovery** | Recovery-disabling commands and concentrated file changes, with stronger attention for related destructive activity. |
+
+These detectors observe and notify. The **Windows** status tab shows current safeguard checks, uncertainty and inspection age. Related findings form one incident with notifications for escalation. A 24-hour notification exception can cover one file and action, matched by SHA-256 and path; events continue to be recorded in History.
+
+**[Explore the complete detection catalog →](docs/DETECTIONS.md)** Individual signals, behavioral patterns, collection scope, thresholds and event sources.
 
 ## Built for investigation
 
@@ -68,6 +83,10 @@ Applications, rules and graphs share six color-coded groups: system components, 
 ## Screenshots
 
 <table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/windows-protection.png"><img src="docs/screenshots/windows-protection.png" alt="English Windows protection status with current, disabled and unknown safeguard checks"></a><br><strong>Check Windows safeguards</strong><br>Current state, inspection age and the Windows Security shortcut.</td>
+    <td width="50%"><a href="docs/screenshots/security-history.png"><img src="docs/screenshots/security-history.png" alt="English Windows security event history with family filters and original event metadata"></a><br><strong>Investigate OS changes</strong><br>Security families, event identity and original evidence.</td>
+  </tr>
   <tr>
     <td width="50%"><a href=".github/assets/history.png"><img src=".github/assets/history.png" alt="English event history with detection filters and behavioral findings"></a><br><strong>Follow the finding</strong><br>Search activity and investigate related events.</td>
     <td width="50%"><a href=".github/assets/app-details.png"><img src=".github/assets/app-details.png" alt="English application identity showing hashes, execution account and signature"></a><br><strong>Know the executable</strong><br>Path, hashes, execution account and signature.</td>
@@ -100,7 +119,7 @@ Applications, rules and graphs share six color-coded groups: system components, 
 
 **Windows 11 x64, version 24H2 or later.** One installer includes RADAR-13 and the full Microsoft Edge WebView2 Runtime. Installation works offline; WebView2 is installed only if missing.
 
-1. Download [RADAR-13-0.1.6-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.1.6/RADAR-13-0.1.6-setup-x64.exe).
+1. Download [RADAR-13-0.2.0-setup-x64.exe](https://github.com/vektort13/RADAR-13/releases/download/v0.2.0/RADAR-13-0.2.0-setup-x64.exe).
 2. Run it and approve the administrator prompt.
 3. Choose your language and click **Install**.
 
@@ -110,7 +129,7 @@ Open RADAR-13 from the Start menu or system tray. The interface runs with admini
 
 Run the new installer to update while retaining your journal and rules. Remove RADAR-13 through **Windows Settings → Apps → Installed apps**. See the [installation guide](docs/README.md#installation).
 
-The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.1.6/SHA256SUMS.txt).
+The installer's SHA-256 is published in [SHA256SUMS.txt](https://github.com/vektort13/RADAR-13/releases/download/v0.2.0/SHA256SUMS.txt).
 
 ## Build from source
 

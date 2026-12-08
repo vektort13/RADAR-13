@@ -16,7 +16,7 @@ import { isNarrowed } from "./partial.js";
 /**
  * @typedef {"net"|"clip.read"|"clip.write"|"screen"|"kbd.hook"|"kbd.poll"|"kbd.raw"|"remote"|"cam"|"mic"|"autorun"} Capability
  * @typedef {"none"|"observe"|"warn"|"restrict_after"|"prevent_before"} Enforcement
- * @typedef {"win32k_clipboard"|"win32k_keyboard"|"kernel_process"|"wts"|"wfp"|"wfp_inbound"|"journal"} SourceId
+ * @typedef {"win32k_clipboard"|"win32k_keyboard"|"kernel_process"|"wts"|"wfp"|"wfp_inbound"|"journal"|"os_protection"|"persistence"|"windows_security"|"system_monitor"|"process_access"|"file_activity"|"process_execution"} SourceId
  * @typedef {"lan"|"internet"} NetScope   NetScope::of: a private or link-local address is "lan", every other "internet"
  * @typedef {"working"|"partial"|"stale"|"unavailable"|"integrity_unverified"} SourceState
  * @typedef {"observed"|"derived"|"hypothesis"} Evidence
@@ -58,8 +58,16 @@ import { isNarrowed } from "./partial.js";
  *
  * @typedef {{ code: string, weight: number }} RiskReason
  * @typedef {{ score: number, level: RiskLevel, reasons: RiskReason[], alternatives: string[] }} RiskSummary
+ * @typedef {"protection"|"persistence"|"access"|"driver"|"credentials"|"execution"|"ransomware"} SecurityFamily
+ * @typedef {{ family: SecurityFamily, kind: string, process: ProcessKey|null, object: string, before: string|null,
+ *   after: string|null, related_image: string|null, user_sid: string|null, origin: string, event_id: number|null,
+ *   record_id: string|null, flags: string[], count: number, incident_id?: string|null, incident_count?: number,
+ *   incident_escalated?: boolean, notify?: boolean, reported_utc_ms?: number|null, target_user_sid?: string|null }} SecurityEvent
+ * @typedef {{ id: string, state: "enabled"|"disabled"|"unknown"|"not_applicable", value: string|null, reason: string|null }} SecurityCheck
+ * @typedef {{ updated_utc_ms: number, checks: SecurityCheck[] }} SecurityStatus
  *
  * @typedef {(
+ *   { type: "security", event: SecurityEvent } |
  *   { type: "clipboard_read", caller: ProcessKey, owner: ProcessKey|null, sequence: number, calls: number } |
  *   { type: "clipboard_write", writer: ProcessKey, class: ClipboardWriteClass, calls: number,
  *     rewrite: { judged_by: ProcessKey, sequence_before: number, sequence_after: number }|null } |
@@ -119,7 +127,7 @@ import { isNarrowed } from "./partial.js";
  *             last_selftest_utc_ms: number|null, lost_events: number, reason: string }} SourceHealth
  * @typedef {{ capability: Capability, enforcement: Enforcement, sources: SourceId[] }} CapabilityStatus
  * @typedef {{ generation: number, beat: number, utc_ms: number, boot: string, journal_seq: number, journal_head: string,
- *             policy_version: number, mode: Mode, sources: SourceHealth[], capabilities: CapabilityStatus[] }} Heartbeat
+ *             policy_version: number, mode: Mode, sources: SourceHealth[], capabilities: CapabilityStatus[], os_security?: SecurityStatus }} Heartbeat
  *
  * @typedef {{ capability: Capability, decision: Decision, term: Term }} Offer
  * @typedef {{ capability: Capability, decision: Decision, reason: string }} WithheldOffer
@@ -166,7 +174,8 @@ export const CAPABILITIES = Object.freeze([
 ]);
 
 /** Sources in the order of `SourceId::ALL`; the number shown to the user is index + 1. */
-export const SOURCES = Object.freeze(["win32k_clipboard", "win32k_keyboard", "kernel_process", "wts", "wfp", "wfp_inbound", "journal"]);
+export const SOURCES = Object.freeze(["win32k_clipboard", "win32k_keyboard", "kernel_process", "wts", "wfp", "wfp_inbound", "journal",
+  "os_protection", "persistence", "windows_security", "system_monitor", "process_access", "file_activity", "process_execution"]);
 /** NetScope::ALL. */
 export const NET_SCOPES = Object.freeze(["lan", "internet"]);
 /** The journal schema this page reads (JOURNAL_SCHEMA); older records keep their shape. */
@@ -194,6 +203,7 @@ export const OBSERVATION_TYPES = Object.freeze([
   "clipboard_read", "clipboard_write", "windows_hook", "raw_input_registration", "key_state_polling",
   "network_attempt", "process_started", "process_seen", "process_exited", "session_changed", "source_state_changed",
   "coverage_gap", "self_test", "port_scan", "inbound_summary",
+  "security",
 ]);
 export const CLIPBOARD_WRITE_CLASSES = Object.freeze(["write", "render", "synthesized_by_read", "suspected_rewrite", "denied"]);
 export const SIGNATURE_STATES = Object.freeze(["unknown", "unsigned", "untrusted", "trusted"]);
@@ -403,6 +413,7 @@ export function capabilityOf(kind) {
     case "port_scan":
     case "inbound_summary": return "net";
     case "session_changed": return kind.remote ? "remote" : null;
+    case "security": return kind.event?.family === "persistence" ? "autorun" : null;
     default: return null;
   }
 }
@@ -439,6 +450,7 @@ export function subjectOf(kind) {
     case "process_started":
     case "process_seen":
     case "process_exited": return kind.process ?? null;
+    case "security": return kind.event?.process ?? null;
     default: return null;
   }
 }

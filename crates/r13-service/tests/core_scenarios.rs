@@ -57,6 +57,88 @@ fn boot() -> BootId {
     BootId(BOOT.to_string())
 }
 
+#[test]
+fn os_inspections_reject_stale_and_future_results_independently_of_heartbeat() {
+    use r13_model::{SecurityCheck, SecurityCheckState, SecurityStatus};
+    let mut lab = Lab::standard(Mode::Ask);
+    let status = |at, state| SecurityStatus {
+        updated_utc_ms: at,
+        checks: vec![SecurityCheck { id: "firewall".into(), state, value: None, reason: None }],
+    };
+    lab.input(Input::SecurityStatus { status: status(T0, SecurityCheckState::Enabled) });
+    lab.advance(1000);
+    lab.input(Input::SecurityStatus { status: status(T0 - 1, SecurityCheckState::Disabled) });
+    lab.input(Input::SecurityStatus { status: status(T0 + 60_000, SecurityCheckState::Disabled) });
+    let fx = lab.send(C1, &ClientMessage::GetStatus { request: 1, challenge: "inspect".into() });
+    let hb = last_heartbeat(&fx, C1);
+    assert_eq!(hb.os_security.updated_utc_ms, T0);
+    assert_eq!(hb.os_security.checks[0].state, SecurityCheckState::Enabled);
+    lab.input(Input::SecurityStatus { status: status(T0 + 1000, SecurityCheckState::Disabled) });
+    let fx = lab.send(C1, &ClientMessage::GetStatus { request: 2, challenge: "updated".into() });
+    assert_eq!(last_heartbeat(&fx, C1).os_security.checks[0].state, SecurityCheckState::Disabled);
+}
+
+#[test]
+fn completed_security_polls_prove_life_and_partial_reasons_can_recover() {
+    let mut lab = Lab::standard(Mode::Ask);
+    let source = SourceId::ProcessAccess;
+    lab.sensor(source, SensorSignal::Subscribed);
+    lab.sensor(source, SensorSignal::Partial { reason: "security.sampled".into() });
+    lab.sensor(source, SensorSignal::Alive);
+    let inspect = |lab: &mut Lab| {
+        let fx = lab.send(C1, &ClientMessage::GetStatus { request: 1, challenge: "source".into() });
+        last_heartbeat(&fx, C1).sources.into_iter().find(|row| row.source == source).unwrap()
+    };
+    let sampled = inspect(&mut lab);
+    assert_eq!((sampled.state, sampled.reason.as_str()), (SourceState::Partial, "security.sampled"));
+    assert_eq!(sampled.last_selftest_utc_ms, Some(T0));
+    let before = lab.records().len();
+    lab.sensor(source, SensorSignal::Partial { reason: "security.sampled".into() });
+    assert_eq!(lab.records().len(), before, "an unchanged limitation produces no health churn");
+    lab.sensor(source, SensorSignal::Partial { reason: "security.query_failed".into() });
+    assert_eq!(inspect(&mut lab).reason, "security.query_failed");
+    lab.sensor(source, SensorSignal::Partial { reason: String::new() });
+    assert_eq!(inspect(&mut lab).state, SourceState::Working);
+    lab.advance(200_000);
+    lab.tick();
+    assert_eq!(inspect(&mut lab).state, SourceState::Stale);
+}
+
+#[test]
+fn a_failed_security_append_does_not_consume_the_first_incident_notification() {
+    use r13_model::{SecurityEvent, SecurityEventKind, SecurityFlag, SecurityOrigin};
+    let mut lab = Lab::standard(Mode::Ask);
+    let mut event =
+        SecurityEvent::new(SecurityEventKind::ProtectionChanged, "defender_realtime", SecurityOrigin::RegistrySnapshot);
+    event.flags.push(SecurityFlag::Disabled);
+    lab.journal.lock().fail_appends = true;
+    lab.observe(SourceId::OsProtection, ObservationKind::Security { event: event.clone() });
+    lab.journal.lock().fail_appends = false;
+    lab.advance(1_000);
+    lab.tick();
+    lab.observe(SourceId::OsProtection, ObservationKind::Security { event: event.clone() });
+    lab.advance(1_000);
+    lab.observe(SourceId::OsProtection, ObservationKind::Security { event });
+    let findings: Vec<_> = lab
+        .records()
+        .into_iter()
+        .filter_map(|record| match record.body {
+            RecordBody::Observation {
+                observation: Observation { kind: ObservationKind::Security { event }, .. },
+                risk,
+                ..
+            } => Some((event, risk)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(findings.len(), 2);
+    assert!(findings[0].0.notify);
+    assert!(!findings[1].0.notify);
+    assert_eq!(findings[1].0.incident_count, 2);
+    assert_eq!(findings[0].0.incident_id, findings[1].0.incident_id);
+    assert_eq!(findings[0].1.as_ref().unwrap().level, RiskLevel::Suspicious);
+}
+
 fn filetime(utc_ms: i64) -> u64 {
     unix_ms_to_filetime(utc_ms)
 }
@@ -1946,6 +2028,7 @@ fn valid_messages() -> Vec<ClientMessage> {
                 capability: Some(Capability::Screen),
                 app: Some(AppKey("x".repeat(100_000))),
                 min_level: Some(RiskLevel::Suspicious),
+                ..Default::default()
             },
         },
         ClientMessage::GetEvents { request: 3, before_seq: Some(u64::MAX), limit: 0, filter: EventFilter::default() },

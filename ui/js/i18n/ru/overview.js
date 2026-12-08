@@ -48,7 +48,7 @@ export default {
   "overview.how.gaps": "{list}.",
   // a source narrowed by a setting (a quiet partial) is not «работает не так»: the others work «полностью»
   "overview.how.say.fully": "{noun} {verb} полностью",
-  "overview.how.narrowed": {"one":"Настройкой ограничен {n}: {list}.","few":"Настройкой ограничены {n}: {list}.","many":"Настройкой ограничены {n}: {list}."},
+  "overview.how.narrowed": {"one":"Ограничен охват у {n}: {list}.","few":"Ограничен охват у {n}: {list}.","many":"Ограничен охват у {n}: {list}."},
   "overview.how.item": "{source} — {state}",
   "overview.how.seg": "Источник {n}, {source}: {state}",
 

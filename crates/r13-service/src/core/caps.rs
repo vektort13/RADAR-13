@@ -63,9 +63,11 @@ pub fn capability_table(health: &[SourceHealth]) -> Vec<CapabilityStatus> {
                 Capability::Remote => {
                     (if up(SourceId::Wts) { Enforcement::Observe } else { Enforcement::None }, vec![SourceId::Wts])
                 }
-                Capability::Screen | Capability::Camera | Capability::Microphone | Capability::Autorun => {
-                    (Enforcement::None, Vec::new())
-                }
+                Capability::Autorun => (
+                    if up(SourceId::Persistence) { Enforcement::Observe } else { Enforcement::None },
+                    vec![SourceId::Persistence],
+                ),
+                Capability::Screen | Capability::Camera | Capability::Microphone => (Enforcement::None, Vec::new()),
             };
             CapabilityStatus { capability, enforcement, sources }
         })

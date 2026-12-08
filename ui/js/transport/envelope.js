@@ -11,6 +11,8 @@ import {
   PATH_CLASSES, PROMPT_CLOSED_REASONS, PROMPT_TIMINGS, RISK_LEVELS, RULE_SCOPES, SERVICE_COUNTERS, SIGNATURE_STATES, SOURCE_STATES,
 } from "../model.js";
 import { APP_CATEGORIES } from "../app-groups.js";
+import { SECURITY_CHECK_STATES, SECURITY_FAMILIES, SECURITY_FLAGS, SECURITY_KINDS, SECURITY_ORIGINS } from "../security.js";
+import { isMuteKey } from "../security-mutes.js";
 
 export const LINK_STATES = Object.freeze(["connecting", "connected", "no_service", "untrusted_service", "protocol_mismatch", "lost"]);
 export const FRESH_REASONS = Object.freeze(["ok", "no_heartbeat", "stale_heartbeat", "generation_changed", "challenge_failed", "disconnected"]);
@@ -22,7 +24,7 @@ export const SERVER_MESSAGE_TYPES = Object.freeze([
 export const PAGE_CLIENT_MESSAGE_TYPES = Object.freeze([
   "get_events", "get_apps", "get_rules", "get_sessions", "get_activity", "decide", "revoke_rule",
 ]);
-export const UI_ACTIONS = Object.freeze(["open_docs", "set_locale", "hide_window", "open_website", "set_sound", "preview_sound"]);
+export const UI_ACTIONS = Object.freeze(["open_docs", "set_locale", "hide_window", "open_website", "set_sound", "preview_sound", "open_windows_security", "mute_security", "unmute_security"]);
 
 const MAX_BUCKETS = MAX_ACTIVITY_BUCKETS;
 const MAX_LIST = 5000;
@@ -104,7 +106,31 @@ export function isHeartbeat(value) {
       && isUint(source.lost_events) && isString(source.reason, 128))
     && Array.isArray(value.capabilities) && value.capabilities.length <= 64
     && value.capabilities.every((entry) => isObject(entry) && isString(entry.capability, 32) && oneOf(ENFORCEMENTS, entry.enforcement)
-      && Array.isArray(entry.sources) && entry.sources.length <= 16 && entry.sources.every((source) => isString(source, 64)));
+      && Array.isArray(entry.sources) && entry.sources.length <= 16 && entry.sources.every((source) => isString(source, 64)))
+    && (value.os_security === undefined || isSecurityStatus(value.os_security));
+}
+
+export function isSecurityStatus(value) {
+  return isObject(value) && isTime(value.updated_utc_ms) && Array.isArray(value.checks) && value.checks.length <= 64
+    && new Set(value.checks.map((check) => check?.id)).size === value.checks.length
+    && value.checks.every((check) => isObject(check) && isString(check.id, 96) && check.id.length > 0
+      && oneOf(SECURITY_CHECK_STATES, check.state) && isStringOrNull(check.value, 2048) && isStringOrNull(check.reason, 128));
+}
+
+export function isSecurityEvent(value) {
+  return isObject(value) && Object.hasOwn(SECURITY_KINDS, value.kind) && value.family === SECURITY_KINDS[value.kind]
+    && (value.process === null || isProcessKey(value.process) && isU32(value.process.pid)) && isString(value.object, 2048)
+    && [value.before, value.after, value.related_image, value.user_sid].every((item) => isStringOrNull(item, 2048))
+    && (value.target_user_sid === undefined || isStringOrNull(value.target_user_sid, 2048))
+    && oneOf(SECURITY_ORIGINS, value.origin) && (value.event_id === null || isU32(value.event_id))
+    && (value.record_id === null || isDecimalString(value.record_id)) && isU32(value.count) && value.count >= 1
+    && Array.isArray(value.flags) && value.flags.length <= 32 && value.flags.every((flag) => oneOf(SECURITY_FLAGS, flag))
+    && new Set(value.flags).size === value.flags.length
+    && (value.incident_id === undefined || isStringOrNull(value.incident_id, 128))
+    && (value.incident_count === undefined || isU32(value.incident_count) && value.incident_count >= 1)
+    && (value.incident_escalated === undefined || isBool(value.incident_escalated))
+    && (value.notify === undefined || isBool(value.notify))
+    && (value.reported_utc_ms === undefined || value.reported_utc_ms === null || isTime(value.reported_utc_ms) && Number.isSafeInteger(value.reported_utc_ms));
 }
 
 /**
@@ -142,6 +168,7 @@ function isObservationBody(body) {
   return isObject(observation) && isObject(observation.at) && isTime(observation.at.utc_ms)
     && isString(observation.source, 64) && isString(observation.evidence, 32)
     && isObject(observation.kind) && isString(observation.kind.type, 64)
+    && (observation.kind.type !== "security" || isSecurityEvent(observation.kind.event))
     && (body.app === null || isAppIdentity(body.app))
     && (body.risk === null || isRiskSummary(body.risk))
     && (body.verdict === null || (isObject(body.verdict) && oneOf(DECISIONS, body.verdict.decision)
@@ -275,6 +302,14 @@ export function checkHostEnvelope(raw) {
       return isString(raw.host_version, 64) && (raw.locale === null || raw.locale === "ru" || raw.locale === "en")
         && isBool(raw.dev_mode) && isBool(raw.capture_excluded)
         && (raw.sound_enabled === undefined || isBool(raw.sound_enabled)) ? ok(raw) : fail("malformed hello");
+    case "security_mutes":
+      return Array.isArray(raw.items) && raw.items.length <= 256 && raw.items.every((item) => isObject(item)
+        && Object.hasOwn(SECURITY_KINDS, item.kind) && typeof item.sha256 === "string" && /^[0-9a-f]{64}$/i.test(item.sha256)
+        && isString(item.path, 4096) && item.path.length > 0 && isTime(item.expires_utc_ms) && Number.isSafeInteger(item.expires_utc_ms)
+        && (item.key === undefined || isMuteKey(item.key) && item.key.toLowerCase().startsWith(`${item.kind}:${item.sha256.toLowerCase()}:`)))
+        && new Set(raw.items.map((item) => `${item.kind}:${item.sha256.toLowerCase()}:${item.path.toLowerCase()}`)).size === raw.items.length
+        && (raw.error === undefined || raw.error === null || oneOf(["save_failed", "not_available", "stale", "unverified_record"], raw.error))
+        ? ok(raw) : fail("malformed security notification exceptions");
     case "link":
       // The state is what matters; an over-long detail is cut, never a reason to lose «untrusted_service».
       if (!oneOf(LINK_STATES, raw.state) || !(raw.detail === null || typeof raw.detail === "string")) return fail("malformed link");
@@ -310,10 +345,14 @@ export function checkPageClientMessage(message) {
   switch (message.type) {
     case "get_events":
       if (!(message.before_seq === null || isUint(message.before_seq)) || !isUint(message.limit)) return fail("get_events: bad values");
-      if (!isObject(message.filter) || !sameKeys(message.filter, ["capability", "app", "min_level"])) return fail("get_events: filter fields");
+      if (!isObject(message.filter) || !sameKeys(message.filter, ["capability", "app", "min_level",
+        ...(message.filter.security_family !== undefined ? ["security_family"] : []),
+        ...(message.filter.security_only !== undefined ? ["security_only"] : [])])) return fail("get_events: filter fields");
       if (!(message.filter.capability === null || oneOf(CAPABILITIES, message.filter.capability))
         || !isStringOrNull(message.filter.app, 4096)
-        || !(message.filter.min_level === null || oneOf(RISK_LEVELS, message.filter.min_level))) return fail("get_events: filter values");
+        || !(message.filter.min_level === null || oneOf(RISK_LEVELS, message.filter.min_level))
+        || !(message.filter.security_family === undefined || message.filter.security_family === null || oneOf(SECURITY_FAMILIES, message.filter.security_family))
+        || !(message.filter.security_only === undefined || isBool(message.filter.security_only))) return fail("get_events: filter values");
       return ok(message);
     case "get_activity":
       // The service refuses (invalid_request) anything but whole minutes from a minute, at most a day of buckets.

@@ -3,7 +3,7 @@ title: "Сообщения канала: справочник протокола
 nav: "Сообщения канала"
 order: 2
 summary: Сообщения протокола версии 1 между окном и службой: поля, границы, коды отказа и правила подключения к каналам.
-updated: 2026-12-07
+updated: 2026-12-08
 
 ---
 
@@ -1463,6 +1463,8 @@ updated: 2026-12-07
 | `capability` | строка или `null` | Только наблюдения об этой [возможности](#t-enums) |
 | `app` | строка или `null` | Только наблюдения об этой программе: ключ программы, как в `AppIdentity.key` |
 | `min_level` | строка или `null` | Только наблюдения с уровнем внимания не ниже этого: `info`, `attention`, `suspicious`. Запись без оценки считается `info` |
+| `security_only` | логическое | Только структурированные события безопасности; по умолчанию `false` |
+| `security_family` | строка или `null` | Семейство безопасности: `protection`, `persistence`, `access`, `driver`, `credentials`, `execution`, `ransomware` |
 
 Фильтр хотя бы с одним условием пропускает только записи-наблюдения.
 
@@ -1498,10 +1500,25 @@ updated: 2026-12-07
 | `mode` | строка | Режим: `learning`, `ask` или `strict` |
 | `sources` | массив | Состояние источников ([`SourceHealth`](#t-source-health)) |
 | `capabilities` | массив | Что программа может сделать с каждой возможностью ([`CapabilityStatus`](#t-capability-status)) |
+| `os_security` | объект, необязательное поле | Последняя завершённая проверка защит Windows: `updated_utc_ms` и массив `checks` |
 
 Свежесть проверяется по трём независимым значениям: поколение меняется при каждом запуске службы, счётчик растёт
 на единицу с каждым сердцебиением, ответ `status` возвращает одноразовый вызов. Как окно ведёт эту проверку,
 описано на странице [«Свежесть»](../algorithms/freshness.md). Пример — в сообщении [`heartbeat`](#heartbeat).
+
+### Проверки Windows {#t-os-security}
+
+Каждая запись `os_security.checks` содержит `id`, `state`, `value` и `reason`.
+Состояние — `enabled`, `disabled`, `unknown` или `not_applicable`; дополнительные `value` и `reason`
+могут быть `null`. Время самой проверки передаётся отдельно от времени сердцебиения.
+Окно считает результат устаревшим через 90 секунд, даже если соединение со службой остаётся свежим.
+
+Структурированное наблюдение `kind.type = "security"` содержит объект `event`: семейство `family`,
+вид `kind`, источник `origin`, объект изменения `object`, признаки `flags`, количество `count` и
+доступные поля `before`, `after`, `related_image`, `user_sid`, `target_user_sid`, `event_id`, `record_id`,
+`reported_utc_ms`, `process`. `incident_id`, `incident_count`, `incident_escalated` связывают записи,
+а `notify` обозначает новое подозрение или повышение уровня. Признак `requested` отличает команду
+вмешательства в восстановление от подтверждённого изменения. Оригинальные аргументы и содержимое файлов не сохраняются.
 
 ### `SourceHealth` {#t-source-health}
 
@@ -1802,7 +1819,7 @@ updated: 2026-12-07
 | Что | Значения в JSON | Смысл |
 |---|---|---|
 | Возможность | `net`, `clip.read`, `clip.write`, `screen`, `kbd.hook`, `kbd.poll`, `kbd.raw`, `remote`, `cam`, `mic`, `autorun` | Сеть; чтение буфера; запись в буфер; захват экрана; клавиатурный хук; опрос состояния клавиш; регистрация на сырой ввод клавиатуры (Raw Input); удалённый доступ; камера; микрофон; автозапуск |
-| Источник | `win32k_clipboard`, `win32k_keyboard`, `kernel_process`, `wts`, `wfp`, `wfp_inbound`, `journal` | Семь источников, состояние каждого ведётся отдельно |
+| Источник | `win32k_clipboard`, `win32k_keyboard`, `kernel_process`, `wts`, `wfp`, `wfp_inbound`, `journal`, `os_protection`, `persistence`, `windows_security`, `system_monitor`, `process_access`, `file_activity`, `process_execution` | Четырнадцать источников, состояние каждого ведётся отдельно |
 | Состояние источника | `working`, `partial`, `stale`, `unavailable`, `integrity_unverified` | — |
 | Что программа может сделать | `none`, `observe`, `warn`, `restrict_after`, `prevent_before` | Не наблюдает; наблюдает; сообщает после действия; может ограничить после действия; предотвращает заранее |
 | Решение правила | `ask`, `allow`, `deny` | Спросить; разрешить; запретить |

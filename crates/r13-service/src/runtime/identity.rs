@@ -83,8 +83,8 @@
 //! fingerprint is read through one handle held without write/delete sharing
 //! throughout the cache lookup and identity inspection. Both that handle
 //! and the current name are checked again before reuse/insertion. A changed
-//! file, an existing writer, an unsupported metadata query or an open error
-//! bypasses the cache; no path/size/time-only key is used. At most
+//! file is inspected again. An existing writer, an unsupported fingerprint
+//! query or an open error yields a path-only identity; no path/size/time-only key is used. At most
 //! [`MAX_IDENTITY_CACHE`] = 4 096 entries; the oldest insertion is evicted
 //! first. The hash is capped at
 //! `r13_winsec::file::DEFAULT_MAX_HASH_BYTES` (512 MiB): a larger file has
@@ -94,6 +94,10 @@
 //! is restored or change timestamps coincide. Cached signature and version
 //! data are reused only for matching content. A missing/capped digest bypasses
 //! the cache. The file may change again after the guard is dropped.
+//!
+//! File inspection accepts fixed local drive paths only. Directory ancestors
+//! and the leaf file stay held without delete sharing throughout inspection;
+//! reparse points and files that cannot be held safely retain a path-only identity.
 //!
 //! # Limits
 //!
@@ -209,7 +213,12 @@ impl IdentityCache {
     /// `identify` on a miss.
     pub fn identify_with(&self, path: &str, identify: impl FnOnce(&str) -> AppIdentity) -> AppIdentity {
         let file_path = std::path::Path::new(path);
-        let Ok(mut guard) = FileIdentityGuard::open(file_path) else { return identify(path) };
+        let Ok(_parents) = super::defense::local_guard(file_path) else {
+            return AppIdentity::from_path_only(path, r13_model::PathClass::Unknown);
+        };
+        let Ok(mut guard) = FileIdentityGuard::open(file_path) else {
+            return AppIdentity::from_path_only(path, r13_model::PathClass::Unknown);
+        };
         let Ok(fingerprint) = guard.fingerprint() else { return identify(path) };
         let Ok(Some(content_sha256)) = guard.content_sha256(r13_winsec::file::DEFAULT_MAX_HASH_BYTES) else {
             return identify(path);
@@ -408,6 +417,8 @@ pub fn win32_image(image: &str) -> Option<String> {
 
 /// Whole days since the later of the creation and last write times of `path`.
 pub fn file_age_days(path: &str, now: SystemTime) -> Option<u32> {
+    let _parents = super::defense::local_guard(std::path::Path::new(path)).ok()?;
+    let _file = FileIdentityGuard::open(std::path::Path::new(path)).ok()?;
     let metadata = std::fs::metadata(path).ok()?;
     let newest = match (metadata.created().ok(), metadata.modified().ok()) {
         (Some(created), Some(modified)) => created.max(modified),
@@ -870,9 +881,55 @@ mod tests {
         assert_eq!(calls.get(), 1, "the second lookup was a hit");
         assert_eq!(cache.len(), 1);
         let missing = cache.identify_with(r"C:\does\not\exist\x.exe", identify);
-        assert_eq!(calls.get(), 2, "a file without metadata is not cached");
+        assert_eq!(calls.get(), 1, "an unsafe or unavailable file never reaches the inspector");
         assert_eq!(missing.path, r"C:\does\not\exist\x.exe");
         assert_eq!(cache.len(), 1);
+    }
+
+    #[test]
+    fn nonlocal_and_device_paths_never_reach_file_inspection() {
+        let cache = IdentityCache::new();
+        for path in [
+            r"\\server\share\payload.exe",
+            r"\\?\UNC\server\share\payload.exe",
+            r"\Device\Mup\server\share\payload.exe",
+            r"\\.\pipe\radar13-untrusted",
+            r"\\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy1\payload.exe",
+            r"C:relative.exe",
+            r"C:\payload.exe:stream",
+            "C:\\payload.exe\0ignored",
+            r"C:\folder\..\payload.exe",
+        ] {
+            let identity = cache.identify_with(path, |_| panic!("a rejected path reached file inspection: {path}"));
+            assert_eq!(identity.path, path);
+            assert_eq!(identity.sha256, None);
+            assert_eq!(identity.signature, r13_model::SignatureState::Unknown);
+            assert_eq!(file_age_days(path, SystemTime::now()), None);
+        }
+        assert!(cache.is_empty());
+    }
+
+    #[test]
+    fn identity_inspection_holds_ancestors_and_the_leaf_against_redirection() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/identity-guard-tests");
+        std::fs::create_dir_all(&root).unwrap();
+        let root = root.canonicalize().unwrap();
+        let directory = root.join(r13_winsec::random::nonce_hex(8).unwrap());
+        std::fs::create_dir(&directory).unwrap();
+        let path = directory.join("payload.exe");
+        std::fs::write(&path, b"original").unwrap();
+        let moved = directory.with_extension("moved");
+        let cache = IdentityCache::new();
+        let inspected = std::cell::Cell::new(false);
+        cache.identify_with(&path.to_string_lossy(), |name| {
+            inspected.set(true);
+            assert!(std::fs::rename(&directory, &moved).is_err(), "the ancestor cannot become a reparse redirect");
+            assert!(std::fs::remove_file(&path).is_err(), "the leaf cannot become a reparse redirect");
+            AppIdentity::from_path_only(name, PathClass::Other)
+        });
+        assert!(inspected.get(), "the local regular file was inspected while guards were held");
+        std::fs::remove_file(&path).unwrap();
+        std::fs::remove_dir(&directory).unwrap();
     }
 
     struct CacheTestFile(std::path::PathBuf);
@@ -995,20 +1052,17 @@ mod tests {
     }
 
     #[test]
-    fn an_existing_writer_bypasses_cache_reuse_and_insertion() {
+    fn an_existing_writer_does_not_reach_file_inspection_or_cache_reuse() {
         let file = CacheTestFile::new("writer", b"original");
         let path = file.path();
         let cache = IdentityCache::new();
         cache.identify_with(&path, cache_test_identity);
         let writer = std::fs::File::options().write(true).open(&file.0).unwrap();
-        let calls = std::cell::Cell::new(0);
         for _ in 0..2 {
-            cache.identify_with(&path, |path| {
-                calls.set(calls.get() + 1);
-                cache_test_identity(path)
-            });
+            let identity = cache.identify_with(&path, |_| panic!("an unstable leaf reached the inspector"));
+            assert_eq!(identity.sha256, None);
+            assert_eq!(identity.signature, r13_model::SignatureState::Unknown);
         }
-        assert_eq!(calls.get(), 2, "a file that cannot be held stable is freshly inspected every time");
         assert_eq!(cache.len(), 1, "no unverifiable entries were inserted");
         drop(writer);
     }
@@ -1138,6 +1192,20 @@ mod tests {
         let exe = std::env::current_exe().expect("test binary path");
         let drive = exe.to_string_lossy().to_string();
         assert_eq!(win32_image(&drive), Some(drive.clone()));
+    }
+
+    #[test]
+    fn a_filtering_platform_device_image_is_translated_before_local_inspection() {
+        let path = std::env::current_exe().unwrap().to_string_lossy().to_string();
+        let map = r13_winsec::file::DeviceMap::from_system().unwrap();
+        let device = map.device_of(&path[..2]).expect("test binary has a drive mapping");
+        let nt_path = format!("{device}{}", &path[2..]);
+        let found =
+            resolve(&IdentityQuery::Image(nt_path), &IdentityCache::new(), &ServiceMap::default(), &ImageBook::new())
+                .expect("the local NT image resolves");
+        assert_eq!(found.app.path.to_lowercase(), path.to_lowercase());
+        assert!(found.app.sha256.is_some());
+        assert!(found.file_age_days.is_some());
     }
 
     #[test]

@@ -29,7 +29,7 @@
 
 /** @typedef {"quiet"|"problem"} PartialKind */
 
-const QUIET = ["wfp.scan_events_off"];
+const QUIET = ["wfp.scan_events_off", "security.sampled", "security.sysmon_unavailable"];
 
 const PROBLEM = [
   "ok", "not_subscribed", "not_implemented", "stopped", "failed", "events_lost", "selftest.overdue", "selftest.failed",
@@ -53,6 +53,8 @@ const PROBLEM = [
   "link.refused", "link.ui_backlog", "link.undecodable_frames",
   "pipe.access_denied", "pipe.bad_frame", "pipe.busy", "pipe.closed", "pipe.connect_failed", "pipe.not_a_pipe",
   "pipe.not_found", "pipe.read_failed", "pipe.server_identity", "pipe.server_unverifiable", "pipe.write_failed",
+  "security.log_unavailable", "security.audit_unavailable", "security.partial", "security.query_failed", "security.watch_overflow",
+  "security.access_denied", "security.not_available", "security.capacity",
 ];
 
 /** Every reason code of the vocabulary to the kind of partial state it makes. */

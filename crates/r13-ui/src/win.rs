@@ -23,9 +23,9 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForSystem, GetDpiForWindow};
 use windows::Win32::UI::Shell::{
-    FOLDERID_LocalAppData, KF_FLAG_DEFAULT, NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE,
-    NIM_MODIFY, NIM_SETVERSION, NOTIFYICON_VERSION_4, NOTIFYICONDATAW, SHCreateStreamOnFileEx, SHGetKnownFolderPath,
-    Shell_NotifyIconW, ShellExecuteW,
+    FOLDERID_LocalAppData, KF_FLAG_DEFAULT, NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIIF_NOSOUND,
+    NIIF_WARNING, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION, NOTIFYICON_VERSION_4, NOTIFYICONDATAW,
+    SHCreateStreamOnFileEx, SHGetKnownFolderPath, Shell_NotifyIconW, ShellExecuteW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     ASFW_ANY, AllowSetForegroundWindow, AppendMenuW, CS_HREDRAW, CS_VREDRAW, CreateIconIndirect, CreatePopupMenu,
@@ -252,6 +252,22 @@ pub fn open_website(owner: Option<HWND>, website: Website) -> bool {
     result.0 as usize > 32
 }
 
+/// Opens a fixed Windows settings URI; the page supplies no path or arguments.
+pub fn open_windows_security(owner: Option<HWND>) -> bool {
+    // SAFETY: all strings are static, there are no parameters from the WebView.
+    let result = unsafe {
+        ShellExecuteW(
+            owner,
+            w!("open"),
+            w!("ms-settings:windowsdefender"),
+            PCWSTR::null(),
+            PCWSTR::null(),
+            SW_SHOWNORMAL,
+        )
+    };
+    result.0 as isize > 32
+}
+
 /// A file stream for the self-check PNG (created or truncated).
 pub fn png_stream(path: &Path) -> windows::core::Result<IStream> {
     let file = HSTRING::from(path.as_os_str());
@@ -368,6 +384,32 @@ impl Tray {
 
     pub fn is_added(&self) -> bool {
         self.added
+    }
+
+    /// A read-only finding notification; Windows owns display timing and dismissal.
+    pub fn finding(&self, title: &str, text: &str) -> bool {
+        if !self.added {
+            return false;
+        }
+        fn copy<const N: usize>(out: &mut [u16; N], text: &str) {
+            let mut at = 0;
+            for ch in text.chars().filter(|c| !c.is_control()) {
+                let mut units = [0; 2];
+                let encoded = ch.encode_utf16(&mut units);
+                if at + encoded.len() >= N {
+                    break;
+                }
+                out[at..at + encoded.len()].copy_from_slice(encoded);
+                at += encoded.len();
+            }
+        }
+        let mut data = self.data(None);
+        data.uFlags = NIF_INFO;
+        data.dwInfoFlags = NIIF_WARNING | NIIF_NOSOUND;
+        copy(&mut data.szInfoTitle, title);
+        copy(&mut data.szInfo, text);
+        // SAFETY: initialized fixed-size notification buffers and this host's icon.
+        unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) }.as_bool()
     }
 
     pub fn remove(&mut self) {

@@ -58,6 +58,8 @@ jobs:
         run: npm run ui:history
       - name: Activity graph and question queue
         run: npm run ui:overview
+      - name: Windows security events and notification exceptions
+        run: npm run ui:security
       - name: Documentation
         run: npm run docs:check
       - name: Publication inventory

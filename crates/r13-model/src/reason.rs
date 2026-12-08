@@ -197,6 +197,27 @@ pub const PIPE_SERVER_UNVERIFIABLE: &str = "pipe.server_unverifiable";
 /// A write to the pipe failed or timed out.
 pub const PIPE_WRITE_FAILED: &str = "pipe.write_failed";
 
+/// The source samples existing state rather than observing every operation.
+pub const SECURITY_SAMPLED: &str = "security.sampled";
+/// Some OS security data sources or audit categories are unavailable.
+pub const SECURITY_PARTIAL: &str = "security.partial";
+/// A Windows event log cannot be read.
+pub const SECURITY_LOG_UNAVAILABLE: &str = "security.log_unavailable";
+/// Required audit categories are not enabled.
+pub const SECURITY_AUDIT_UNAVAILABLE: &str = "security.audit_unavailable";
+/// The optional Sysmon source is not installed or enabled.
+pub const SECURITY_SYSMON_UNAVAILABLE: &str = "security.sysmon_unavailable";
+/// An OS safeguard query failed.
+pub const SECURITY_QUERY_FAILED: &str = "security.query_failed";
+/// Directory notifications overflowed; some file changes were lost.
+pub const SECURITY_WATCH_OVERFLOW: &str = "security.watch_overflow";
+/// The operating system denied a security inspection.
+pub const SECURITY_ACCESS_DENIED: &str = "security.access_denied";
+/// A protection facility is not available on this configuration.
+pub const SECURITY_NOT_AVAILABLE: &str = "security.not_available";
+/// A security collector reached its bounded capacity.
+pub const SECURITY_CAPACITY: &str = "security.capacity";
+
 /// Every code above.
 pub const ALL: &[&str] = &[
     OK,
@@ -287,6 +308,16 @@ pub const ALL: &[&str] = &[
     PIPE_SERVER_IDENTITY,
     PIPE_SERVER_UNVERIFIABLE,
     PIPE_WRITE_FAILED,
+    SECURITY_SAMPLED,
+    SECURITY_PARTIAL,
+    SECURITY_LOG_UNAVAILABLE,
+    SECURITY_AUDIT_UNAVAILABLE,
+    SECURITY_SYSMON_UNAVAILABLE,
+    SECURITY_QUERY_FAILED,
+    SECURITY_WATCH_OVERFLOW,
+    SECURITY_ACCESS_DENIED,
+    SECURITY_NOT_AVAILABLE,
+    SECURITY_CAPACITY,
 ];
 
 #[cfg(test)]

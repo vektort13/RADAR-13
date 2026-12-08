@@ -1,10 +1,13 @@
-import { h, s, renderIfChanged, mount } from "../dom.js";
+import { extText, h, s, renderIfChanged, mount } from "../dom.js";
 import { DEFAULT_PREFERENCES, preferences, savePreferences } from "../preferences.js";
 import { UI_VERSION } from "../transport/index.js";
 import { icon } from "../components/marks.js";
 import { segmented } from "../components/segmented.js";
 import { languageSwitch } from "../components/language.js";
 import { enterView } from "../motion.js";
+import { activeMutes, createMuteRequests } from "../security-mutes.js";
+import { fileNameOf, fmtMoment } from "../format.js";
+import { toast } from "../components/toast.js";
 
 function radar(t, clicks, onClick) {
   const mode = Math.floor(clicks / 13) % 3;
@@ -31,14 +34,21 @@ export function createView(container, app) {
   let tab = "appearance";
   let clicks = 0;
   let last;
+  let mutesOpen = false;
+  const muteRequests = createMuteRequests({ client: app.client, onResult: (result) => {
+    if (last) toast(last.t(`security.mute.${result}`), { state: ["saved", "removed"].includes(result) ? "live" : result === "unconfirmed" ? "unknown" : "problem" });
+    if (result === "removed") queueMicrotask(() => host.querySelector('[data-focus-key="security-mutes"]')?.focus());
+  } });
   function update(ctx) {
     last = ctx;
     const { t } = ctx;
+    muteRequests.update(ctx.state, ctx.nowUtcMs);
+    const mutes = activeMutes(ctx.state, ctx.nowUtcMs);
     const prefs = preferences();
     const soundEnabled = ctx.state?.host?.soundEnabled;
     const soundSupported = ctx.state?.transport?.kind === "bridge" && typeof soundEnabled === "boolean";
     const soundState = soundSupported ? String(soundEnabled) : ctx.state?.transport?.kind !== "bridge" ? "desktop" : ctx.state?.host ? "unavailable" : "loading";
-    renderIfChanged(host, `${t.locale}|${tab}|${JSON.stringify(prefs)}|${soundState}|${clicks}`, () => {
+    renderIfChanged(host, `${t.locale}|${tab}|${JSON.stringify(prefs)}|${soundState}|${clicks}|${ctx.state.securityMutesRevision}|${mutes.length}|${!!muteRequests.pending}`, () => {
       const row = (key, control) => h("div", { class: "settings-row" }, h("span", { class: "settings-row__label" }, t(`settings.${key}`)), control);
       const check = (name, key) => h("label", { class: "settings-row settings-toggle" },
         h("span", { class: "settings-row__label" }, t(`settings.${key}`)),
@@ -68,7 +78,21 @@ export function createView(container, app) {
         check("clock", "clock"), check("motion", "motion"));
       else if (tab === "notifications") content = h("section", { class: "settings-card", "aria-label": t("settings.notifications") },
         soundSupported ? sound() : h("p", { class: "settings-note", role: "status" }, icon("info", { size: 16 }),
-          t(`settings.sound.${soundState}`)));
+          t(`settings.sound.${soundState}`)),
+        h("details", { class: "security-mutes", open: mutesOpen, on: { toggle: (event) => { mutesOpen = event.currentTarget.open; } } },
+          h("summary", { dataset: { focusKey: "security-mutes" } }, t("security.mute.title"), ` · ${mutes.length}`),
+          h("div", { class: "security-mutes__body" }, h("p", { class: "security-mutes__note" }, t("security.mute.note")),
+            ctx.state.securityMutes === null || ctx.state.securityMutesError === "not_available"
+              ? h("p", { class: "security-mutes__note" }, t("security.mute.not_available"))
+              : mutes.length === 0 ? h("p", { class: "security-mutes__note" }, t("security.mute.empty"))
+                : h("ul", { class: "security-mutes__list" }, mutes.map((item) => h("li", null,
+                  h("div", { class: "security-mutes__file" }, extText(fileNameOf(item.path), { t, max: 56 }),
+                    h("small", { title: item.path }, t(`security.kind.${item.kind}`)),
+                    h("small", { class: "tok" }, `${item.sha256.slice(0, 12)}… · ${fmtMoment(item.expires_utc_ms, ctx.nowUtcMs)}`)),
+                  h("button", { type: "button", class: "btn btn--quiet btn--sm", disabled: !!muteRequests.pending,
+                    dataset: { focusKey: `security-unmute:${item.kind}:${item.sha256}:${item.path}` }, on: { click: (event) => {
+                      if (muteRequests.remove(item, ctx.state)) event.currentTarget.disabled = true;
+                    } } }, t("security.mute.remove"))))))));
       else if (tab === "advanced") content = h("section", { class: "settings-card", "aria-label": t("settings.advanced") },
         check("hashes", "hashes"),
         row("period", segmented({ label: t("settings.period"), value: String(prefs.graphMinutes), focusKey: "settings-period", options: [15, 30, 60].map((n) => ({ value: String(n), label: t("overview.act.window", { minutes: n }) })), onChange: (value) => savePreferences({ graphMinutes: Number(value) }) })),

@@ -254,6 +254,7 @@ fn with_subject(mut obs: Observation, key: ProcessKey) -> Observation {
         | ObservationKind::ProcessSeen { process, .. }
         | ObservationKind::ProcessExited { process, .. } => *process = key,
         ObservationKind::NetworkAttempt { process, .. } => *process = Some(key),
+        ObservationKind::Security { event } => event.process = Some(key),
         ObservationKind::SessionChanged { .. }
         | ObservationKind::SourceStateChanged { .. }
         | ObservationKind::CoverageGap { .. }
@@ -284,6 +285,31 @@ fn flood_key(kind: &ObservationKind) -> Option<ProcessKey> {
 impl Core {
     pub(super) fn on_sensor(&mut self, source: SourceId, signal: SensorSignal, now: Timestamp, fx: &mut Vec<Effect>) {
         match signal {
+            SensorSignal::Alive => {
+                let mut events = self.monitor.on_event(source, now);
+                events.extend(self.monitor.on_selftest(source, true, now));
+                self.apply_health(events, now, fx);
+            }
+            SensorSignal::Partial { reason } => {
+                let next = (!reason.is_empty()).then(|| {
+                    let code = reason.split([' ', ':']).next().unwrap_or_default();
+                    if r13_model::reason::ALL.contains(&code) { code } else { "security.partial" }.to_string()
+                });
+                if self.security_partial.get(&source) == next.as_ref() {
+                    return;
+                }
+                if let Some(previous) = self.security_partial.remove(&source)
+                    && let Ok(events) = self.monitor.set_partial_flag(source, &previous, false, now)
+                {
+                    self.apply_health(events, now, fx);
+                }
+                if let Some(code) = next
+                    && let Ok(events) = self.monitor.set_partial_flag(source, &code, true, now)
+                {
+                    self.apply_health(events, now, fx);
+                    self.security_partial.insert(source, code);
+                }
+            }
             SensorSignal::Subscribed => {
                 let events = self.monitor.on_subscribed(source, now);
                 self.apply_health(events, now, fx);
@@ -598,7 +624,8 @@ impl Core {
             },
             Some(weak) => Need::Query(IdentityQuery::Process(weak)),
             None => match &obs.kind {
-                ObservationKind::NetworkAttempt { image: Some(image), .. } => {
+                ObservationKind::NetworkAttempt { image: Some(image), .. }
+                | ObservationKind::Security { event: r13_model::SecurityEvent { related_image: Some(image), .. } } => {
                     let lower = image.to_lowercase();
                     match self.pending.image(&lower, now.mono_ns) {
                         Some(resolution) => Need::ready(Known {
@@ -791,7 +818,7 @@ impl Core {
     /// module), and an act without a capability that the flood limiter
     /// drops here (the `flood` module, rule 2), return `true`: nothing is to
     /// be undone for them.
-    pub(super) fn commit(&mut self, obs: Observation, known: Known, now: Timestamp, fx: &mut Vec<Effect>) -> bool {
+    pub(super) fn commit(&mut self, mut obs: Observation, known: Known, now: Timestamp, fx: &mut Vec<Effect>) -> bool {
         // A repeat of a hook that cannot see keystrokes is counted, not journaled.
         let fold_key = hooks::fold_key(&obs.kind);
         if let Some(key) = &fold_key {
@@ -849,20 +876,27 @@ impl Core {
             }
             Some(delta)
         };
-        let risk = match (&known.app, &applied) {
-            (Some(app), Some(delta)) => delta.app.as_ref().and_then(|_| {
-                assess(&RiskInput { app, kind: &obs.kind, context: known.context, history: delta.history() })
-            }),
-            (Some(app), None) => assess(&RiskInput {
-                app,
-                kind: &obs.kind,
-                context: known.context,
-                history: HistoryView { same_capability_last_hour: 0, patterns: &[] },
-            }),
-            // Without an application only inbound findings are scored, by
-            // their kind alone: a `lan` scan `suspicious`, an `internet` scan
-            // and a minute summary `info`; every other kind gets no summary.
-            (None, _) => assess_inbound(&obs.kind),
+        let security_before = matches!(obs.kind, ObservationKind::Security { .. }).then(|| self.security.clone());
+        let risk = if let ObservationKind::Security { event } = &mut obs.kind {
+            let assessment = self.security.observe(event, known.app.as_ref(), obs.at.utc_ms);
+            event.notify = assessment.notify && (0..=120_000).contains(&now.utc_ms.saturating_sub(obs.at.utc_ms));
+            Some(assessment.risk)
+        } else {
+            match (&known.app, &applied) {
+                (Some(app), Some(delta)) => delta.app.as_ref().and_then(|_| {
+                    assess(&RiskInput { app, kind: &obs.kind, context: known.context, history: delta.history() })
+                }),
+                (Some(app), None) => assess(&RiskInput {
+                    app,
+                    kind: &obs.kind,
+                    context: known.context,
+                    history: HistoryView { same_capability_last_hour: 0, patterns: &[] },
+                }),
+                // Without an application only inbound findings are scored, by
+                // their kind alone: a `lan` scan `suspicious`, an `internet` scan
+                // and a minute summary `info`; every other kind gets no summary.
+                (None, _) => assess_inbound(&obs.kind),
+            }
         };
         let mut verdict = verdict;
         let mut plan = self.plan_prompt(&obs, &known, verdict.as_ref(), risk.as_ref(), &table, now);
@@ -892,6 +926,9 @@ impl Core {
         });
         let body = RecordBody::Observation { observation: obs, app: known.app, session, verdict, risk: risk.clone() };
         let Some((record, scope)) = self.journal(body, now, fx) else {
+            if let Some(previous) = security_before {
+                self.security = previous;
+            }
             if applied.is_some() {
                 self.rebuild_dossier();
             }

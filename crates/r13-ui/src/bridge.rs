@@ -278,6 +278,12 @@ pub enum UiAction {
     OpenDocs(Option<String>),
     /// Open a fixed developer website in the default browser.
     OpenWebsite(Website),
+    /// Open the fixed Windows Security settings page.
+    OpenWindowsSecurity,
+    /// Silence notifications for the exact verified actor of a cached record.
+    MuteSecurity(u64),
+    /// Remove one host-owned notification exception.
+    UnmuteSecurity(String),
     /// Remember the interface language.
     SetLocale(Locale),
     /// Remember whether threat alerts make a sound; muting stops playback.
@@ -429,6 +435,19 @@ fn parse_ui(action: Option<&Value>, value: Option<&Value>) -> PageEnvelope {
         },
         Some("open_website") => match value.as_str().and_then(Website::parse) {
             Some(website) => PageEnvelope::Ui(UiAction::OpenWebsite(website)),
+            None => PageEnvelope::Ignored(Ignored::Malformed),
+        },
+        Some("open_windows_security") if value.is_null() => PageEnvelope::Ui(UiAction::OpenWindowsSecurity),
+        Some("open_windows_security") => PageEnvelope::Ignored(Ignored::Malformed),
+        Some("mute_security") => match value.as_u64().filter(|seq| (1..=MAX_SAFE_JSON_INT).contains(seq)) {
+            Some(seq) => PageEnvelope::Ui(UiAction::MuteSecurity(seq)),
+            None => PageEnvelope::Ignored(Ignored::Malformed),
+        },
+        Some("unmute_security") => match value
+            .as_str()
+            .filter(|key| !key.is_empty() && key.len() <= 4096 && !key.chars().any(char::is_control))
+        {
+            Some(key) => PageEnvelope::Ui(UiAction::UnmuteSecurity(key.to_owned())),
             None => PageEnvelope::Ignored(Ignored::Malformed),
         },
         Some("set_locale") => match value.as_str().and_then(Locale::parse) {
@@ -720,6 +739,81 @@ mod tests {
             assert_eq!(parse_page_message(&message.to_string()), PageEnvelope::Ui(UiAction::OpenWebsite(website)));
             assert_eq!(website.url(), url);
         }
+    }
+
+    #[test]
+    fn windows_security_action_accepts_only_null_and_never_a_page_supplied_uri() {
+        for message in [
+            r#"{"t":"ui","action":"open_windows_security","value":null}"#,
+            r#"{"t":"ui","action":"open_windows_security"}"#,
+        ] {
+            assert_eq!(parse_page_message(message), PageEnvelope::Ui(UiAction::OpenWindowsSecurity));
+        }
+        for value in [
+            serde_json::json!("ms-settings:windowsdefender"),
+            serde_json::json!("windowsdefender:"),
+            serde_json::json!("ms-settings:privacy"),
+            serde_json::json!("C:\\Windows\\notepad.exe"),
+            serde_json::json!("https://example.invalid/"),
+            serde_json::json!({"uri":"ms-settings:windowsdefender"}),
+            serde_json::json!(false),
+            serde_json::json!(0),
+            serde_json::json!([]),
+        ] {
+            let message = serde_json::json!({"t":"ui","action":"open_windows_security","value":value});
+            assert_eq!(parse_page_message(&message.to_string()), PageEnvelope::Ignored(Ignored::Malformed));
+        }
+    }
+
+    #[test]
+    fn security_exception_actions_accept_only_a_bounded_sequence_or_removal_key() {
+        for seq in [1, MAX_SAFE_JSON_INT] {
+            let message = serde_json::json!({"t":"ui","action":"mute_security","value":seq});
+            assert_eq!(parse_page_message(&message.to_string()), PageEnvelope::Ui(UiAction::MuteSecurity(seq)));
+        }
+        for value in [
+            Value::Null,
+            serde_json::json!(0),
+            serde_json::json!(-1),
+            serde_json::json!(MAX_SAFE_JSON_INT + 1),
+            serde_json::json!(1.5),
+            serde_json::json!("123"),
+            serde_json::json!({"seq":1,"sha256":"fake"}),
+            serde_json::json!([1]),
+            serde_json::json!(true),
+        ] {
+            let message = serde_json::json!({"t":"ui","action":"mute_security","value":value});
+            assert_eq!(parse_page_message(&message.to_string()), PageEnvelope::Ignored(Ignored::Malformed));
+        }
+        assert_eq!(
+            parse_page_message(r#"{"t":"ui","action":"mute_security"}"#),
+            PageEnvelope::Ignored(Ignored::Malformed)
+        );
+        let unicode_path = format!("C:\\{}.exe", "İ".repeat(1000));
+        let long_key = format!("process_launch:{}:{}", "a".repeat(64), unicode_path.to_lowercase());
+        assert!(long_key.len() > 2304 && long_key.len() <= 4096);
+        for key in [format!("process_launch:{}:c:\\tools\\a.exe", "a".repeat(64)), long_key] {
+            let message = serde_json::json!({"t":"ui","action":"unmute_security","value":key});
+            assert_eq!(parse_page_message(&message.to_string()), PageEnvelope::Ui(UiAction::UnmuteSecurity(key)));
+        }
+        for value in [
+            Value::Null,
+            serde_json::json!(""),
+            serde_json::json!("x".repeat(4097)),
+            serde_json::json!("key\n"),
+            serde_json::json!("key\u{0}"),
+            serde_json::json!(1),
+            serde_json::json!({"key":"test"}),
+            serde_json::json!(["test"]),
+            serde_json::json!(false),
+        ] {
+            let message = serde_json::json!({"t":"ui","action":"unmute_security","value":value});
+            assert_eq!(parse_page_message(&message.to_string()), PageEnvelope::Ignored(Ignored::Malformed));
+        }
+        assert_eq!(
+            parse_page_message(r#"{"t":"ui","action":"unmute_security"}"#),
+            PageEnvelope::Ignored(Ignored::Malformed)
+        );
     }
 
     #[test]

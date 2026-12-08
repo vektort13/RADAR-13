@@ -45,7 +45,7 @@
 //! 7. The block list is sent (always), and the policy is persisted when it
 //!    did not come unchanged from the snapshot.
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 use r13_analytics::dossier::DossierBook;
 use r13_journal::{ChainPoint, CoverageReplay, HealthMonitor, SourceConfig};
@@ -308,6 +308,9 @@ impl Core {
             last_prune_mono_ns: None,
             appended_since_prune: 0,
             journal_failing: false,
+            os_security: r13_model::SecurityStatus::default(),
+            security: r13_analytics::security::SecurityBook::new(),
+            security_partial: BTreeMap::new(),
             stopped: false,
             stats: CoreStats::default(),
             config,
@@ -332,6 +335,21 @@ impl Core {
         }
         for source in core.config.selftest_sources.clone() {
             events.extend(core.monitor.configure(source, selftest_config, now));
+        }
+        for source in [
+            SourceId::OsProtection,
+            SourceId::Persistence,
+            SourceId::WindowsSecurity,
+            SourceId::SystemMonitor,
+            SourceId::ProcessAccess,
+            SourceId::FileActivity,
+            SourceId::ProcessExecution,
+        ] {
+            events.extend(core.monitor.configure(
+                source,
+                SourceConfig { expects_selftest: true, selftest_interval_ms: 90_000, selftest_grace_ms: 15_000 },
+                now,
+            ));
         }
         core.apply_health(events, now, &mut fx);
 

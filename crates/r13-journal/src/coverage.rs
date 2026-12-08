@@ -243,13 +243,13 @@
 //!   hours in minute buckets (`MAX_ACTIVITY_BUCKETS` = 1440); a source that
 //!   changes state every minute for a day produces 1440 spans, so a full
 //!   day of the worst flapping the chart can resolve fits with a margin.
-//!   Memory: 7 sources × 2048 spans × (40 bytes + a reason of at most
-//!   [`MAX_CODE_BYTES`] = 96 bytes) is below 2 MiB in the worst case and a
+//!   Memory: 14 sources × 2048 spans × (40 bytes + a reason of at most
+//!   [`MAX_CODE_BYTES`] = 96 bytes) is below 4 MiB in the worst case and a
 //!   few kilobytes normally.
-//! * [`MAX_QUERY_SPANS_PER_SOURCE`] = 128. A span is at most 122 bytes of
+//! * [`MAX_QUERY_SPANS_PER_SOURCE`] = 128. A span is at most 123 bytes of
 //!   JSON while its times stay within ±(2^53 − 1), the range of the wire
-//!   format, and 128 bytes with any `i64`; a full answer (7 × 128 spans plus
-//!   the commas) therefore stays below 120 KiB and leaves more than 900 KiB
+//!   format, and 129 bytes with any `i64`; a full answer (14 × 128 spans plus
+//!   the commas) therefore stays below 256 KiB and leaves more than 768 KiB
 //!   of a 1 MiB frame for the buckets of the same reply.
 //!
 //! # What the result does not prove

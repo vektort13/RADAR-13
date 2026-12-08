@@ -478,7 +478,17 @@ pub(crate) fn clamp_code(text: &str, fallback: &str) -> String {
 const fn loss_reason(source: SourceId) -> &'static str {
     match source {
         SourceId::Win32kClipboard | SourceId::Win32kKeyboard | SourceId::KernelProcess => reason::ETW_EVENTS_LOST,
-        SourceId::Wts | SourceId::Wfp | SourceId::WfpInbound | SourceId::Journal => reason::EVENTS_LOST,
+        SourceId::Wts
+        | SourceId::Wfp
+        | SourceId::WfpInbound
+        | SourceId::Journal
+        | SourceId::OsProtection
+        | SourceId::Persistence
+        | SourceId::WindowsSecurity
+        | SourceId::SystemMonitor
+        | SourceId::ProcessAccess
+        | SourceId::FileActivity
+        | SourceId::ProcessExecution => reason::EVENTS_LOST,
     }
 }
 

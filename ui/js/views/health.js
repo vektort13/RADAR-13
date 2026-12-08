@@ -3,7 +3,7 @@
 // service/journal information are disclosed on demand. Historical data retains
 // its age, and quiet setting changes remain separate from observation failures.
 
-import { h, mount, parts, renderIfChanged, s } from "../dom.js";
+import { extText, h, mount, parts, renderIfChanged, s } from "../dom.js";
 import { fmtAge, fmtAgo, fmtClock, fmtClockRange, fmtInt, fmtMoment, safeText, shortHash } from "../format.js";
 import { reasonWords, sourceName, sourceStateWord } from "../sentences.js";
 import { SOURCE_STATES, sourceStateMark } from "../model.js";
@@ -12,6 +12,7 @@ import { loadingState } from "../components/states.js";
 import { toast } from "../components/toast.js";
 import { hint } from "../components/tooltip.js";
 import { segmented } from "../components/segmented.js";
+import { securityStatus } from "../security.js";
 import {
   capabilityRows, counterRows, coverageLanes, groupSources, LADDER, laneGap, LINK_WORDS, observationSummary, sourceLedger, VERDICT_REASONS,
 } from "./health-model.js";
@@ -186,6 +187,7 @@ function ledgerRow(row, ctx) {
   if (row.known) {
     word = namePart(sourceStateWord(row.state, t));
     if (row.state !== "working") why = reasonNode(row.reason, t);
+    if (row.reason === "security.sampled" && t.has(`security.coverage.${row.source}`)) why = t(`security.coverage.${row.source}`);
     // The scan-events setting is machine-wide and RADAR-13 never turns it on by itself: say so, and name the command.
     if (why && row.reason === "wfp.scan_events_off") {
       why = [why, h("span", { class: "health-src__explain" },
@@ -493,6 +495,39 @@ function capabilityTable(rows, ctx) {
       row.impaired ? h("span", { class: "sr" }, ` ${t("health.cap.impaired")}`) : null)))));
 }
 
+function windowsProtection(model, ctx) {
+  const { t, nowUtcMs } = ctx;
+  if (!model.reported) return h("p", { class: "health__note s-unknown" }, mark("unknown", { size: 16 }), t("security.health.waiting"));
+  const tone = !model.fresh ? "unknown" : model.disabled > 0 ? "attention" : model.unknown > 0 ? "unknown" : "live";
+  const stateWord = (check, state) => {
+    if (check.id === "driver_indicators" && state === "enabled") return t("security.catalog.loaded");
+    return t(check.id === "defender.exclusions" && ["enabled", "disabled"].includes(state) ? `security.exclusions.${state}` : `security.state.${state}`);
+  };
+  return [
+    h("div", { class: "health-os__summary" },
+      h("p", { class: `s-${tone}` }, mark(tone, { size: 16 }),
+        h("b", null, t(model.fresh ? "security.health.current" : "security.health.stale")),
+        model.fresh ? h("span", null, t("security.health.summary", { disabled: model.disabled, unknown: model.unknown })) : null),
+      model.at === null ? null : h("span", { class: "health__note" }, t("security.health.updated", { time: fmtMoment(model.at, nowUtcMs) })),
+      h("a", { class: "more", href: "#/history?security=all" }, t("security.health.history"), icon("arrow", { size: 14 }))),
+    h("ul", { class: "health-os__checks" }, [...model.rows].sort((a, b) => {
+      const rank = { disabled: 0, unknown: 1, enabled: 2, not_applicable: 3 };
+      return rank[a.present] - rank[b.present];
+    }).map((check) => {
+      const rowTone = check.present === "enabled" ? "live" : check.present === "disabled" ? "attention" : "unknown";
+      return h("li", { class: "health-os__check", dataset: { checkId: check.id, state: check.present } },
+        h("div", { class: "health-os__line" },
+          h("b", null, t.has(`security.check.${check.id}`) ? t(`security.check.${check.id}`) : extText(check.id, { t, max: 96 })),
+          h("span", { class: `health-os__state s-${rowTone}` }, mark(rowTone, { size: 14 }), stateWord(check, check.present))),
+        check.value || check.reason || !check.known ? h("details", { class: "health-os__detail" },
+          h("summary", null, t("security.health.more")),
+          !check.known ? h("p", null, t("health.cap.lastknown", { word: stateWord(check, check.lastKnown), time: model.at === null ? "—" : fmtClock(model.at) })) : null,
+          check.value ? h("p", null, extText(check.value, { t, title: false })) : null,
+          check.reason ? h("p", null, reasonNode(check.reason, t)) : null) : null);
+    })),
+  ];
+}
+
 
 // ---------------------------------------------------------------- the view
 
@@ -505,7 +540,7 @@ export function createHealth(container, app) {
   let resize = null;
   let lastCoverage = null;
   let last = null;
-  const tabs = ["sources", "coverage", "capabilities"];
+  const tabs = ["sources", "windows", "coverage", "capabilities"];
   const readTab = () => {
     const value = new URLSearchParams(location.hash.split("?")[1] ?? "").get("tab");
     return tabs.includes(value) ? value : "sources";
@@ -539,6 +574,7 @@ export function createHealth(container, app) {
     const covText = h("p", { class: "sr" });
     const covFoot = h("div", { class: "feed__foot health-cov__foot" });
     const capSlot = h("div", { class: "block__body health__caps" });
+    const windowsSlot = h("div", { class: "block__body health-os" });
     const tabsSlot = h("div", { class: "health-tabs" });
     const alertSlot = h("div", { class: "health-alert-slot" });
     const diagnostics = h("details", { class: "health-diagnostics" },
@@ -550,6 +586,9 @@ export function createHealth(container, app) {
       h("div", { class: "health__main" },
         alertSlot, tabsSlot,
         block("health-src-title", "health.src.tag", "health.src.title", null, t, ledgerSlot),
+        block("health-windows-title", "security.tab", "security.title", null, t, windowsSlot,
+          h("div", { class: "block__aside" }, h("button", { type: "button", class: "btn btn--quiet btn--sm", dataset: { focusKey: "windows-security" },
+            on: { click: () => app.client.ui("open_windows_security", null) } }, icon("sliders", { size: 14 }), t("security.settings")))),
         block("health-cov-title", "health.cov.tag", "health.cov.title", "health.cov.sub", t, [covHost, covText, covFoot]),
         block("health-cap-title", "health.cap.tag", "health.cap.title", "health.cap.sub", t, capSlot), diagnostics));
 
@@ -564,8 +603,8 @@ export function createHealth(container, app) {
       });
       resize.observe(covHost);
     }
-    built = { locale: t.locale, fieldSlot, linkSlot, journalSlot, ledgerSlot, refuseSlot, legendSlot, covHost, covText, covFoot, capSlot, tabsSlot, alertSlot,
-      panels: ["health-src-title", "health-cov-title", "health-cap-title"].map((id) => container.querySelector(`[aria-labelledby="${id}"]`)) };
+    built = { locale: t.locale, fieldSlot, linkSlot, journalSlot, ledgerSlot, refuseSlot, legendSlot, covHost, covText, covFoot, capSlot, windowsSlot, tabsSlot, alertSlot,
+      panels: ["health-src-title", "health-windows-title", "health-cov-title", "health-cap-title"].map((id) => container.querySelector(`[aria-labelledby="${id}"]`)) };
   }
 
   function update(props) {
@@ -574,13 +613,16 @@ export function createHealth(container, app) {
     if (!built || built.locale !== t.locale) build(t);
     renderIfChanged(built.tabsSlot, `${t.locale}|${tab}`, () => segmented({
       label: t("health.title"), value: tab, focusKey: "health-tab",
-      options: tabs.map((value, index) => ({ value, label: t(`health.tab.${value}`), icon: ["service", "chart", "shield"][index] })),
+      options: tabs.map((value, index) => ({ value, label: t(value === "windows" ? "security.tab" : `health.tab.${value}`), icon: ["service", "shield", "chart", "shield"][index] })),
       onChange: (value) => { tab = value; history.replaceState(null, "", `#/health?tab=${value}`); update(last); },
     }));
     built.panels.forEach((panel, index) => { panel.hidden = tabs[index] !== tab; });
     const ctx = { t, state, status, nowUtcMs, tech, sourceOpen };
     const ageKey = status.fresh ? "" : typeof status.ageMs === "number" ? fmtAge(status.ageMs, t) : "-";
     const hb = state.heartbeat;
+    const windows = securityStatus(hb, status, nowUtcMs);
+    renderIfChanged(built.windowsSlot, [t.locale, windows.fresh, JSON.stringify(hb?.os_security), Math.floor(nowUtcMs / 30_000)].join("|"),
+      () => windowsProtection(windows, ctx));
     const srcKey = (hb?.sources ?? []).map((entry) => `${entry.source}:${entry.state}:${entry.since_utc_ms}:${entry.reason}:${entry.lost_events}`).join(",");
 
     // ---- top band

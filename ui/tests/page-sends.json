@@ -97,5 +97,19 @@
     "rule": 15,
     "policy_version": 17,
     "request": 11
+  },
+  {
+    "type": "get_events",
+    "before_seq": null,
+    "limit": 100,
+    "filter": { "capability": null, "app": null, "min_level": null, "security_only": true },
+    "request": 12
+  },
+  {
+    "type": "get_events",
+    "before_seq": null,
+    "limit": 100,
+    "filter": { "capability": null, "app": null, "min_level": null, "security_family": "credentials" },
+    "request": 13
   }
 ]

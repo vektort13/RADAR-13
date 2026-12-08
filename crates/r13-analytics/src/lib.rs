@@ -87,6 +87,7 @@ pub mod grouping;
 pub mod repeats;
 pub mod risk;
 pub mod scan;
+pub mod security;
 
 /// Milliseconds from `then` to `now`; `None` when `then` is later than `now`
 /// (the events arrived out of order or the wall clock went backwards).

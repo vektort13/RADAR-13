@@ -27,6 +27,7 @@ function groupKey(record, described) {
   // inbound findings are about an address, not a program: repeats from one address fold
   if (kind.type === "port_scan") return `scan:${kind.remote_address}:${described.state}`;
   if (kind.type === "inbound_summary") return "inbound_summary";
+  if (kind.type === "security") return kind.event?.incident_id ? `security:${record.boot}:${record.generation}:${kind.event.incident_id}` : null;
   const app = body.app?.key ?? `pid:${kind.process?.pid ?? kind.caller?.pid ?? kind.writer?.pid ?? "?"}`;
   return `${described.variant}|${described.state}|${app}`;
 }
@@ -50,6 +51,7 @@ export function buildFeed(records, t, ctx, options = {}) {
   const windowFrom = options.windowFromUtcMs ?? ctx.nowUtcMs - WINDOW_MS;
   const rows = [];
   const sourceSeen = new Set();
+  const incidents = new Map();
 
   for (const record of records) {
     const described = describeRecord(record, t, ctx);
@@ -63,6 +65,13 @@ export function buildFeed(records, t, ctx, options = {}) {
     if (!described.significant) continue;
 
     const key = groupKey(record, described);
+    if (kind.type === "security" && key !== null && incidents.has(key)) {
+      const incident = incidents.get(key);
+      incident.seqs.push(record.seq);
+      incident.count += 1;
+      incident.span.from = Math.min(incident.span.from, described.span.from);
+      continue;
+    }
     const last = rows[rows.length - 1];
     if (key !== null && last && last.key === key) {
       last.seqs.push(record.seq);
@@ -75,6 +84,7 @@ export function buildFeed(records, t, ctx, options = {}) {
       key, seq: record.seq, seqs: [record.seq], record, described,
       span: { ...described.span }, count: 1, pin: null,
     });
+    if (kind.type === "security" && key !== null) incidents.set(key, rows[rows.length - 1]);
   }
 
   let pin = 0;
@@ -115,12 +125,19 @@ export function buildFeed(records, t, ctx, options = {}) {
 export function attentionSummary(records, t, ctx, options = {}) {
   const windowFrom = options.windowFromUtcMs ?? ctx.nowUtcMs - WINDOW_MS;
   const out = { total: 0, facts: 0, suspicions: 0, prevented: 0, problems: 0, other: 0, ahead: 0, complete: options.complete ?? true, newestUtcMs: null };
+  const incidents = new Set();
   for (const record of records) {
     const at = record.at?.utc_ms;
     if (typeof at !== "number" || !Number.isFinite(at) || at < windowFrom) continue;
     const described = describeRecord(record, t, ctx);
     if (!described.needsAttention) continue;
-    if (described.state !== "problem" && (described.family ?? null) === null) {
+    const incident = record.body?.observation?.kind?.type === "security" ? record.body.observation.kind.event?.incident_id : null;
+    if (incident) {
+      const key = `${record.boot}:${record.generation}:${incident}`;
+      if (incidents.has(key)) continue;
+      incidents.add(key);
+    }
+    if (described.state !== "problem" && (described.family ?? null) === null && !described.securityFamily) {
       out.other += 1;
       continue;
     }

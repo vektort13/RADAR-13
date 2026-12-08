@@ -31,8 +31,9 @@ const snake = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase(
 function modelSources() {
   return readdirSync(MODEL).filter((name) => name.endsWith(".rs")).map((name) => {
     const text = readFileSync(new URL(name, MODEL), "utf8");
-    const cut = text.indexOf("#[cfg(test)]");
-    return { name, text: cut >= 0 ? text.slice(0, cut) : text };
+    // Production declarations can follow a test module (as in security.rs).
+    // Remove only the module; cutting the remainder loses valid wire types.
+    return { name, text: text.replace(/^#\[cfg\(test\)\]\r?\nmod [A-Za-z0-9_]+ \{[\s\S]*?^\}\s*$/gm, "") };
   });
 }
 
@@ -85,6 +86,8 @@ function analyticsCodes() {
   // model v4 codes carry a dot ("net.scan_lan")
   const reasons = new Set([...risk.matchAll(/^\s+[A-Z][A-Za-z0-9]* = "([a-z0-9_.]+)", /gm)].map((match) => match[1]));
   reasons.add(risk.match(/MITIGATION_CAP_CODE: &str = "([a-z_]+)"/)[1]);
+  const security = readFileSync(new URL("../../crates/r13-analytics/src/security.rs", import.meta.url), "utf8");
+  for (const match of security.matchAll(/"(security\.[a-z_]+)"/g)) reasons.add(match[1]);
   const texts = risk.slice(risk.indexOf("pub const ALTERNATIVE_TEXTS"), risk.indexOf("pub fn explain_alternative"));
   const alternatives = new Set([...texts.matchAll(/code: "([a-z0-9_]+)"/g)].map((match) => match[1]));
   return { reasons, alternatives };
@@ -114,10 +117,10 @@ const ENUM_FIELDS = new Set([
 
 test("the model vocabulary was read", () => {
   const { fields, variants, constants } = vocabulary();
-  for (const name of ["created", "mono_ns", "calls", "existing_connection", "local_port", "creator", "signature", "capability", "coverage"]) {
+  for (const name of ["created", "mono_ns", "calls", "existing_connection", "local_port", "creator", "signature", "capability", "coverage", "updated_utc_ms", "checks", "value"]) {
     assert.ok(fields.has(name), `field ${name}`);
   }
-  for (const name of [...OBSERVATION_TYPES, ...CLIPBOARD_WRITE_CLASSES, "clip.read", "kbd.hook", "prevent_before", "prompt_closed", "until_reboot"]) {
+  for (const name of [...OBSERVATION_TYPES, ...CLIPBOARD_WRITE_CLASSES, "clip.read", "kbd.hook", "prevent_before", "prompt_closed", "until_reboot", "not_applicable"]) {
     assert.ok(variants.has(name), `variant ${name}`);
   }
   assert.ok(constants.has("etw.events_lost"));

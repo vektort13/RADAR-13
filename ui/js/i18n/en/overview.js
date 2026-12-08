@@ -48,7 +48,7 @@ export default {
   "overview.how.gaps": "{list}.",
   // a source narrowed by a setting (a quiet partial) is not "working wrongly": the others work "fully"
   "overview.how.say.fully": "{noun} {verb} fully",
-  "overview.how.narrowed": {"one":"{n} limited by a setting: {list}.","other":"{n} limited by a setting: {list}."},
+  "overview.how.narrowed": {"one":"{n} with limited coverage: {list}.","other":"{n} with limited coverage: {list}."},
   "overview.how.item": "{source} — {state}",
   "overview.how.seg": "Source {n}, {source}: {state}",
 

@@ -251,6 +251,9 @@ impl Translator {
             Translator::Process(adapter) => {
                 let kind = adapter.translate(event)?;
                 let observation = kind.map(observation);
+                if let Some(observed) = &observation {
+                    super::defense::launches::offer(observed, book);
+                }
                 if let (Some(book), Some(observed)) = (book, &observation) {
                     match &observed.kind {
                         ObservationKind::ProcessStarted { process, image, session, .. }

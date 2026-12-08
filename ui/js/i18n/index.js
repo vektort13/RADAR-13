@@ -42,6 +42,7 @@ import ruHistory from "./ru/history.js";
 import ruRemote from "./ru/remote.js";
 import ruHealth from "./ru/health.js";
 import ruSettings from "./ru/settings.js";
+import ruSecurity from "./ru/security.js";
 
 import enCommon from "./en/common.js";
 import enSentences from "./en/sentences.js";
@@ -54,6 +55,7 @@ import enHistory from "./en/history.js";
 import enRemote from "./en/remote.js";
 import enHealth from "./en/health.js";
 import enSettings from "./en/settings.js";
+import enSecurity from "./en/security.js";
 
 export const LOCALES = Object.freeze(["ru", "en"]);
 export const DEFAULT_LOCALE = "ru";
@@ -61,9 +63,9 @@ export const DEFAULT_LOCALE = "ru";
 /** Dictionary files per locale, in load order. Exposed for the completeness test. */
 export const DICTIONARY_FILES = Object.freeze({
   ru: { common: ruCommon, sentences: ruSentences, risk: ruRisk, prompt: ruPrompt, drawer: ruDrawer,
-        overview: ruOverview, apps: ruApps, history: ruHistory, remote: ruRemote, health: ruHealth, settings: ruSettings },
+        overview: ruOverview, apps: ruApps, history: ruHistory, remote: ruRemote, health: ruHealth, settings: ruSettings, security: ruSecurity },
   en: { common: enCommon, sentences: enSentences, risk: enRisk, prompt: enPrompt, drawer: enDrawer,
-        overview: enOverview, apps: enApps, history: enHistory, remote: enRemote, health: enHealth, settings: enSettings },
+        overview: enOverview, apps: enApps, history: enHistory, remote: enRemote, health: enHealth, settings: enSettings, security: enSecurity },
 });
 
 const DICTIONARIES = {};

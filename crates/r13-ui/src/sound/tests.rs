@@ -257,6 +257,53 @@ fn real_host_request_path_has_one_source_and_test_mode_does_not_touch_audio() {
 }
 
 #[test]
+fn exact_notification_exception_consumes_replays_without_silencing_the_next_threat() {
+    let mut sounds = AlertSounds::new(true, true);
+    sounds.observe(&HostEvent::Link(LinkUpdate::new(LinkState::Connected, None)), 0);
+    sounds.observe(&welcome(7, 10), 0);
+    sounds.observe(&fresh(true, 0), 0);
+    sounds.observe_muted(&event(11, RiskLevel::Suspicious), 1, true);
+    assert_eq!(sounds.report()["requests"], 0, "the exact exception stays silent");
+    sounds.observe(&event(11, RiskLevel::Suspicious), 2);
+    assert_eq!(sounds.report()["requests"], 0, "removing an exception does not replay its old sequence");
+    sounds.observe(&event(12, RiskLevel::Suspicious), 2);
+    assert_eq!(sounds.report()["requests"], 1, "the exception cannot consume another threat's cooldown");
+    sounds.observe(&prompt(12, Some(RiskLevel::Suspicious)), 3);
+    assert_eq!(sounds.report()["requests"], 1, "the same live finding still plays at most once");
+}
+
+#[test]
+fn tray_gate_exact_exception_does_not_spend_another_findings_alert_gap() {
+    let mut gate = ready();
+    assert!(!gate.observe_muted(&event(11, RiskLevel::Suspicious), 1, true));
+    assert!(!gate.observe(&event(11, RiskLevel::Suspicious), 2), "the suppressed sequence is consumed");
+    assert!(gate.observe_muted(&event(12, RiskLevel::Suspicious), 2, false));
+    assert!(!gate.observe(&event(12, RiskLevel::Suspicious), 3));
+}
+
+#[test]
+fn silent_security_baseline_never_requests_audio_and_does_not_spend_alert_gap() {
+    let mut sounds = AlertSounds::new(true, true);
+    sounds.observe(&HostEvent::Link(LinkUpdate::new(LinkState::Connected, None)), 0);
+    sounds.observe(&welcome(7, 10), 0);
+    sounds.observe(&fresh(true, 0), 0);
+    let mut historical = record(11, 7, RiskLevel::Suspicious);
+    if let RecordBody::Observation { observation, .. } = &mut historical.body {
+        let mut finding = r13_model::SecurityEvent::new(
+            r13_model::SecurityEventKind::ProcessLaunch,
+            "selected launch",
+            r13_model::SecurityOrigin::ProcessTelemetry,
+        );
+        finding.notify = false;
+        observation.kind = ObservationKind::Security { event: finding };
+    }
+    sounds.observe(&pushed(ServerMessage::Event { record: historical }), 1);
+    assert_eq!(sounds.report()["requests"], 0);
+    sounds.observe(&event(12, RiskLevel::Suspicious), 2);
+    assert_eq!(sounds.report()["requests"], 1);
+}
+
+#[test]
 fn original_wave_is_short_bounded_pcm_with_silent_edges_and_no_clipping() {
     let bytes = &ALERT_WAVE.0;
     assert_eq!(&bytes[..4], b"RIFF");

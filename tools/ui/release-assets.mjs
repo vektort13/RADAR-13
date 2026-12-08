@@ -81,7 +81,7 @@ function featureIcons() {
   return Object.entries(shapes).map(([name, shape]) => [`feature-${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect x=".5" y=".5" width="63" height="63" rx="16" fill="#0b1b2b" stroke="#34566d"/><g fill="none" stroke="#9bd8ec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shape}</g><circle cx="52" cy="12" r="3" fill="#ef7180"/></svg>`]);
 }
 
-const shots = [
+const allShots = [
   { name: "overview-space", theme: "space", route: "overview" },
   { name: "overview-light", theme: "light", route: "overview" },
   { name: "apps", theme: "space", route: "apps" },
@@ -91,7 +91,12 @@ const shots = [
   { name: "port-scans", theme: "space", route: "remote?tab=inbound", scene: "scan", scroll: "#remote-in-title", height: 720 },
   { name: "settings-space", theme: "space", route: "settings", scene: "calm" },
   { name: "popup", theme: "space", page: "popup.html", scene: "busy", width: 600, height: 400 },
+  { name: "windows-protection", theme: "space", route: "health?tab=windows", scene: "security", directory: "docs/screenshots" },
+  { name: "security-history", theme: "space", route: "history?security=all", scene: "security", directory: "docs/screenshots" },
 ];
+const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7).split(",");
+if (only && (!screenshotsOnly || only.some((name) => !allShots.some((shot) => shot.name === name)))) throw new Error("--only requires --screenshots-only and known screenshot names");
+const shots = only ? allShots.filter((shot) => only.includes(shot.name)) : allShots;
 
 await fs.mkdir(OUT, { recursive: true });
 if (!screenshotsOnly) {
@@ -204,12 +209,15 @@ try {
     if (!meta.demo || meta.theme !== shot.theme || meta.locale !== "en" || meta.developerMarker || meta.overflow || meta.personalPath || meta.missingTranslation || errors.length) {
       throw new Error(`${shot.name}: ${JSON.stringify({ ...meta, errors })}`);
     }
-    await page.screenshot({ path: path.join(OUT, `${shot.name}.png`) });
+    const destination = shot.directory ? path.join(ROOT, shot.directory) : OUT;
+    await fs.mkdir(destination, { recursive: true });
+    await page.screenshot({ path: path.join(destination, `${shot.name}.png`) });
     report.push({ name: shot.name, width: viewport.width, height: viewport.height, ...meta });
     await page.close();
   }
-  for (const filename of [...(screenshotsOnly ? [] : ["hero.svg", "hero.png", "social-preview.png"]), ...(artworkOnly ? [] : shots).map(({name}) => `${name}.png`)]) {
-    console.log(`${filename}: ${(await fs.stat(path.join(OUT, filename))).size} bytes`);
+  for (const filename of [...(screenshotsOnly ? [] : ["hero.svg", "hero.png", "social-preview.png"].map((name) => path.join(OUT, name))),
+    ...(artworkOnly ? [] : shots).map((shot) => path.join(shot.directory ? path.join(ROOT, shot.directory) : OUT, `${shot.name}.png`))]) {
+    console.log(`${path.relative(ROOT, filename)}: ${(await fs.stat(filename)).size} bytes`);
   }
   console.log(JSON.stringify(report, null, 2));
 } finally {

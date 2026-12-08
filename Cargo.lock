@@ -84,6 +84,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "quick-xml"
+version = "0.38.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b66c2058c55a409d601666cffe35f04333cf1013010882cec174a7467cd4e21c"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -94,16 +103,17 @@ dependencies = [
 
 [[package]]
 name = "r13-analytics"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-model",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
 name = "r13-etw"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-model",
  "serde",
@@ -113,7 +123,7 @@ dependencies = [
 
 [[package]]
 name = "r13-journal"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-model",
  "r13-winsec",
@@ -124,7 +134,7 @@ dependencies = [
 
 [[package]]
 name = "r13-lab"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-etw",
  "r13-model",
@@ -137,7 +147,7 @@ dependencies = [
 
 [[package]]
 name = "r13-model"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -145,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "r13-policy"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-model",
  "serde",
@@ -154,8 +164,9 @@ dependencies = [
 
 [[package]]
 name = "r13-service"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
+ "quick-xml",
  "r13-analytics",
  "r13-etw",
  "r13-journal",
@@ -165,12 +176,13 @@ dependencies = [
  "r13-winsec",
  "serde",
  "serde_json",
+ "sha2",
  "windows",
 ]
 
 [[package]]
 name = "r13-setup"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-model",
  "r13-wfp",
@@ -181,7 +193,7 @@ dependencies = [
 
 [[package]]
 name = "r13-sim"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -190,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "r13-ui"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-journal",
  "r13-model",
@@ -205,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "r13-wfp"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-analytics",
  "r13-model",
@@ -216,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "r13-winsec"
-version = "0.1.6"
+version = "0.2.0"
 dependencies = [
  "r13-model",
  "serde",

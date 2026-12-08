@@ -30,6 +30,14 @@ function harness() {
 
 const sessions = (request) => ({ type: "sessions", request, sessions: [] });
 
+test("the Windows Security shortcut carries no configurable URI or policy command", () => {
+  const { client, posted } = harness();
+  client.ui("open_windows_security", "ms-settings:other");
+  assert.equal(posted.some((envelope) => envelope.t === "ui"), false);
+  client.ui("open_windows_security");
+  assert.deepEqual(posted.filter((envelope) => envelope.t === "ui"), [{ t: "ui", action: "open_windows_security", value: null }]);
+});
+
 test("a reply in time reaches the store first, then resolves the request", async () => {
   const { client, posted, seen, host } = harness();
   const reply = client.request({ type: "get_sessions" });

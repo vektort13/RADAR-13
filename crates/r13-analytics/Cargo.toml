@@ -10,6 +10,7 @@ license.workspace = true
 [dependencies]
 r13-model.workspace = true
 serde.workspace = true
+sha2.workspace = true
 
 # The library itself performs no serialisation; JSON is used only by tests that
 # pin the wire shape of the public types.

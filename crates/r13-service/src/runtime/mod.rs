@@ -115,6 +115,7 @@ pub mod cli;
 pub mod console;
 pub mod coordinator;
 pub mod ctl;
+pub mod defense;
 pub mod etw;
 pub mod gateways;
 pub mod identity;

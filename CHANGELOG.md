@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0](https://github.com/vektort13/RADAR-13/releases/tag/v0.2.0) · 2026-12-08
+
+- Seven OS security areas: protection settings, persistence, administrative and remote access, drivers, credential access, execution chains, and file/recovery activity.
+- A Windows protection view with current safeguard checks, inspection time and explicit unknown or outdated results.
+- Related security findings grouped into incidents, with notifications for new suspicious activity and escalation.
+- Original security evidence in History: objects, before/after metadata, account identifiers, source event times and Windows event IDs.
+- Exact-file notification exceptions for 24 hours, with confirmed saving and removal while preserving event history.
+- Clear source coverage for sampled observations and optional Sysmon telemetry.
+- A direct shortcut to Windows Security settings.
+
 ## [0.1.6](https://github.com/vektort13/RADAR-13/releases/tag/v0.1.6) · 2026-12-08
 
 - A wider activity graph with selectable minutes and journal records on demand.

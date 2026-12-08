@@ -107,6 +107,10 @@ pub enum Provider {
 
 /// What the adapter made of an event.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "the replay evaluator consumes owned observations without per-event allocation"
+)]
 pub enum Item {
     /// A clipboard call (463, 460, 459).
     Clipboard(ClipboardCall),

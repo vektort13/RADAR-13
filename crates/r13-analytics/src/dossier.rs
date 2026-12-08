@@ -1108,7 +1108,8 @@ impl DossierBook {
             // Not about a program: `admit` skipped them with `NoSubject`
             // before this point; listed so that a new kind must be placed.
             ObservationKind::PortScan { .. } | ObservationKind::InboundSummary { .. } => {}
-            ObservationKind::ProcessStarted { .. }
+            ObservationKind::Security { .. }
+            | ObservationKind::ProcessStarted { .. }
             | ObservationKind::ProcessSeen { .. }
             | ObservationKind::ProcessExited { .. }
             | ObservationKind::SessionChanged { .. }

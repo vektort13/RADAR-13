@@ -49,6 +49,8 @@ function record(kind, options = {}) {
 
 /** One sample of every ObservationKind. */
 const SAMPLES = {
+  security: { type: "security", event: { family: "protection", kind: "protection_changed", process: null,
+    object: "Defender real-time protection", origin: "event_log", flags: ["disabled"], count: 1 } },
   clipboard_read: { type: "clipboard_read", caller: KEY, owner: OTHER, sequence: 5, calls: 2 },
   clipboard_write: { type: "clipboard_write", writer: KEY, class: "write", calls: 1, rewrite: null },
   windows_hook: { type: "windows_hook", process: KEY, hook_type: 13, module: null, succeeded: true },

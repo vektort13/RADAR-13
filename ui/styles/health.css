@@ -250,6 +250,19 @@
 }
 .health__note { margin-top: var(--s-3); max-width: 80ch; font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--n-700); text-wrap: pretty; }
 
+.health-os__summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-block: var(--s-3); }
+.health-os__summary p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.health-os__summary .health__note { margin: 0; }
+.health-os__checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 0 var(--s-5); }
+.health-os__check { min-width: 0; border-top: var(--rule-hair); padding-block: var(--s-3); }
+.health-os__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+.health-os__line b { font: 600 var(--fs-ui)/1.4 var(--font-body); overflow-wrap: anywhere; }
+.health-os__state { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-small); }
+.health-os__detail { margin-top: var(--s-1); font-size: var(--fs-small); color: var(--n-700); }
+.health-os__detail summary { cursor: pointer; width: fit-content; }
+.health-os__detail p { margin-top: var(--s-2); overflow-wrap: anywhere; }
+.health-os__detail:not([open]) > p { display: none; }
+
 /* ---------- What RADAR-13 does not see ---------- */
 .health-blind { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s-5) var(--s-8); padding-top: var(--s-4); }
 .health-blind__group { display: flex; flex-direction: column; min-width: 0; padding-top: var(--s-2); border-top: 2px solid var(--cobalt); }

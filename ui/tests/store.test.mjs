@@ -77,9 +77,9 @@ test("fresh needs a connected link, a believed heartbeat and the host's fresh ve
   assert.equal(status.fresh, true);
   const rows = sourceRows(state, status);
   assert.deepEqual(rows.map((row) => row.source), SOURCES);
-  assert.deepEqual(rows.map((row) => row.present), ["live", "problem", "live", "unknown", "live", "live", "live"],
+  assert.deepEqual(rows.map((row) => row.present), ["live", "problem", "live", "unknown", "live", "live", "live", "live", "live", "live", "narrowed", "narrowed", "narrowed", "narrowed"],
     "working is live; partial a problem; stale is unknown, never working");
-  assert.equal(coverageSummary(state, status).working, 5, "model v4: seven sources, five working in the busy scene");
+  assert.equal(coverageSummary(state, status).working, 8, "eight sources work fully; sampled and unconfigured sources remain separate");
 
   // the heartbeat alone, before the host said "fresh", is not enough
   let early = reduce(initialState(), { type: "transport", kind: "demo" });
@@ -101,7 +101,7 @@ test("the page's own watchdog makes the status stale when nothing confirms it", 
   assert.equal(rows[0].lastKnown.state, "working", "the last known state is kept, separately, to be worded as old");
   const summary = coverageSummary(state, status);
   assert.equal(summary.working, null);
-  assert.equal(summary.lastWorking, 5);
+  assert.equal(summary.lastWorking, 8);
   // a newer heartbeat confirms it again
   const again = msg(state, beat(1), 6000);
   assert.equal(statusOf(again, 6100).mode, "fresh");

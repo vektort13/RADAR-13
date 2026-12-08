@@ -180,7 +180,14 @@ mod tests {
             | SourceId::Wts
             | SourceId::Wfp
             | SourceId::WfpInbound
-            | SourceId::Journal => 7,
+            | SourceId::Journal
+            | SourceId::OsProtection
+            | SourceId::Persistence
+            | SourceId::WindowsSecurity
+            | SourceId::SystemMonitor
+            | SourceId::ProcessAccess
+            | SourceId::FileActivity
+            | SourceId::ProcessExecution => 14,
         };
         let count_scope = |s: NetScope| match s {
             NetScope::Lan | NetScope::Internet => 2,

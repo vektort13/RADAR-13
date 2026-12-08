@@ -41,6 +41,7 @@ import { categoryBadge, executionUser, fingerprint, trustBadge } from "./app-gro
 import { icon, mark } from "./marks.js";
 import { toast } from "./toast.js";
 import { cancelMotion, enterMotion, leaveMotion } from "../motion.js";
+import { activeMutes, createMuteRequests, muteIdentity, sameMuteFile } from "../security-mutes.js";
 
 // Everything behind the drawer except the prompt cards: the content, the masthead and the skip link
 // (a skip link that jumps into an inert region would lose the focus).
@@ -161,6 +162,24 @@ function buildInbound(kind, t, ctx) {
     ];
   return section(t("inbound.honest.title"), null,
     h("dl", { class: "kv" }, rows));
+}
+
+function buildSecurity(event, t, muteControl = null) {
+  const text = (value) => extText(value, { t, title: false });
+  const maybe = (key, value) => value === null || value === undefined ? null : row(t(key), text(String(value)));
+  return section(t(`security.family.${event.family}`), null,
+    muteControl,
+    h("dl", { class: "kv" },
+      row(t("security.object"), text(event.object)),
+      maybe("security.before", event.before), maybe("security.after", event.after),
+      maybe("security.image", event.related_image), maybe("security.account", event.user_sid),
+      maybe("security.target_account", event.target_user_sid),
+      row(t("security.origin"), t(`security.origin.${event.origin}`)),
+      Number.isFinite(event.reported_utc_ms) ? row(t("security.reported"), h("time", null, fmtDateTime(event.reported_utc_ms))) : null,
+      maybe("security.event_id", event.event_id), maybe("security.record_id", event.record_id),
+      row(t("security.count"), counterText(event.count)),
+      event.flags.length ? row(t("security.flags"), event.flags.map((flag) => t(event.kind === "recovery_changed"
+        && event.flags.includes("requested") && ["disabled", "delete"].includes(flag) ? `security.recovery.${flag}` : `security.flag.${flag}`)).join(" · ")) : null));
 }
 
 function buildObservation(record, described, t) {
@@ -331,6 +350,10 @@ export function createDrawer(container, app) {
   let opener = null;
   let openSeq = null;
   let folded = 1;
+  let muteT = null;
+  const muteRequests = createMuteRequests({ client: app.client, onResult: (result) => {
+    if (muteT) toast(muteT(`security.mute.${result}`), { state: ["saved", "removed"].includes(result) ? "live" : result === "unconfirmed" ? "unknown" : "problem" });
+  } });
 
   const close = () => store.dispatch({ type: "drawer/close" });
 
@@ -344,7 +367,7 @@ export function createDrawer(container, app) {
     document.body.classList.toggle("has-drawer", on);
   }
 
-  function build(record, state, nowUtcMs, t) {
+  function build(record, state, nowUtcMs, t, status) {
     const ctx = { nowUtcMs, processName: processNameResolver(state.records), scanEventsOff: scanEventsOffResolver(state.records, state.heartbeat) };
     const described = describeRecord(record, t, ctx);
     const body = record.body ?? {};
@@ -383,6 +406,15 @@ export function createDrawer(container, app) {
               h("dl", { class: "kv" }, row(t("drawer.time"), h("time", null, fmtDateTime(record.at.utc_ms))))),
         network ? buildNetwork(kind, t) : null,
         inbound ? buildInbound(kind, t, ctx) : null,
+        kind.type === "security" ? buildSecurity(kind.event, t, (() => {
+          const identity = muteIdentity(record);
+          if (!identity || !app.client || !Array.isArray(state.securityMutes) || state.securityMutesError === "not_available") return null;
+          const muted = activeMutes(state, nowUtcMs).some((item) => sameMuteFile(item, identity));
+          return h("button", { type: "button", class: "btn btn--quiet btn--sm security-mute-control", title: t("security.mute.note"),
+            disabled: muted || !status.fresh || !!muteRequests.pending, dataset: { focusKey: `security-mute:${record.seq}` },
+            on: { click: (event) => { if (muteRequests.add(record, state, status)) event.currentTarget.disabled = true; } } },
+          icon("clock", { size: 14 }), t(muted ? "security.mute.active" : "security.mute.action"));
+        })()) : null,
         isObservation && (body.risk || key || described.alternatives.length > 0) ? buildRisk(body.risk ?? null, t, described.alternatives) : null,
         isObservation && (body.verdict || (capabilityOf(kind) && !inbound)) ? buildVerdict(body.verdict ?? null, t) : null,
         buildJournal(record, t)),
@@ -428,9 +460,11 @@ export function createDrawer(container, app) {
       folded = Math.max(1, count | 0);
     },
     update(state, status, nowUtcMs, t) {
+      muteT = t;
+      muteRequests.update(state, nowUtcMs);
       const seq = state.drawerSeq;
       const record = seq === null ? null : recordBySeq(state, seq);
-      const next = seq === null ? "" : `${t.locale}|${seq}|${record ? record.hash : "missing"}|${folded}`;
+      const next = seq === null ? "" : `${t.locale}|${seq}|${record ? record.hash : "missing"}|${folded}|${state.securityMutesRevision}|${status.fresh}|${!!muteRequests.pending}`;
       if (next === signature) return;
       signature = next;
 
@@ -474,7 +508,7 @@ export function createDrawer(container, app) {
         const dialog = container.querySelector(".drawer");
         dialog?.addEventListener("keydown", (event) => onDialogKey(event, dialog));
       } else {
-        mount(container, build(record, state, nowUtcMs, t));
+        mount(container, build(record, state, nowUtcMs, t, status));
       }
       setInert(true);
       container.querySelector(".drawer__title")?.focus({ preventScroll: true });

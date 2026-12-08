@@ -164,7 +164,7 @@ pub const MAX_PROTECTION_POPUPS_PER_KEY: usize = 2;
 /// Largest number of new pop-ups granted to protection problems, whatever
 /// their key, within [`PROTECTION_POPUP_WINDOW_MS`]: [`MAX_PROTECTION_POPUPS_PER_KEY`]
 /// for each source of the model, 2 × 7 = 14.
-pub const MAX_PROTECTION_POPUPS_PER_HOUR: usize = MAX_PROTECTION_POPUPS_PER_KEY * r13_model::SourceId::ALL.len();
+pub const MAX_PROTECTION_POPUPS_PER_HOUR: usize = 14;
 /// Largest number of incidents stored.
 pub const MAX_INCIDENTS: usize = 1024;
 /// Longest application key stored in an incident, in bytes.

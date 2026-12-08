@@ -21,6 +21,9 @@ Contents
   F. MIT licence text and copyright notices
   G. SIL Open Font License 1.1 text
   H. Microsoft Edge WebView2 SDK (BSD-3-Clause)
+  I. Microsoft Edge WebView2 Runtime
+  J. Inno Setup
+  K. Microsoft recommended driver block rules
 
 
 A. Rust crates compiled into the programs
@@ -40,6 +43,7 @@ digest                  0.10.7    MIT OR Apache-2.0         MIT          https:/
 generic-array           0.14.7    MIT                       MIT          https://github.com/fizyk20/generic-array
 itoa                    1.0.19    MIT OR Apache-2.0         MIT          https://github.com/dtolnay/itoa
 memchr                  2.8.4     Unlicense OR MIT          MIT          https://github.com/BurntSushi/memchr
+quick-xml               0.38.4    MIT                       MIT          https://github.com/tafia/quick-xml
 serde                   1.0.229   MIT OR Apache-2.0         MIT          https://github.com/serde-rs/serde
 serde_core              1.0.229   MIT OR Apache-2.0         MIT          https://github.com/serde-rs/serde
 serde_json              1.0.154   MIT OR Apache-2.0         MIT          https://github.com/serde-rs/json
@@ -183,6 +187,7 @@ digest                  Copyright (c) 2017 Artyom Pavlov
 generic-array           Copyright (c) 2015 Bartłomiej Kamiński
 itoa                    the itoa authors (David Tolnay)
 memchr                  Copyright (c) 2015 Andrew Gallant
+quick-xml               Copyright (c) 2016 Johann Tuffe
 serde, serde_core       the Serde authors (Erick Tryzelaar, David Tolnay)
 serde_json              the serde_json authors (Erick Tryzelaar, David Tolnay)
 sha2                    Copyright (c) 2006-2009 Graydon Hoare
@@ -295,3 +300,18 @@ Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
 Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
 The full license is provided in licenses/Inno-Setup-LICENSE.txt.
 https://jrsoftware.org/inno-setup
+
+K. Microsoft recommended driver block rules
+------------------------------------------
+
+RADAR-13 includes 542 whole-image Authenticode SHA-256 deny indicators
+extracted from Microsoft's recommended driver block rules, policy version
+10.0.29545.0. Microsoft Corporation publishes the source policy at:
+https://aka.ms/VulnerableDriverBlockList
+
+Retrieved: 2026-12-08.
+Source archive SHA-256:
+381e9c886c6f1b1eafe23597d5d92a538e69ac26f031f96ae07433acdae82b43
+
+The extraction source and matching algorithm are documented in
+crates/r13-service/data/README.md.

@@ -126,6 +126,14 @@ const POPUP_STYLE: WINDOW_STYLE = WINDOW_STYLE(WS_POPUP.0 | WS_CAPTION.0 | WS_SY
 const NIN_SELECT: u32 = WM_USER;
 const NIN_KEYSELECT: u32 = WM_USER | 0x1;
 
+fn utc_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()
+        .and_then(|time| i64::try_from(time.as_millis()).ok())
+        .unwrap_or(0)
+}
+
 /// The message Explorer broadcasts when the taskbar is recreated.
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
 
@@ -473,6 +481,9 @@ pub struct App {
     settings_path: Option<PathBuf>,
     settings: Settings,
     sounds: AlertSounds,
+    security_alerts: crate::sound::AlertGate,
+    security_record: Option<u64>,
+    security_mutes: crate::security_mutes::NativeMuteStore,
     feed: PageFeed,
     link: Option<LinkHandle>,
     environment: Option<ICoreWebView2Environment>,
@@ -673,6 +684,11 @@ pub fn run(setup: Setup) -> Result<Outcome, String> {
     let run_state = self_check.as_ref().map(|check| Run::new(check.wait_ms, setup.options.demo));
     let app = App {
         settings,
+        security_alerts: crate::sound::AlertGate::new(true),
+        security_record: None,
+        security_mutes: crate::security_mutes::NativeMuteStore::new(
+            self_check.is_none() && !setup.options.demo && !setup.options.dev,
+        ),
         // Capture/self-check/demo/developer runs never produce machine audio.
         sounds: AlertSounds::new(
             settings.sound_enabled,
@@ -1094,6 +1110,9 @@ impl App {
                 for envelope in replay {
                     self.post_to(page, &envelope);
                 }
+                if page == PageId::Main {
+                    self.post_security_mutes(None);
+                }
                 if let Some(link) = &self.link {
                     link.status_now();
                 }
@@ -1135,6 +1154,29 @@ impl App {
 
     fn ui_action(&mut self, page: PageId, action: UiAction) {
         match action {
+            UiAction::OpenWindowsSecurity => {
+                if page == PageId::Main && self.run.is_none() && !self.options.demo {
+                    let _ = win::open_windows_security(Some(self.main.hwnd));
+                }
+            }
+            UiAction::MuteSecurity(seq) => {
+                if page != PageId::Main {
+                    return;
+                }
+                let result = if self.security_alerts.is_fresh(self.now_ms()) {
+                    self.security_mutes.add(seq, utc_ms())
+                } else {
+                    Err("stale")
+                };
+                self.post_security_mutes(result.err());
+            }
+            UiAction::UnmuteSecurity(key) => {
+                if page != PageId::Main {
+                    return;
+                }
+                let result = self.security_mutes.remove(&key, utc_ms());
+                self.post_security_mutes(result.err());
+            }
             UiAction::OpenDocs(target) => {
                 if self.run.is_some() {
                     // The self-check never starts other programs.
@@ -1208,7 +1250,39 @@ impl App {
         };
         let events = link.drain();
         for event in events {
-            self.sounds.observe(&event, self.now_ms());
+            self.security_mutes.remember(&event);
+            let muted = self.security_mutes.is_muted(&event, utc_ms());
+            if muted {
+                self.sounds.observe_muted(&event, self.now_ms(), true);
+            } else {
+                self.sounds.observe(&event, self.now_ms());
+            }
+            let announce = self.security_alerts.observe_muted(&event, self.now_ms(), muted);
+            if announce
+                && !muted
+                && self.run.is_none()
+                && !self.options.demo
+                && !self.options.dev
+                && !self.main_is_shown()
+                && let HostEvent::Message { message: ServerMessage::Event { record }, .. } = &event
+                && let r13_model::RecordBody::Observation { observation, .. } = &record.body
+                && let r13_model::ObservationKind::Security { event } = &observation.kind
+            {
+                let title = if self.settings.locale == Some(Locale::En) {
+                    "RADAR-13 · Security finding"
+                } else {
+                    "RADAR-13 · Событие безопасности"
+                };
+                let text = if self.settings.locale == Some(Locale::En) {
+                    "Open RADAR-13 to inspect the event."
+                } else {
+                    "Откройте RADAR-13, чтобы посмотреть событие."
+                };
+                if self.tray.as_ref().is_some_and(|tray| tray.finding(title, &format!("{} · {}", event.object, text)))
+                {
+                    self.security_record = Some(record.seq);
+                }
+            }
             let prompt = matches!(&event, HostEvent::Message { message: ServerMessage::Prompt { .. }, .. });
             for post in self.feed.on_event(&event) {
                 self.post_to(post.page, &post.json);
@@ -1216,6 +1290,24 @@ impl App {
             if prompt && self.run.is_none() && !self.main_is_shown() {
                 self.show_popup();
             }
+        }
+    }
+
+    fn post_security_mutes(&mut self, error: Option<&str>) {
+        let error = error.or_else(|| (!self.security_mutes.available()).then_some("not_available"));
+        let items: Vec<_> = self
+            .security_mutes
+            .items(utc_ms())
+            .into_iter()
+            .map(|item| {
+                json!({
+                    "key": item.key(), "kind": item.kind, "sha256": item.sha256,
+                    "path": item.path, "expires_utc_ms": item.expires_utc_ms,
+                })
+            })
+            .collect();
+        if self.feed.is_ready(PageId::Main) {
+            self.post_to(PageId::Main, &json!({"t":"security_mutes","items":items,"error":error}).to_string());
         }
     }
 
@@ -1426,6 +1518,21 @@ impl App {
 
     fn tray_event(&mut self, notification: u32) {
         match notification {
+            // NIN_BALLOONUSERCLICK: only a numeric, host-owned journal sequence
+            // enters this script. No executable path or service text is evaluated.
+            n if n == WM_USER + 5 => {
+                self.show_main();
+                if let Some(seq) = self.security_record.take()
+                    && let Some(browser) = self.main.browser.as_ref()
+                {
+                    browser.execute_script(
+                        &format!(
+                            "window.dispatchEvent(new CustomEvent('r13:open-record',{{detail:{{seq:'{seq}'}}}}));"
+                        ),
+                        |_| {},
+                    );
+                }
+            }
             WM_LBUTTONUP | NIN_SELECT | NIN_KEYSELECT => {
                 self.show_main();
             }

@@ -18,6 +18,7 @@ import * as clock from "../clock.js";
 import { announce, figure, h, mount, parts, renderIfChanged, setVar } from "../dom.js";
 import { fileNameOf, fmtAge, fmtClock, fmtDateTime, fmtDuration, fmtInt, fmtMoment, safeText, shortHash } from "../format.js";
 import { CAPABILITIES, enforcementOf, sourcesOf } from "../model.js";
+import { SECURITY_FAMILIES } from "../security.js";
 import { serviceTimeline } from "../activity.js";
 import { attentionSummary } from "../feed.js";
 import { describeRecord, sourceName, sourceReasonLabel, sourceStateWord, stateWordKey } from "../sentences.js";
@@ -52,6 +53,7 @@ function reasonTail(reason, t) {
 
 /** The category of a row (right side of its top line): the same words as the feed. */
 function category(described, t) {
+  if (described.securityFamily) return { icon: described.icon, label: t(`security.family.${described.securityFamily}`) };
   const family = described.family ?? described.capability;
   if (family && t.has(`cap.short.${family}`)) return { icon: CAPABILITY_ICON[family] ?? "info", label: t(`cap.short.${family}`) };
   if (described.variant.startsWith("windows_hook.")) return { icon: "scope", label: t("cap.winhook") };
@@ -586,9 +588,16 @@ export function createHistory(container, app) {
           const unobserved = heartbeat && enforcementOf(heartbeat, capability) === "none";
           return h("option", { value: capability, selected: filter.capability === capability },
             capitalize(t.has(`cap.${capability}`) ? t(`cap.${capability}`) : capability, t.locale) + (unobserved ? t("history.f.cap.off") : ""));
-        }));
-      capSelect.value = filter.capability ?? "";
-      capSelect.addEventListener("change", () => setFilter({ ...ui.filter, capability: capSelect.value || null }));
+        }),
+        h("optgroup", { label: t("security.only") },
+          h("option", { value: "security" }, t("security.family.all")),
+          SECURITY_FAMILIES.map((family) => h("option", { value: `security:${family}` }, t(`security.family.${family}`)))));
+      capSelect.value = filter.securityFamily ? `security:${filter.securityFamily}` : filter.securityOnly ? "security" : filter.capability ?? "";
+      capSelect.addEventListener("change", () => {
+        const value = capSelect.value;
+        setFilter({ ...ui.filter, capability: value.startsWith("security") ? null : value || null,
+          securityOnly: value === "security", securityFamily: value.startsWith("security:") ? value.slice(9) : null });
+      });
 
       const entries = (appsReply?.apps ?? []).filter((summary) => typeof summary.app?.key === "string")
         .map((summary) => ({ key: summary.app.key, name: safeText(fileNameOf(summary.app.path ?? summary.app.key), { max: 80 }) }));

@@ -38,7 +38,9 @@ pub use fingerprint::{FileFingerprint, FileIdentityGuard};
 pub use guarded::{Created, create_once, read_regular, replace_file};
 pub use hash::{DEFAULT_MAX_HASH_BYTES, sha256_file};
 pub use ntpath::{DeviceMap, MAX_DEVICE_PAIRS, REFRESH_INTERVAL, nt_path_to_win32};
-pub use trust::{SignatureInfo, SignatureSource, authenticode, authenticode_detailed, signature_state};
+pub use trust::{
+    SignatureInfo, SignatureSource, authenticode, authenticode_detailed, authenticode_sha256, signature_state,
+};
 pub use version::file_version;
 
 /// The known directories of the running system, read once per process.

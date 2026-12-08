@@ -197,7 +197,10 @@
 //                     closed prompt. The page keeps the prompt, says that the
 //                     outcome is unknown and lets the user answer again.
 //
-// { "t": "ui", "action": "open_docs" | "set_locale" | "hide_window" | "open_website" | "set_sound" | "preview_sound", "value": any }
+// { "t": "ui", "action": "open_docs" | "set_locale" | "hide_window" | "open_website" | "set_sound" | "preview_sound" | "open_windows_security" | "mute_security" | "unmute_security", "value": any }
+//       open_windows_security value: null; fixed official Windows Security settings URI.
+//       mute_security value: verified journal sequence; unmute_security: kind:SHA-256:path key supplied by the host.
+//       security_mutes host envelopes confirm saved notification exceptions; service rules are unchanged.
 //       open_website value: "anti.bot" | "antidetect.com" | "detect.expert"; fixed HTTPS sites in the system browser
 //       open_docs    value: null or a page id of the bundled documentation
 //                    matching ^[a-z0-9/_-]{1,128}$ (e.g. "algorithms/prompts").

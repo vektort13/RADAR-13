@@ -6,6 +6,15 @@
 .settings-note { display: flex; align-items: flex-start; gap: 10px; padding: 20px 0; color: var(--n-700); font-size: 14px; line-height: 1.5; }
 .settings-note .ico { flex: none; margin-top: 2px; color: var(--cobalt-text); }
 .settings-card__foot .btn { white-space: normal; text-align: left; }
+.security-mutes { padding-block: 16px; border-top: var(--rule-hair); }
+.security-mutes > summary { cursor: pointer; width: fit-content; font-weight: 600; }
+.security-mutes:not([open]) > .security-mutes__body { display: none; }
+.security-mutes__note { margin-top: 12px; color: var(--n-700); font-size: var(--fs-small); line-height: 1.5; }
+.security-mutes__list li { display: flex; align-items: center; gap: 16px; padding-block: 12px; border-bottom: var(--rule-hair); }
+.security-mutes__file { display: grid; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.security-mutes__file small { font-size: var(--fs-small); color: var(--n-700); }
+.security-mutes__list .btn { flex: none; }
+.security-mute-control { margin-bottom: 12px; max-width: 100%; white-space: normal; text-align: left; }
 @media (max-width: 760px) {
   .settings > .seg { width: 100%; }
   .settings > .seg .seg__opt { flex: 1 1 auto; justify-content: center; }
